@@ -1,0 +1,6 @@
+// 36 invented signs: 9 families, 4 lookalikes each.
+(function () {
+  const F = [['M66 18A34 34 0 1 0 66 82A27 27 0 1 1 66 18', [70, 50], 'r180'], ['M50 88V18M25 22V42Q25 60 50 60Q75 60 75 42V22', [50, 4], 'r180'], ['M52 52Q58 40 66 50Q70 68 50 70Q28 68 32 44Q40 22 64 26Q88 34 84 62', [18, 84], 'flip'], ['M30 14L68 40L34 60L72 88', [22, 40], 'flip'], ['M25 18H75L25 82H75Z', [50, 97], 'r90'], ['M12 66Q31 44 50 66T88 66M50 56V14', [74, 26], 'r180'], ['M50 20L86 80H14Z', [50, 60], 'r180'], ['M50 46a16 16 0 1 0 -.1 0M50 46V88M50 72H70', [22, 72], 'r180'], ['M50 88V52M50 52Q25 46 25 16M50 52Q75 46 75 16M33 38H16M67 38H84', [50, 22], 'r180']];
+  window.TL.glyph = (id) => { const f = F[id >> 2], v = id & 3; let d = f[0], tf = ''; if (v === 1) d += `M${f[1][0] - 3} ${f[1][1]}a3 3 0 1 0 6 0a3 3 0 1 0 -6 0`; if (v === 2) d += 'M6 50H94'; if (v === 3) tf = f[2]; return { d, tf }; };
+  window.TL.glyphSvg = (id, size, w) => { const g = window.TL.glyph(id), t = { r180: 'rotate(180 50 50)', r90: 'rotate(90 50 50)', flip: 'translate(100 0) scale(-1 1)' }[g.tf] || ''; return `<svg viewBox="-6 -6 112 112" width="${size}" height="${size}"><path d="${g.d}" transform="${t}" fill="none" stroke="currentColor" stroke-width="${w || 8}" stroke-linecap="round" stroke-linejoin="round"/></svg>`; };
+})();

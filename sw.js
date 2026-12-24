@@ -1,5 +1,5 @@
 // CACHE and FILES are filled in by build.mjs. FILES maps each path to a hash of its contents.
-const CACHE = 'plane-games-v64f2fba1ab';
+const CACHE = 'plane-games-vbb96f34102';
 const FILES = {
  "check/": "fe3880ffedf70bb5",
  "games/arena-zero/art.js": "3eb0a1ed46dba84d",
@@ -93,11 +93,30 @@ const FILES = {
  "games/titan-towers/cover.jpg": "34c95a0bf8017ce1",
  "games/titan-towers/game.json": "b3dc6bdd97f89e5e",
  "games/titan-towers/": "fe08b33cf5280eb3",
+ "games/twinlock/core.js": "e4c84a4cc6f56827",
+ "games/twinlock/cover.jpg": "f4a5864a449f5bf7",
+ "games/twinlock/devices.js": "0e0a172bc31758dc",
+ "games/twinlock/devices2.js": "485c2c139701876f",
+ "games/twinlock/fonts/text500.woff2": "55b61d22cc7afd0b",
+ "games/twinlock/fonts/text800.woff2": "93e1e6c3b5ee009a",
+ "games/twinlock/fonts/title.woff2": "e817800b464d038e",
+ "games/twinlock/game.js": "cebf06c28a044fc5",
+ "games/twinlock/game.json": "6ac47ea916a4fbb1",
+ "games/twinlock/glyphs.js": "91cf7252387a842c",
+ "games/twinlock/icons.js": "507ee9bdd36ba9ff",
+ "games/twinlock/": "7df9110bb2f0f891",
+ "games/twinlock/lib/three-LICENSE.txt": "bfe119ea4fd413f5",
+ "games/twinlock/lib/three.min.js": "7175e388a30c1ad6",
+ "games/twinlock/puzzles.js": "1b36064e02287037",
+ "games/twinlock/scrolls.js": "a9a6f5f50d351556",
+ "games/twinlock/stage.js": "5ac82ee1cc3a3978",
+ "games/twinlock/story.js": "d8b67571aad476a4",
+ "games/twinlock/style.css": "c6319c4450e8256c",
  "icon.png": "ed3491eb9d0fac0a",
- "./": "c1f2d4c22ded1eac",
+ "./": "633e8f8d54a1bde7",
  "manifest.webmanifest": "980ade8d6c0e943b",
  "offline.js": "3eaa28ea876c2efd",
- "build.json": "plane-games-v64f2fba1ab"
+ "build.json": "plane-games-vbb96f34102"
 };
 const url = f => new URL(f, self.registration.scope).href;
 
