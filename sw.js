@@ -1,5 +1,5 @@
 // CACHE and FILES are filled in by build.mjs. FILES maps each path to a hash of its contents.
-const CACHE = 'plane-games-vcd5fc09878';
+const CACHE = 'plane-games-v03ee2f55c1';
 const FILES = {
  "check/": "fe3880ffedf70bb5",
  "games/arena-zero/art.js": "3eb0a1ed46dba84d",
@@ -89,15 +89,16 @@ const FILES = {
  "games/shadow-courier/cover.jpg": "371fb769d3e71fca",
  "games/shadow-courier/game.json": "2ee2d48153bdbcf9",
  "games/shadow-courier/": "26abc53ab0fa63b0",
- "games/spell-draw/art.js": "04216eb9eda4d559",
+ "games/spell-draw/art.js": "e1dd85268f89c8ec",
  "games/spell-draw/cover.jpg": "773c0bef98b3fcda",
- "games/spell-draw/engine.js": "a9c78b091156b724",
- "games/spell-draw/game.js": "fdc3f8deb879d0bd",
- "games/spell-draw/game.json": "32f7b8f592530ec5",
- "games/spell-draw/": "5248860c13b38970",
+ "games/spell-draw/engine.js": "e832209ca5ca6efa",
+ "games/spell-draw/game.js": "bf1a6c6d74f8049e",
+ "games/spell-draw/game.json": "eb82889772ace989",
+ "games/spell-draw/": "6f4be046f7a84f8a",
  "games/spell-draw/progress.js": "b3840d4813f5050b",
  "games/spell-draw/runes.js": "23540f58ffa3dd01",
  "games/spell-draw/sound.js": "250a33268e0d3274",
+ "games/spell-draw/story.js": "724762b282ddab73",
  "games/titan-towers/cover.jpg": "34c95a0bf8017ce1",
  "games/titan-towers/game.json": "b3dc6bdd97f89e5e",
  "games/titan-towers/": "baf5d434bfba9703",
@@ -121,10 +122,10 @@ const FILES = {
  "games/twinlock/story.js": "750c8d1f510613fe",
  "games/twinlock/style.css": "2e222eb772e42146",
  "icon.png": "ed3491eb9d0fac0a",
- "./": "7e8c588303bb62a9",
+ "./": "ff681217b11702e8",
  "manifest.webmanifest": "980ade8d6c0e943b",
  "offline.js": "3eaa28ea876c2efd",
- "build.json": "plane-games-vcd5fc09878"
+ "build.json": "plane-games-v03ee2f55c1"
 };
 const url = f => new URL(f, self.registration.scope).href;
 

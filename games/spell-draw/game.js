@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  const { COMBOS, CHAIN, CHARGE, combo, SPELLS, ORDER, BEATS, CHARMS, RIVALS, MAXMANA, Duel, Bot, Boss, BOSSES, SKY, foe, tune } = Engine;
+  const { COMBOS, CHAIN, CHARGE, combo, SPELLS, ORDER, BEATS, CHARMS, RIVALS, MAXMANA, Duel, Bot, Boss, BOSSES, SKY, foe, tune, TRICKS, tricksOf, Coop } = Engine;
   const { ITEMS, SETS, TIER, TIERCOL, TITLES, INKS, GOALS, TWISTS, CASTS, twistsFor, upCost, lvl, need } = Progress;
   const { boss, item, chest, cat, vines, INK, glyph, wizard, shot, backdrop, starPath, HOMES } = Art;
   const $ = id => document.getElementById(id), cv = $('c'), c = cv.getContext('2d'), TAU = Math.PI * 2;
@@ -11,7 +11,7 @@
   const START = ['spark', 'ember', 'ward'], EASY = ['spark', 'ember', 'ward', 'frost', 'boulder'];
 
   /* ---------- save ---------- */
-  const KEY = 'spell-draw.save', blank = { v: 1, taught: [], beat: 0, gold: [], charms: [], brutal: false, sound: true, best: 0, tower: null, match: null, two: { all: false, wins: [0, 0] }, combos: [], circle: 0, run: 0, prog: null };
+  const KEY = 'spell-draw.save', blank = { v: 1, taught: [], beat: 0, gold: [], charms: [], brutal: false, sound: true, best: 0, tower: null, match: null, two: { all: false, wins: [0, 0] }, combos: [], circle: 0, run: 0, prog: null, story: 0, doors: [], rush: 0, team: {} };
   let S = JSON.parse(JSON.stringify(blank));
   try { const j = JSON.parse(localStorage.getItem(KEY) || 'null'); if (j && j.v === 1) S = Object.assign(S, j); } catch (e) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
@@ -34,14 +34,17 @@
 
   /* ---------- match state ---------- */
   let M = null, paused = false, T = 0; // M = current match or lesson
-  const twoP = () => M && M.mode === 'two';
+  const twoP = () => M && M.mode === 'two', flat = () => M && (M.mode === 'two' || M.mode === 'coop' || M.mode === 'race'); // flat = the phone lies between two people
+  /* co-op: each end of the phone looks at the boss in the middle through its own small duel */
+  function view(h, f) { const a = M.side, b = M.duel, z = M.flip; M.side = [M.players[h], M.bside[h]]; M.duel = M.co.d[h]; M.flip = h; f(); M.side = a; M.duel = b; M.flip = z; }
   const newSide = () => ({ cast: 0, hit: 0, ko: 0, hpShown: 1, stroke: null, pid: null, last: 0, glyph: null, note: null, ghost: null, glow: null, hold: null, charged: false });
   function begin(o) {
-    M = Object.assign({ mode: 'duel', rounds: [0, 0], need: 2, sky: 0, parts: [], pops: [], shake: 0 }, o); M.side = [newSide(), newSide()]; M.tally = Progress.tally(); dress(M.mode === 'two');
+    M = Object.assign({ mode: 'duel', rounds: [0, 0], need: 2, sky: 0, parts: [], pops: [], shake: 0 }, o); M.side = [newSide(), newSide()]; M.tally = Progress.tally(); dress(flat());
     paused = false; show(null); newRound();
   }
   function newRound() {
-    const o = M.opts(); M.duel = new Duel(o[0], o[1]); M.bot = M.boss ? new Boss(M.duel, 1, M.brain, M.boss, M.duel.p[0].spells) : M.rival && M.mode !== 'lesson' ? new Bot(M.duel, 1, M.brain) : null; if (M.weather) { M.duel.sky = M.weather; if (M.weather === 'flood') M.duel.stormAt = 0; }
+    if (M.mode === 'coop') { M.co = new Coop(M.boss, M.spells, M.hard); M.duel = M.co.d[0]; M.players = [newSide(), newSide()]; M.bside = [newSide(), newSide()]; M.side = M.players; M.bot = null; M.flip = 0; M.turn = 0; M.phase = 'intro'; M.t = 0; M.count = 4; M.parts = []; M.pops = []; Sound.music = true; return; }
+    const o = M.opts(); M.duel = new Duel(o[0], o[1]); M.bot = M.boss ? new Boss(M.duel, 1, M.brain, M.boss, M.duel.p[0].spells) : M.rival && M.mode !== 'lesson' ? new Bot(M.duel, 1, Object.assign({ trick: M.tricks }, M.brain)) : null; if (M.weather) { M.duel.sky = M.weather; if (M.weather === 'flood') M.duel.stormAt = 0; }
     M.phase = M.mode === 'lesson' ? 'play' : 'intro'; M.t = 0; M.count = 4; M.parts = []; M.pops = [];
     M.side.forEach((s, i) => { Object.assign(s, { cast: 0, hit: 0, ko: 0, hpShown: M.duel.p[i].hp / M.duel.p[i].max, glyph: null, stroke: null, pid: null, note: null }); });
     if (M.mode === 'lesson') { M.duel.p[0].mana = 10; }
@@ -50,12 +53,12 @@
   // your wizard wears what you wear. Two-player duels use the plain team colours
   const RED = Object.assign({}, Art.LOOKS.p1);
   function dress(plain) { const L = Art.LOOKS.p1, w = G.wear, o = ITEMS[w.robe]; Object.assign(L, RED, { gem: null }); if (plain) return; if (w.robe !== 'plain') { L.robe = o.col; L.hat = o.hat; if (w.robe === 'weave') L.trim = '#ffffff'; } if (w.wand !== 'oak') L.gem = ITEMS[w.wand].col; }
-  const rivalLook = () => twoP() ? 'p2' : M.rival ? M.rival.id : 'dummy';
+  const rivalLook = () => flat() ? 'p2' : M.rival ? M.rival.id : 'dummy';
 
   /* ---------- places ---------- */
-  const homes = () => HOMES[twoP() ? 'two' : 'solo'](H).map((p, i) => [p[0] * W, p[1] * H - (i && M.lift ? M.lift * 30 * u : 0)]);
-  const padTop = () => H * (twoP() ? 0.665 : 0.655), rows = () => M && M.duel && M.duel.p[0].spells.length > 8 ? 2 : 1, stripH = () => (rows() > 1 ? 90 : 58) * u, stripTop = () => H - Math.max(sb, 14) - stripH();
-  const wizScale = i => (twoP() ? 0.8 : i ? 0.95 : 1.05) * u;
+  const homes = () => M && M.mode === 'coop' ? [[W * 0.15, H * 0.64], [W / 2, H / 2 + 34 * u]] : HOMES[flat() ? 'two' : 'solo'](H).map((p, i) => [p[0] * W, p[1] * H - (i && M.lift ? M.lift * 30 * u : 0)]);
+  const padTop = () => H * (flat() ? 0.665 : 0.655), rows = () => M && M.duel && M.duel.p[0].spells.length > 8 ? 2 : 1, stripH = () => (rows() > 1 ? 90 : 58) * u, stripTop = () => H - Math.max(sb, 14) - stripH();
+  const wizScale = i => (M && M.mode === 'coop' && i ? 0.72 : M && M.mode === 'coop' ? 0.72 : flat() ? 0.8 : i ? 0.95 : 1.05) * u;
   function bodyAt(i) { const h = homes()[i]; const up = twoP() && i ? 1 : -1; return [h[0], h[1] + up * 50 * wizScale(i)]; }
   function wandAt(i) { const h = homes()[i], s = wizScale(i), f = i ? -1 : 1; return [h[0] + f * 52 * s, h[1] + (twoP() && i ? 1 : -1) * 66 * s]; }
   const petAt = i => { const h = homes()[i], f = i ? 1 : -1, z = wizScale(i); return [h[0] + f * 52 * z, h[1] + (twoP() && i ? 1 : -1) * 4 * z]; };
@@ -63,8 +66,9 @@
     const e = bodyAt(1 - from), edge = clamp((k - 0.8) / 0.2, 0, 1); let X = a[0] + dx * x - dy / l * -bow, Y = a[1] + dy * x + dx / l * -bow; return [lerp(X, e[0], edge), lerp(Y, e[1], edge)]; }
 
   /* ---------- effects ---------- */
-  function burst(x, y, col, n, sp = 160, size = 6, kind = 0) { for (let i = 0; i < n && M.parts.length < 260; i++) { const a = Math.random() * TAU, v = sp * (0.3 + Math.random() * 0.9) * u; M.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 0, l: 0.35 + Math.random() * 0.45, c: Array.isArray(col) ? col[i % col.length] : col, s: size * (0.5 + Math.random()) * u, kind }); } }
-  function pop(text, x, y, who = 0, big = 0, col = '#fff') { M.pops = M.pops.filter(p => p.who !== who || Math.abs(p.y - y) > 26 * u || p.t > 0.5); M.pops.push({ text, x: clamp(x, 80 * u, W - 80 * u), y, who, big, col, t: 0 }); }
+  const part = q => { if (M.flip) { q.x = W - q.x; q.y = H - q.y; q.vx = -q.vx; q.vy = -q.vy; } M.parts.push(q); };
+  function burst(x, y, col, n, sp = 160, size = 6, kind = 0) { for (let i = 0; i < n && M.parts.length < 260; i++) { const a = Math.random() * TAU, v = sp * (0.3 + Math.random() * 0.9) * u; part({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 0, l: 0.35 + Math.random() * 0.45, c: Array.isArray(col) ? col[i % col.length] : col, s: size * (0.5 + Math.random()) * u, kind }); } }
+  function pop(text, x, y, who = 0, big = 0, col = '#fff') { if (M.co) { who = M.flip; if (who) { x = W - x; y = H - y; } } M.pops = M.pops.filter(p => p.who !== who || Math.abs(p.y - y) > 26 * u || p.t > 0.5); M.pops.push({ text, x: clamp(x, 80 * u, W - 80 * u), y, who, big, col, t: 0 }); }
   function popBoth(text, x, y, col) { if (twoP()) { pop(text, x, y + 16 * u, 0, 0, col); pop(text, x, y - 16 * u, 1, 0, col); } else pop(text, x, y, 0, 0, col); }
   const VERB = { ember: 'Ember melts Frost!', frost: 'Frost cracks Boulder!', boulder: 'Boulder grounds Thunder!', thunder: 'Thunder scatters Ember!' };
   function events() {
@@ -72,9 +76,17 @@
     for (const e of d.ev) {
       if (!twoP() && M.mode === 'duel') count(e, d);
       const s = M.side[e.i], at = e.i != null ? bodyAt(e.i) : null;
-      if (e.type === 'cast') { s.cast = 1; s.glow = SPELLS[e.id].color; Sound.play(e.id); const w = wandAt(e.i); burst(w[0], w[1], [SPELLS[e.id].color, '#fff'], 9, 120, 5, 1); const who = twoP() ? e.i : 0, high = at[1] - (twoP() && e.i ? -74 : 74) * u;
+      if (e.type === 'trick') { Sound.play('trial'); s.cast = 1; s.glow = '#ffd23f'; pop(e.name, at[0], at[1] - 84 * u, 0, 1, '#ffd23f'); if (!S.taught.includes('t-' + e.id)) { M.side[0].note = { text: TRICKS[e.id].tip, t: -2.6, col: '#ffe9a8', small: 1 }; taught('t-' + e.id); } }
+      else if (e.type === 'lock') { Sound.play(e.why === 'frozen' ? 'frost' : 'pilfer'); M.side[0].note = { text: SPELLS[e.id].name + (e.why === 'frozen' ? ' is frozen. Ember thaws it' : ' was stolen. Land a solid hit'), t: -1.4, col: e.why === 'frozen' ? '#c9f3ff' : '#dfe5ff' }; }
+      else if (e.type === 'thaw' || e.type === 'returned') { Sound.play('block'); pop(SPELLS[e.id].name + ' is back!', at[0], at[1] - 40 * u, 0, 0, '#ffe9a8'); }
+      else if (e.type === 'locked') { s.note = { text: SPELLS[e.id].name + (e.why === 'frozen' ? ' is frozen. Cast Ember' : ' is stolen. Hit them hard'), t: 0, col: '#ffb3a8' }; Sound.play('fizzle'); }
+      else if (e.type === 'copied') pop('Seen that one!', at[0], at[1] - 84 * u, 0, 0, '#ffd3ec'); else if (e.type === 'shadow') pop('Lost in the dark', at[0], at[1], 0, 0, '#d9d2ff'); else if (e.type === 'planet') { Sound.play('clash'); pop('Planet hit!', at[0], at[1] - 40 * u, 0, 0, '#ffe9a8'); burst(at[0], at[1], ['#ffd23f', '#c98b5a'], 18, 200, 7); }
+      else if (e.type === 'woke') pop('Rude awakening!', at[0], at[1] - 84 * u, 0, 1, '#ffd23f'); else if (e.type === 'broken') pop('Overcharge broken!', at[0], at[1] - 84 * u, 0, 1, '#ffd23f');
+      else if (e.type === 'down') { s.ko = 0.01; Sound.play('lose'); M.shake = 12; M.saved = Math.max(M.saved || 0, 0); } else if (e.type === 'risen') { Sound.play('win'); s.ko = 0; pop('Back in the fight!', at[0], at[1] - 60 * u, 0, 0, '#ffd23f'); burst(at[0], at[1], ['#ffd23f', '#fff'], 36, 260, 8, 1); }
+      else if (e.type === 'together') { Sound.play('star'); M.shake = 14; M.freeze = 0.15; pop('Together!', W / 2, H / 2 + 74 * u, 0, 1, '#ffd23f'); burst(W / 2, H / 2, ['#ffd23f', '#fff', '#5fd8c9', '#ff6b5e'], 40, 340, 9, 1); }
+      else if (e.type === 'cast') { s.cast = 1; s.glow = SPELLS[e.id].color; Sound.play(e.id); const w = wandAt(e.i); burst(w[0], w[1], [SPELLS[e.id].color, '#fff'], 9, 120, 5, 1); const who = twoP() ? e.i : 0, high = at[1] - (twoP() && e.i ? -74 : 74) * u;
         if (e.combo) { Sound.play('combo'); pop(e.combo + '!', at[0], high, who, 1, '#ffd23f'); burst(w[0], w[1], ['#ffd23f', '#fff', SPELLS[e.id].color], 26, 240, 8, 1); if (e.i === 0 && !twoP() && !S.combos.includes(e.combo)) { S.combos.push(e.combo); save(); } } else if (e.charged) pop('Charged ' + SPELLS[e.id].name, at[0], high, who, 0, '#ffd23f');
-        if (e.id === 'gale') for (let k = 0; k < 26; k++) M.parts.push({ x: w[0], y: w[1] + (Math.random() - 0.5) * 60 * u, vx: (e.i ? -1 : 1) * (200 + Math.random() * 500) * u, vy: (e.i ? 1 : -1) * (100 + Math.random() * 380) * u, t: 0, l: 0.7, c: k % 2 ? '#e8fff2' : '#a8f0c6', s: 6 * u, kind: 0 });
+        if (e.id === 'gale') for (let k = 0; k < 26; k++) part({ x: w[0], y: w[1] + (Math.random() - 0.5) * 60 * u, vx: (e.i ? -1 : 1) * (200 + Math.random() * 500) * u, vy: (e.i ? 1 : -1) * (100 + Math.random() * 380) * u, t: 0, l: 0.7, c: k % 2 ? '#e8fff2' : '#a8f0c6', s: 6 * u, kind: 0 });
         if (e.i === 0 && M.onCast) M.onCast(e); }
       else if (e.type === 'tangled') { pop('Wand tied up!', at[0], at[1], twoP() ? e.i : 0, 0, '#e6d3ff'); Sound.play('tangle'); }
       else if (e.type === 'dodge') pop('Missed!', at[0], at[1], 0, 0, '#d9d2ff'); else if (e.type === 'twin') pop('Twice!', at[0], at[1] - 60 * u, 0, 0, '#e6d3ff');
@@ -97,7 +109,7 @@
       else if (e.type === 'fizzle') { Sound.play('fizzle'); const w = wandAt(e.i); burst(w[0], w[1], '#9aa3bd', 10, 60, 7); }
       else if (e.type === 'nomana') { s.note = { text: 'Need ' + SPELLS[e.id].cost + ' mana', t: 0, col: '#ffb3a8' }; Sound.play('fizzle'); }
       else if (e.type === 'storm') popBoth('Mana storm! Everything speeds up', W / 2, H / 2, '#fff3b0');
-      else if (e.type === 'ko') { M.phase = 'end'; M.t = 0; M.rounds[1 - e.i]++; Sound.play(twoP() || e.i ? 'win' : 'lose'); M.shake = 12; burst(at[0], at[1], ['#ffd23f', '#ff6b5e', '#5fd8c9', '#fff'], 60, 320, 9); if (M.keep) M.keep(); }
+      else if (e.type === 'ko' && M.co) s.ko = 0.01; else if (e.type === 'bothdown') s.ko = 1; else if (e.type === 'ko') { M.phase = 'end'; M.t = 0; M.rounds[1 - e.i]++; Sound.play(twoP() || e.i ? 'win' : 'lose'); M.shake = 12; burst(at[0], at[1], ['#ffd23f', '#ff6b5e', '#5fd8c9', '#fff'], 60, 320, 9); if (M.keep) M.keep(); }
     }
     d.ev.length = 0;
   }
@@ -108,8 +120,8 @@
     else if (e.type === 'ko' && !me) { if (d.p[0].hp > 70) t.healthy++; if (d.t < 30) t.fast++; if (!d.p[0].stats.ward) t.noward++; } }
 
   /* ---------- drawing with a finger ---------- */
-  const local = (i, x, y) => i && twoP() ? [W - x, H - y] : [x, y]; // turn player 2 the right way round
-  const sideOf = y => twoP() ? (y > H / 2 ? 0 : 1) : 0;
+  const local = (i, x, y) => i && flat() ? [W - x, H - y] : [x, y]; // turn player 2 the right way round
+  const sideOf = y => flat() ? (y > H / 2 ? 0 : 1) : 0;
   cv.addEventListener('pointerdown', e => {
     e.preventDefault(); Sound.wake(); if (!M || paused) return; const i = sideOf(e.clientY), s = M.side[i], now = performance.now();
     // one drawing finger each; a resting palm that has not moved gives way to a new finger
@@ -129,16 +141,21 @@
   document.addEventListener('gesturestart', e => e.preventDefault()); document.addEventListener('contextmenu', e => e.preventDefault());
 
   function drawn(i, pts, charged) {
+    if (M.co && !M.inView) { M.inView = 1; view(i, () => drawn(0, pts, charged)); M.inView = 0; return; }
     const s = M.side[i], p = M.duel.p[i], r = Runes.recognize(pts, p.spells);
     if (r.why === 'tiny') { const q = pts[0]; if (q[1] > stripTop() - 8 * u) { let id = null; p.spells.forEach((k, n) => { const t = tile(n, p.spells.length); if (q[0] >= t.x - 4 * u && q[0] <= t.x + t.w + 4 * u && q[1] >= t.y - 5 * u && q[1] <= t.y + t.h + 14 * u) id = id || k; }); if (!id) return; s.ghost = { id, t: 0 }; Sound.play('tap'); } return; }
     const b = Runes.box(pts), sz = clamp(Math.max(b.w, b.h), 70 * u, 170 * u), mid = [clamp(b.x + b.w / 2, 60 * u, W - 60 * u), clamp(b.y + b.h / 2, padTop() + 70 * u, stripTop() - 50 * u)];
     if (M.phase !== 'play') { s.glyph = { id: r.id, raw: pts, x: mid[0], y: mid[1], s: sz, t: 0, idle: true }; return; }
+    const mark = (note, bad) => { s.glyph = { id: r.id, raw: pts, x: mid[0], y: mid[1], s: sz, t: 0, bad }; s.note = note; };
+    if (M.door) return doorDrawn(i, r, mark);
+    if (M.co && p.down) { const ok = r.id && M.co.riseHit(M.flip, r.id); return mark({ text: ok ? 'Yes!' : 'Not that one', t: 0.4, col: ok ? '#ffd23f' : '#ffe9a8' }, !ok); }
     if (i === 0 && M.duel.trial && r.id && M.duel.trialHit(r.id)) { s.glyph = { id: r.id, raw: pts, x: mid[0], y: mid[1], s: sz, t: 0 }; s.note = { text: 'Yes!', t: 0.4, col: '#ffd23f' }; return; }
     if (M.target && r.id && r.id !== M.target) { s.glyph = { id: r.id, raw: pts, x: mid[0], y: mid[1], s: sz, t: 0, bad: true }; s.note = { text: 'That was ' + SPELLS[r.id].name + '. Try ' + SPELLS[M.target].name, t: 0, col: '#ffe9a8' }; Sound.play('fizzle'); return; }
     if (!r.id) { s.glyph = { id: null, raw: pts, x: mid[0], y: mid[1], s: sz, t: 0, bad: true }; s.note = { text: r.guess && r.score > 0.6 ? 'Almost ' + SPELLS[r.guess].name : 'Not a rune you know', t: 0, col: '#ffe9a8' }; Sound.play('fizzle'); return; }
-    const neat = r.score >= NEAT[r.id] ? 1 : 0, res = M.duel.cast(i, r.id, neat, charged);
-    s.glyph = { id: r.id, raw: pts, x: mid[0], y: mid[1], s: sz, t: 0, bad: res === 'mana' };
-    if (res !== 'mana') s.note = { text: res === 'wait' ? SPELLS[r.id].name + ' is on its way' : (neat ? 'Perfect ' : '') + SPELLS[r.id].name + '!', t: 0, col: neat ? '#ffd23f' : '#fff' };
+    const neat = r.score >= NEAT[r.id] ? 1 : 0, res = M.duel.cast(i, r.id, neat, charged), worn = res === 'ok' && M.mode !== 'lesson' && M.mode !== 'free' && p.flair < 0.8;
+    s.glyph = { id: r.id, raw: pts, x: mid[0], y: mid[1], s: sz, t: 0, bad: res === 'mana' || res === 'no' };
+    if (worn) s.note = { text: SPELLS[r.id].name + ' again, weaker. Mix your runes', t: 0, col: '#ffe9a8' };
+    else if (res === 'ok' || res === 'wait') s.note = { text: res === 'wait' ? SPELLS[r.id].name + ' is on its way' : (neat ? 'Perfect ' : '') + SPELLS[r.id].name + '!', t: 0, col: neat ? '#ffd23f' : '#fff' };
     if (M.mode === 'free') s.note = { text: SPELLS[r.id].name + ', ' + Math.round(Math.min(1, r.score) * 100) + '% match', t: 0, col: '#fff' };
   }
   function tile(k, n) { const two = n > 8, cols = two ? Math.ceil(n / 2) : Math.max(n, 5), tw = (W - 16 * u) / cols, row = two ? Math.floor(k / cols) : 0, count = two ? (row ? n - cols : cols) : n; return { x: (W - tw * count) / 2 + (k - row * cols) * tw + 2 * u, y: stripTop() + row * 46 * u, w: tw - 4 * u, h: (two ? 43 : 58) * u, two }; }
@@ -154,9 +171,9 @@
   }
   function mana(x, y, w, h, p) { const g = 3 * u, n = MAXMANA, q = (w - g * (n - 1)) / n; for (let i = 0; i < n; i++) { const X = x + i * (q + g), f = clamp(p.mana - i, 0, 1); c.fillStyle = 'rgba(255,255,255,.18)'; c.beginPath(); c.roundRect(X, y, q, h, 4 * u); c.fill(); if (f > 0) { c.fillStyle = f === 1 ? (p.chill > 0 ? '#9fdcf5' : '#5ab8ff') : '#3d74ab'; c.beginPath(); c.roundRect(X, y, q * f, h, 4 * u); c.fill(); } } }
   function drawPad(i) {
-    const s = M.side[i], p = M.duel.p[i], y0 = padTop(), [bg, team] = PADCOL[i], x = 14 * u, w = W - 28 * u;
+    const s = M.side[i], p = M.duel.p[i], who = M.co ? M.flip : i, y0 = padTop(), [bg, team] = PADCOL[who], x = 14 * u, w = W - 28 * u;
     c.fillStyle = INK; c.beginPath(); c.roundRect(-6, y0 - 5 * u, W + 12, H, 26 * u); c.fill(); c.fillStyle = bg; c.beginPath(); c.roundRect(0, y0, W, H, 24 * u); c.fill();
-    hpBar(x + 3, y0 + 13 * u, w - 6, 13 * u, p.hp / p.max, s.hpShown, team); mana(x, y0 + 34 * u, w, 9 * u, p);
+    if (M.door) doorPad(i, x, y0, w, team); else { hpBar(x + 3, y0 + 13 * u, w - 6, 13 * u, p.hp / p.max, s.hpShown, team); const mix = M.mode !== 'lesson' && M.mode !== 'free'; mana(x, y0 + 34 * u, w - (mix ? 66 * u : 0), 9 * u, p); if (mix) { const f = p.flair; text('Mix x' + f, x + w, y0 + 38.5 * u, 14 * u, f > 1 ? '#ffd23f' : f < 1 ? '#ff9d8f' : '#fff', { a: 'right' }); } }
     const a0 = y0 + 50 * u, a1 = stripTop() - 6 * u, mid = (a0 + a1) / 2;
     // rune to trace: from a lesson, or after tapping a tile
     const gid = M.target || (s.ghost && s.ghost.id);
@@ -171,18 +188,20 @@
         if (g.id && !g.bad && !g.idle) { c.globalAlpha = 1 - k * k; const z = g.s * (1 + k * 0.16); glyph(c, g.id, g.x, g.y, z, 'rgba(255,255,255,.35)', 18 * u); glyph(c, g.id, g.x, g.y, z, SPELLS[g.id].color, 9 * u); c.globalAlpha = 1; }
       }
     }
-    if (s.stroke && s.stroke.length > 1) { c.lineCap = c.lineJoin = 'round'; for (const [lw, col] of [[16 * u, team + '55'], [7 * u, i ? '#fff' : inkCol()]]) { c.beginPath(); s.stroke.forEach((q, n) => n ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])); c.lineWidth = lw; c.strokeStyle = col; c.stroke(); } }
-    if (s.note) { c.globalAlpha = clamp((1.3 - s.note.t) * 3, 0, 1); text(s.note.text, W / 2, a0 + 14 * u, 20 * u, s.note.col, { line: 5 * u, lc: bg }); c.globalAlpha = 1; }
+    if (s.stroke && s.stroke.length > 1) { c.lineCap = c.lineJoin = 'round'; for (const [lw, col] of [[16 * u, team + '55'], [7 * u, who ? '#fff' : inkCol()]]) { c.beginPath(); s.stroke.forEach((q, n) => n ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])); c.lineWidth = lw; c.strokeStyle = col; c.stroke(); } }
+    if (s.note) { c.globalAlpha = clamp((1.3 - s.note.t) * 3, 0, 1); text(s.note.text, W / 2, a0 + 14 * u, fit(s.note.text, 20), s.note.col, { line: 5 * u, lc: bg }); c.globalAlpha = 1; }
     // rune strip. A gold star marks the runes that would finish a combo right now
     const n = p.spells.length, live = p.last && M.duel.t - p.last.t < CHAIN ? p.last.id : null;
     p.spells.forEach((id, k) => {
-      const t = tile(k, n), can = p.mana >= p.cost(id), hot = p.queue && p.queue.id === id, cb = live && combo(live, id);
+      const t = tile(k, n), lk = p.lock && p.lock.id === id, can = p.mana >= p.cost(id) && !lk, hot = p.queue && p.queue.id === id, cb = live && combo(live, id);
       c.fillStyle = cb ? '#6b5526' : can ? 'rgba(255,255,255,.17)' : 'rgba(255,255,255,.05)'; c.beginPath(); c.roundRect(t.x, t.y, t.w, t.h, 10 * u); c.fill(); if (hot || cb || M.target === id) { c.strokeStyle = '#ffd23f'; c.lineWidth = 3 * u; c.stroke(); }
       c.globalAlpha = can ? 1 : 0.42;
       if (t.two) { glyph(c, id, t.x + t.w * 0.4, t.y + t.h / 2, Math.min(24 * u, t.w * 0.5), SPELLS[id].color, 3.2 * u); text(p.cost(id), t.x + t.w - 9 * u, t.y + t.h - 11 * u, 13 * u, '#fff'); }
       else { glyph(c, id, t.x + t.w / 2, t.y + 22 * u, Math.min(25 * u, t.w * 0.62), SPELLS[id].color, 3.4 * u); text(p.cost(id), t.x + t.w / 2, t.y + 47 * u, 14 * u, '#fff'); }
-      c.globalAlpha = 1; if (cb) { c.fillStyle = '#ffd23f'; c.beginPath(); starPath(c, t.x + t.w - 7 * u, t.y + 7 * u, 8 * u, T * 2); c.fill(); }
+      c.globalAlpha = 1; if (lk) { c.fillStyle = p.lock.why === 'frozen' ? 'rgba(159,230,255,.75)' : 'rgba(20,15,38,.8)'; c.beginPath(); c.roundRect(t.x, t.y, t.w, t.h, 10 * u); c.fill(); text(Math.ceil(p.lock.t), t.x + t.w / 2, t.y + t.h / 2, 20 * u, p.lock.why === 'frozen' ? INK : '#fff'); }
+      if (cb) { c.fillStyle = '#ffd23f'; c.beginPath(); starPath(c, t.x + t.w - 7 * u, t.y + 7 * u, 8 * u, T * 2); c.fill(); }
     });
+    if (M.co && p.down && M.phase === 'play' && M.co.rise[who]) { const q = M.co.rise[who], n = q.runes.length, bw = Math.min(74 * u, w / n); text('Knocked out! Draw these to get up', W / 2, a0 + 12 * u, 19 * u, '#ffd23f'); q.runes.forEach((id, k) => { const X = W / 2 + (k - (n - 1) / 2) * bw; c.globalAlpha = k < q.k ? 0.2 : k === q.k ? 1 : 0.55; glyph(c, id, X, mid + 12 * u, bw * 0.62, k === q.k ? SPELLS[id].color : '#fff', 5 * u); }); c.globalAlpha = 1; }
     if (p.ink > 0) { c.globalAlpha = clamp(p.ink, 0, 1); for (let k = 0; k < 26; k++) { c.fillStyle = k % 3 ? '#140f26' : '#241a44'; c.beginPath(); c.ellipse((k * 73.7) % W, stripTop() + ((k * 37.3) % stripH()), (26 + k * 7 % 18) * u, (20 + k * 5 % 14) * u, k, 0, TAU); c.fill(); } text('Inked! Draw from memory', W / 2, stripTop() + stripH() / 2, 18 * u, '#e6d3ff'); c.globalAlpha = 1; }
     if (live && !s.stroke && !s.note && !M.target) { const next = p.spells.filter(id => combo(live, id)); if (next.length) text('Combo: ' + next.map(id => SPELLS[live].name + ' then ' + SPELLS[id].name).slice(0, 2).join(', or '), W / 2, a1 - 8 * u, 14 * u, '#ffe48a', { w: 700 }); }
     if (s.stroke && s.hold && s.hold.t > 0.18 && s.stroke.length > 6) { const q = s.stroke[s.stroke.length - 1], k = clamp((s.hold.t - 0.18) / 0.37, 0, 1); c.lineWidth = 7 * u; c.strokeStyle = s.charged ? '#ffd23f' : 'rgba(255,255,255,.7)'; c.beginPath(); c.arc(q[0], q[1], (s.charged ? 46 + Math.sin(T * 20) * 3 : 42) * u, -Math.PI / 2, -Math.PI / 2 + TAU * k); c.stroke(); if (s.charged) text('Charged', clamp(q[0], 60 * u, W - 60 * u), q[1] - 64 * u, 19 * u, '#ffd23f', { line: 5 * u }); }
@@ -193,11 +212,14 @@
     const p = M.duel.p[i], b = bodyAt(i), r = 62 * wizScale(i);
     if (p.ward > 0) { const k = Math.min(1, p.ward * 3); c.globalAlpha = 0.35 * k; c.fillStyle = '#8ff5ea'; c.beginPath(); c.arc(b[0], b[1], r, 0, TAU); c.fill(); c.globalAlpha = k; c.lineWidth = 5 * u; c.strokeStyle = '#fff'; c.beginPath(); c.arc(b[0], b[1], r, 0, TAU); c.stroke(); c.lineWidth = 5 * u; c.strokeStyle = '#19b5a5'; c.beginPath(); c.arc(b[0], b[1], r, -Math.PI / 2, -Math.PI / 2 + TAU * Math.min(1, p.ward / 2.4)); c.stroke(); c.globalAlpha = 1; }
     if (p.mirror > 0) { c.save(); c.translate(b[0], b[1]); c.rotate(T * 2.5); c.globalAlpha = 0.4; c.fillStyle = '#ffd3ec'; c.beginPath(); for (let k = 0; k < 6; k++) { const a = k * TAU / 6; c[k ? 'lineTo' : 'moveTo'](Math.cos(a) * r * 1.05, Math.sin(a) * r * 1.05); } c.closePath(); c.fill(); c.globalAlpha = 1; c.lineWidth = 6 * u; c.strokeStyle = '#ee5fb4'; c.stroke(); c.restore(); }
+    if (p.planets > 0) for (let k = 0; k < p.planets; k++) { const a = T * 2 + k * Math.PI, X = b[0] + Math.cos(a) * r * 1.1, Y = b[1] + Math.sin(a) * r * 0.45; c.fillStyle = k ? '#7bb8ff' : '#ffb35c'; c.strokeStyle = INK; c.lineWidth = 4 * u; c.beginPath(); c.arc(X, Y, 14 * u, 0, TAU); c.fill(); c.stroke(); c.beginPath(); c.ellipse(X, Y, 22 * u, 6 * u, -0.4, 0, TAU); c.lineWidth = 3 * u; c.stroke(); }
+    if (p.nap > 0) for (let k = 0; k < 3; k++) { const q = (T * 0.5 + k / 3) % 1; c.globalAlpha = 1 - q; text('Z', b[0] + (20 + q * 40) * u, b[1] - (50 + q * 60) * u, (16 + q * 14) * u, '#fff', { line: 5 * u }); c.globalAlpha = 1; }
+    if (p.fast) { c.strokeStyle = '#ffe95c'; c.lineWidth = 4 * u; for (let k = 0; k < 4; k++) { const a = Math.floor(T * 14) * 1.7 + k * 1.57; c.beginPath(); c.moveTo(b[0] + Math.cos(a) * r * 0.7, b[1] + Math.sin(a) * r * 0.7); c.lineTo(b[0] + Math.cos(a + 0.2) * r * 0.95, b[1] + Math.sin(a + 0.2) * r * 0.95); c.lineTo(b[0] + Math.cos(a) * r * 1.2, b[1] + Math.sin(a) * r * 1.2); c.stroke(); } }
     if (p.tangled > 0) { c.save(); c.translate(b[0], b[1]); vines(c, r, T); c.restore(); }
     if (M.phase !== 'play') return;
-    if (p.chill > 0 && Math.random() < 0.15) M.parts.push({ x: b[0] + (Math.random() - 0.5) * 60 * u, y: b[1] - 20 * u, vx: 0, vy: 30 * u, t: 0, l: 0.8, c: '#e6faff', s: 5 * u, kind: 1 });
-    if (p.burn > 0 && Math.random() < 0.3) M.parts.push({ x: b[0] + (Math.random() - 0.5) * 50 * u, y: b[1] + 20 * u, vx: 0, vy: -70 * u, t: 0, l: 0.5, c: Math.random() < 0.5 ? '#ff6b35' : '#ffd23f', s: 6 * u, kind: 0 });
-    if (p.mend > 0 && Math.random() < 0.25) M.parts.push({ x: b[0] + (Math.random() - 0.5) * 70 * u, y: b[1] + 20 * u, vx: 0, vy: -50 * u, t: 0, l: 0.8, c: '#7bd850', s: 7 * u, kind: 2 });
+    if (p.chill > 0 && Math.random() < 0.15) part({ x: b[0] + (Math.random() - 0.5) * 60 * u, y: b[1] - 20 * u, vx: 0, vy: 30 * u, t: 0, l: 0.8, c: '#e6faff', s: 5 * u, kind: 1 });
+    if (p.burn > 0 && Math.random() < 0.3) part({ x: b[0] + (Math.random() - 0.5) * 50 * u, y: b[1] + 20 * u, vx: 0, vy: -70 * u, t: 0, l: 0.5, c: Math.random() < 0.5 ? '#ff6b35' : '#ffd23f', s: 6 * u, kind: 0 });
+    if (p.mend > 0 && Math.random() < 0.25) part({ x: b[0] + (Math.random() - 0.5) * 70 * u, y: b[1] + 20 * u, vx: 0, vy: -50 * u, t: 0, l: 0.8, c: '#7bd850', s: 7 * u, kind: 2 });
   }
   function banner(big, small, col) {
     const f = () => { const y = H * (twoP() ? 0.575 : 0.44), k = clamp(M.t * 5, 0, 1), z = 1 + (1 - k) * 0.6; c.save(); c.globalAlpha = k; c.translate(W / 2, y); c.scale(z, z); text(big, 0, 0, (twoP() ? 40 : 52) * u, col || '#fff', { w: 900, line: 11 * u }); if (small) text(small, 0, (twoP() ? 32 : 42) * u, 18 * u, '#fff', { line: 6 * u }); c.restore(); }; return f;
@@ -205,35 +227,40 @@
   function turned(f) { c.save(); c.translate(W, H); c.rotate(Math.PI); f(); c.restore(); }
   function pips(x, y, n, dir) { for (let k = 0; k < M.need; k++) { c.beginPath(); starPath(c, x + dir * k * 22 * u, y, 10 * u); c.fillStyle = k < n ? '#ffd23f' : 'rgba(255,255,255,.55)'; c.fill(); c.lineWidth = 3 * u; c.strokeStyle = INK; c.stroke(); } }
   function render() {
-    const two = twoP(), key = [W, H, dpr, M.sky, two].join(); if (key !== skyKey) { sky = backdrop(W, H, dpr, M.sky, two ? 'two' : 'solo', u); skyKey = key; }
+    const two = flat(), co = M.co, key = [W, H, dpr, M.sky, M.mode === 'coop' || M.mode === 'door' ? M.mode : two].join(); if (key !== skyKey) { sky = backdrop(W, H, dpr, M.sky, co ? 'coop' : M.mode === 'door' ? 'door' : two ? 'two' : 'solo', u); skyKey = key; }
     c.setTransform(dpr, 0, 0, dpr, 0, 0); const hs = homes(); c.save(); if (M.shake > 0.2) c.translate(Math.sin(T * 70) * M.shake * u, Math.cos(T * 83) * M.shake * u * 0.7);
     c.drawImage(sky, 0, 0, W, H);
-    for (const i of [1, 0]) { const s = M.side[i], z = wizScale(i); c.save(); c.translate(hs[i][0], hs[i][1]); if (two && i) c.rotate(Math.PI); if (i && !two) c.scale(-1, 1); c.scale(z, z); const pose = { t: T + i * 1.7, cast: s.cast, hit: s.hit, ko: s.ko, glow: s.cast > 0.1 ? s.glow : s.charged ? '#ffd23f' : (s.stroke && s.stroke.length > 4) ? '#fff' : null }; if (i && M.boss) { const q = M.duel.p[1]; c.scale(1.12, 1.12); boss(c, M.boss.id, Object.assign(pose, { mad: M.mad, cracked: q.cracked > 0, fly: q.fly > 0 })); } else wizard(c, i ? rivalLook() : 'p1', pose); c.restore(); if (M.duel.p[i].pet) { const q = petAt(i); c.save(); c.translate(q[0], q[1]); if (two && i) c.rotate(Math.PI); if (i && !two) c.scale(-1, 1); c.scale(z, z); cat(c, T); c.restore(); } bubble(i); }
-    for (const s of M.duel.shots) { if (s.k < 0) continue; const p = pathAt(s.from, s.k), q = pathAt(s.from, Math.min(1, s.k + 0.02)); if (Math.random() < 0.6 && M.parts.length < 220 && !paused) M.parts.push({ x: p[0], y: p[1], vx: 0, vy: 0, t: 0, l: 0.35, c: SPELLS[s.id].color, s: 7 * u, kind: 0 }); c.save(); c.translate(p[0], p[1]); c.scale(u * (s.charged ? 1.25 : 1), u * (s.charged ? 1.25 : 1)); shot(c, s.id, 0, 0, Math.atan2(q[1] - p[1], q[0] - p[0]), T, s.dmg); c.restore(); }
+    const half = f => { if (co) { view(0, f); turned(() => view(1, f)); } else f(); };
+    if (co) coopCast(hs); else if (!M.door) for (const i of [1, 0]) { const s = M.side[i], z = wizScale(i); c.save(); c.translate(hs[i][0], hs[i][1]); if (two && i) c.rotate(Math.PI); if (i && !two) c.scale(-1, 1); c.scale(z, z); if (M.duel.p[i].gone > 0) c.globalAlpha = 0.18; const pose = { t: T + i * 1.7, cast: s.cast, hit: s.hit, ko: s.ko, glow: s.cast > 0.1 ? s.glow : s.charged ? '#ffd23f' : (s.stroke && s.stroke.length > 4) ? '#fff' : null }; if (i && M.boss) { const q = M.duel.p[1]; c.scale(1.12, 1.12); boss(c, M.boss.id, Object.assign(pose, { mad: M.mad, cracked: q.cracked > 0, fly: q.fly > 0 })); } else wizard(c, i ? rivalLook() : 'p1', pose); c.restore(); if (M.duel.p[i].pet) { const q = petAt(i); c.save(); c.translate(q[0], q[1]); if (two && i) c.rotate(Math.PI); if (i && !two) c.scale(-1, 1); c.scale(z, z); cat(c, T); c.restore(); } bubble(i); }
+    if (M.door) doorScene();
+    half(() => { for (const s of M.duel.shots) { if (s.k < 0) continue; const p = pathAt(s.from, s.k), q = pathAt(s.from, Math.min(1, s.k + 0.02)); if (Math.random() < 0.6 && M.parts.length < 220 && !paused) part({ x: p[0], y: p[1], vx: 0, vy: 0, t: 0, l: 0.35, c: SPELLS[s.id].color, s: 7 * u, kind: 0 }); c.save(); c.translate(p[0], p[1]); c.scale(u * (s.charged ? 1.25 : 1), u * (s.charged ? 1.25 : 1)); shot(c, s.id, 0, 0, Math.atan2(q[1] - p[1], q[0] - p[0]), T, s.dmg); c.restore(); } });
     for (const p of M.parts) { const k = 1 - p.t / p.l; c.fillStyle = p.c; c.globalAlpha = Math.min(1, k * 1.6); c.beginPath(); if (p.kind === 1) starPath(c, p.x, p.y, p.s * 1.3 * k + 0.1, p.t * 6); else if (p.kind === 2) { const s = p.s * 0.45; c.rect(p.x - s * 2, p.y - s * 0.7, s * 4, s * 1.4); c.rect(p.x - s * 0.7, p.y - s * 2, s * 1.4, s * 4); } else c.arc(p.x, p.y, p.s * k + 0.1, 0, TAU); c.fill(); } c.globalAlpha = 1;
     // what the rival is drawing right now
-    const tr = M.duel.trial; if (tr) { const n = tr.runes.length, bw = 64 * u, x1 = hs[1][0] - 70 * u, x0 = x1 - bw * n - 14 * u, y0 = HOMES.solo(H)[1][1] * H - 130 * u; c.fillStyle = '#ffd23f'; c.strokeStyle = INK; c.lineWidth = 4.5 * u; c.beginPath(); c.roundRect(x0, y0, x1 - x0, 104 * u, 20 * u); c.fill(); c.stroke(); text(tr.k ? 'Next!' : 'Draw this!', (x0 + x1) / 2, y0 + 15 * u, 15 * u, INK); tr.runes.forEach((id, k) => { const x = x0 + 7 * u + bw * (k + 0.5), y = y0 + 54 * u; if (k === tr.k) { c.fillStyle = '#fff'; c.beginPath(); c.roundRect(x - 28 * u, y - 28 * u, 56 * u, 56 * u, 14 * u); c.fill(); } c.globalAlpha = k < tr.k ? 0.25 : 1; glyph(c, id, x, y, 36 * u, INK, 8 * u); glyph(c, id, x, y, 36 * u, SPELLS[id].color, 4.5 * u); c.globalAlpha = 1; }); c.fillStyle = INK; c.beginPath(); c.roundRect(x0 + 12 * u, y0 + 88 * u, (x1 - x0 - 24 * u) * clamp(tr.t / tr.dur, 0, 1), 8 * u, 4 * u); c.fill(); }
-    if (M.bot && M.bot.now && M.weather !== 'fog') { const n = M.bot.now, x = hs[1][0] - 112 * u, y = hs[1][1] - (tr ? -36 : 74) * u; c.fillStyle = '#fff'; c.strokeStyle = INK; c.lineWidth = 4 * u; c.beginPath(); c.roundRect(x - 36 * u, y - 36 * u, 72 * u, 72 * u, 18 * u); c.fill(); c.stroke(); glyph(c, n.id, x, y, 42 * u, '#d9deea', 6 * u, clamp(n.k, 0, 1)); glyph(c, n.id, x, y, 42 * u, INK, 8 * u, clamp(n.k, 0.02, 1)); glyph(c, n.id, x, y, 42 * u, SPELLS[n.id].color, 4.5 * u, clamp(n.k, 0.02, 1)); }
-    c.restore();
+    half(() => { const tr = M.duel.trial; if (tr) { const n = tr.runes.length, bw = 64 * u, x1 = co ? W - 12 * u : hs[1][0] - 70 * u, x0 = x1 - Math.max(98 * u, bw * n + 14 * u), y0 = co ? padTop() - 134 * u : HOMES.solo(H)[1][1] * H - 130 * u; c.fillStyle = '#ffd23f'; c.strokeStyle = INK; c.lineWidth = 4.5 * u; c.beginPath(); c.roundRect(x0, y0, x1 - x0, 104 * u, 20 * u); c.fill(); c.stroke(); text(tr.k ? 'Next!' : 'Draw this!', (x0 + x1) / 2, y0 + 15 * u, 15 * u, INK); tr.runes.forEach((id, k) => { const x = (x0 + x1) / 2 + bw * (k - (n - 1) / 2), y = y0 + 54 * u; if (k === tr.k) { c.fillStyle = '#fff'; c.beginPath(); c.roundRect(x - 28 * u, y - 28 * u, 56 * u, 56 * u, 14 * u); c.fill(); } c.globalAlpha = k < tr.k ? 0.25 : 1; glyph(c, id, x, y, 36 * u, INK, 8 * u); glyph(c, id, x, y, 36 * u, SPELLS[id].color, 4.5 * u); c.globalAlpha = 1; }); c.fillStyle = INK; c.beginPath(); c.roundRect(x0 + 12 * u, y0 + 88 * u, (x1 - x0 - 24 * u) * clamp(tr.t / tr.dur, 0, 1), 8 * u, 4 * u); c.fill(); }
+    const bt = co ? co.bots[M.flip] : M.bot; if (bt && bt.now && M.weather !== 'fog' && !(co && (tr || M.duel.p[0].down))) { const n = bt.now, x = co ? W - 56 * u : hs[1][0] - 112 * u, y = co ? padTop() - 74 * u : hs[1][1] - (tr ? -36 : 74) * u; c.fillStyle = '#fff'; c.strokeStyle = INK; c.lineWidth = 4 * u; c.beginPath(); c.roundRect(x - 36 * u, y - 36 * u, 72 * u, 72 * u, 18 * u); c.fill(); c.stroke(); glyph(c, n.id, x, y, 42 * u, '#d9deea', 6 * u, clamp(n.k, 0, 1)); glyph(c, n.id, x, y, 42 * u, INK, 8 * u, clamp(n.k, 0.02, 1)); glyph(c, n.id, x, y, 42 * u, SPELLS[n.id].color, 4.5 * u, clamp(n.k, 0.02, 1)); }
+    }); c.restore();
     if (!two && M.rival) { const s = M.side[1], p = M.duel.p[1], y = st + 26 * u, x = 74 * u, w = W - x - 18 * u; text(M.rival.name, x, y - 8 * u, 18 * u, '#fff', { a: 'left', line: 5 * u }); hpBar(x + 3, y + 8 * u, w - 6, 12 * u, p.hp / p.max, s.hpShown, '#5fd8c9'); mana(x, y + 28 * u, w * 0.62, 7 * u, p); if (M.need > 1) pips(W - 28 * u, y - 9 * u, M.rounds[1], -1); if (M.need > 1) pips(28 * u, padTop() - 24 * u, M.rounds[0], 1); if (M.floor) text('Floor ' + M.floor, W - 20 * u, y - 8 * u, 17 * u, '#fff', { a: 'right', line: 5 * u }); }
     if (M.weather && M.phase !== 'done') text(SKY[M.weather].name, W - 20 * u, st + 60 * u, 14 * u, '#fff3b0', { a: 'right', line: 4 * u });
     if (M.steps) { const y = st + 40 * u; text(M.title, W / 2, y, 28 * u, '#fff', { w: 900, line: 8 * u }); const wd = M.hint.split(' '), ln = ['']; for (const q of wd) { if ((ln[ln.length - 1] + q).length > 40) ln.push(''); ln[ln.length - 1] += q + ' '; } ln.forEach((q, n) => text(q.trim(), W / 2, y + (32 + n * 22) * u, 17 * u, '#fff', { w: 700, line: 5 * u })); const dy = (ln.length - 1) * 22 * u; for (let k = 0; k < M.steps; k++) { c.beginPath(); starPath(c, W / 2 + (k - (M.steps - 1) / 2) * 32 * u, y + 64 * u + dy, 13 * u); c.fillStyle = k < M.done ? '#ffd23f' : '#fff'; c.fill(); c.lineWidth = 3.5 * u; c.strokeStyle = INK; c.stroke(); } }
-    if (two) { pips(28 * u, padTop() - 22 * u, M.rounds[0], 1); turned(() => pips(28 * u, padTop() - 22 * u, M.rounds[1], 1)); }
-    drawPad(0); if (two) turned(() => drawPad(1));
+    if (co) half(() => { const x = 14 * u, y = padTop() - 21 * u; hpBar(x + 3, y, W - 34 * u, 9 * u, co.hp / co.max, M.side[1].hpShown, '#c99cff'); });
+    if (two && !co && !M.door) { pips(28 * u, padTop() - 22 * u, M.rounds[0], 1); turned(() => pips(28 * u, padTop() - 22 * u, M.rounds[1], 1)); }
+    if (co) half(() => drawPad(0)); else { drawPad(0); if (two) turned(() => drawPad(1)); }
     for (const p of M.pops) { const f = () => { const x = p.who && two ? W - p.x : p.x, y = p.who && two ? H - p.y : p.y, k = clamp(p.t * 8, 0, 1); c.globalAlpha = clamp((1.2 - p.t) * 3, 0, 1); text(p.text, x, y - p.t * 26 * u, (p.big ? 34 : 21) * (0.6 + 0.4 * k) * u, p.col, { w: 900, line: (p.big ? 8 : 6) * u }); c.globalAlpha = 1; }; p.who && two ? turned(f) : f(); }
-    if (M.phase === 'intro') { const n = 3 - Math.floor(M.t / 0.75), f = banner(n > 0 ? String(n) : 'Draw!', n > 0 ? (M.need > 1 ? 'Round ' + (M.rounds[0] + M.rounds[1] + 1) : '') : '', '#ffd23f'); const o = M.t; M.t = (o % 0.75) + 0.02; f(); if (two) turned(f); M.t = o; }
-    if (M.phase === 'end' && M.t > 0.5) { const w = M.duel.winner, last = M.rounds[w] >= M.need, a = i => banner(i === w ? (last ? (M.boss ? 'Boss down!' : 'You win!') : 'Round won!') : (last ? 'Defeated' : 'Round lost'), i === w ? '' : last ? '' : 'Shake it off', i === w ? '#ffd23f' : '#fff'); const o = M.t; M.t -= 0.5; a(0)(); if (two) turned(a(1)); M.t = o; }
+    if (M.phase === 'intro') { const n = 3 - Math.floor(M.t / 0.75), f = banner(n > 0 ? String(n) : 'Draw!', n > 0 ? (M.need > 1 && !M.door ? 'Round ' + (M.rounds[0] + M.rounds[1] + 1) : '') : '', '#ffd23f'); const o = M.t; M.t = (o % 0.75) + 0.02; f(); if (two) turned(f); M.t = o; }
+    if (M.phase === 'end' && co && M.t > 0.4) { const o = M.t; M.t -= 0.4; const f = banner(co.won ? 'You did it!' : 'Both down', co.won ? M.boss.name + ' gives up' : 'It had ' + Math.max(1, Math.round(co.hp / co.max * 100)) + '% left', co.won ? '#ffd23f' : '#fff'); f(); turned(f); M.t = o; }
+    else if (M.phase === 'end' && !M.door && M.t > 0.5) { const w = M.duel.winner, last = M.rounds[w] >= M.need, a = i => banner(i === w ? (last ? (M.boss ? 'Boss down!' : 'You win!') : 'Round won!') : (last ? 'Defeated' : 'Round lost'), i === w ? '' : last ? '' : 'Shake it off', i === w ? '#ffd23f' : '#fff'); const o = M.t; M.t -= 0.5; a(0)(); if (two) turned(a(1)); M.t = o; }
   }
 
   /* ---------- clock ---------- */
   function update(dt) {
     T += dt; M.t += dt; M.lift = lerp(M.lift || 0, M.duel.p[1].fly > 0 ? 1 : 0, Math.min(1, dt * 5)); M.shake *= Math.pow(0.002, dt);
-    M.side.forEach((s, i) => { s.cast = Math.max(0, s.cast - dt * 2.6); s.hit = Math.max(0, s.hit - dt * 3.2); const p = M.duel.p[i]; if (p.hp <= 0) s.ko = Math.min(1, s.ko + dt * 2.4); const k = p.hp / p.max; s.hpShown = s.hpShown < k ? k : Math.max(k, s.hpShown - dt * 0.35); for (const n of ['glyph', 'note', 'ghost']) if (s[n]) { s[n].t += dt; if (s[n].t > (n === 'ghost' ? 5 : 1.3)) s[n] = null; } });
+    const ease = () => {M.side.forEach((s, i) => { s.cast = Math.max(0, s.cast - dt * 2.6); s.hit = Math.max(0, s.hit - dt * 3.2); const p = M.duel.p[i]; if (p.hp <= 0 || (M.co && !i && p.down)) s.ko = Math.min(1, s.ko + dt * 2.4); const k = p.hp / p.max; s.hpShown = s.hpShown < k ? k : Math.max(k, s.hpShown - dt * 0.35); for (const n of ['glyph', 'note', 'ghost']) if (s[n]) { s[n].t += dt; if (s[n].t > (n === 'ghost' ? 5 : 1.3)) s[n] = null; } }); }; if (M.co) { view(0, ease); view(1, ease); } else ease();
     M.side.forEach(s => { if (!s.stroke || !s.hold) return; const q = s.stroke[s.stroke.length - 1]; if (Math.hypot(q[0] - s.hold.p[0], q[1] - s.hold.p[1]) > 11 * u) { s.hold = { p: q, t: 0, n: s.stroke.length }; s.charged = false; } else if ((s.hold.t += dt) > 0.55 && !s.charged && Runes.pathLen(s.stroke) > 70 * u) { s.charged = true; Sound.play('charge'); } });
     for (const p of M.parts) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= Math.pow(0.05, dt); p.vy *= Math.pow(0.05, dt); } M.parts = M.parts.filter(p => p.t < p.l);
     for (const p of M.pops) p.t += dt; M.pops = M.pops.filter(p => p.t < 1.2);
     if (M.phase === 'intro') { const n = 3 - Math.floor(M.t / 0.75); if (n !== M.count) { M.count = n; Sound.play(n > 0 ? 'count' : 'go'); } if (M.t > 2.5) { M.phase = 'play'; M.t = 0; } }
-    else if (M.phase === 'play') { if (M.freeze > 0) { M.freeze -= dt; return; } if (M.free) { const p = M.duel.p; p[0].mana = Math.min(10, p[0].mana + dt * 8); p[1].hp = p[1].max; } if (M.bot) M.bot.step(dt); if (M.tick) M.tick(dt); M.duel.step(dt); events(); }
+    else if (M.phase === 'play') { if (M.freeze > 0) { M.freeze -= dt; return; } if (M.free) { const p = M.duel.p; p[0].mana = Math.min(10, p[0].mana + dt * 8); p[1].hp = p[1].max; } if (M.co) { M.co.step(dt); for (const h of [0, 1]) view(h, events); if (M.co.over) { M.phase = 'end'; M.t = 0; Sound.play(M.co.won ? 'win' : 'lose'); M.shake = 14; } return; } if (M.door) return doorStep(dt); if (M.bot) M.bot.step(dt); if (M.tick) M.tick(dt); M.duel.step(dt); events(); }
+    else if (M.phase === 'end' && M.co) { if (M.t > 2.8) { M.phase = 'done'; Sound.music = false; M.finish(M.co.won); } }
     else if (M.phase === 'end' && M.t > 2.6) { const w = M.duel.winner; if (M.rounds[w] >= M.need) { M.phase = 'done'; Sound.music = false; M.finish(w); } else newRound(); }
   }
   let last = 0;
@@ -248,7 +275,7 @@
   }
 
   /* ---------- menus ---------- */
-  function show(id) { for (const s of ['home', 'page']) $(s).classList.toggle('on', s === id); $('pop').classList.remove('on'); const pb = $('pause'); pb.classList.toggle('on', !id && !!M); if (twoP()) { pb.style.left = '12px'; pb.style.top = H / 2 - 22 + 'px'; } else { pb.style.left = '16px'; pb.style.top = st + 14 * u + 'px'; } }
+  function show(id) { for (const s of ['home', 'page']) $(s).classList.toggle('on', s === id); $('pop').classList.remove('on'); const pb = $('pause'); pb.classList.toggle('on', !id && !!M); if (flat()) { pb.style.left = '12px'; pb.style.top = H / 2 - 22 + 'px'; } else { pb.style.left = '16px'; pb.style.top = st + 14 * u + 'px'; } }
   function on(root, map) { for (const k in map) root.querySelectorAll('[data-do="' + k + '"]').forEach(b => b.onclick = () => { Sound.wake(); Sound.play('tap'); map[k](b.dataset.v); }); }
   const card = (html, map) => { $('card').innerHTML = html; $('pop').classList.add('on'); on($('card'), map); };
   function face(el, look, bg, dark) { const d = 3; el.width = el.height = 66 * d; const x = el.getContext('2d'); x.scale(d, d); x.fillStyle = bg; x.fillRect(0, 0, 66, 66); const big = BOSSES.some(b => b.id === look); x.translate(31, big ? 62 : 82); x.scale(big ? 0.4 : 0.64, big ? 0.4 : 0.64); if (big) boss(x, look, { t: 1 }); else wizard(x, look, { t: 1 }); if (dark) { x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = 'rgba(29,42,77,.72)'; x.fillRect(0, 0, el.width, el.height); } }
@@ -260,8 +287,9 @@
       <div style="margin-bottom:12px"><div class="split" style="margin-top:0"><span>Rank ${G.rank}, ${TITLES[G.rank - 1]}</span><span>${Math.floor(G.dust)} stardust</span></div><div class="meter"><i style="width:${rankPct()}%"></i></div></div>
       <button class="btn a" data-do="adv" style="margin-bottom:13px">Adventure<small>${nx ? (S.circle ? circleName() + '. ' : '') + 'Next: ' + nx.name : 'Every foe beaten'}</small></button>
       <div class="two"><button class="btn b" data-do="two">Two players<small>On one phone</small></button><button class="btn c" data-do="tower">Tower<small>${S.beat < 3 ? 'Beat 3 rivals first' : 'Best: floor ' + S.best}</small></button>
-      <button class="btn" data-do="gear">Gear<small>${G.fresh.length ? G.fresh.length + ' new' : Object.keys(G.own).length + ' of ' + (Object.keys(ITEMS).length - 1) + ' found'}</small></button><button class="btn" data-do="book">Spellbook<small>${known().length} of ${ORDER.length} runes</small></button></div>`;
-    on($('home'), { all: () => { save(); location.href = '../../index.html'; }, snd: () => { S.sound = !S.sound; Sound.on = S.sound; save(); home(); }, adv: () => S.taught.filter(k => START.includes(k)).length < 3 ? school() : ladder(), two: twoSetup, tower: towerStart, gear: () => gear(), book: () => book() });
+</div><div class="three"><button class="btn" data-do="gear">Gear<small>${G.fresh.length ? G.fresh.length + ' new' : Object.keys(G.own).length + ' of ' + (Object.keys(ITEMS).length - 1)}</small></button><button class="btn" data-do="book">Spellbook<small>${known().length} of ${ORDER.length} runes</small></button><button class="btn" data-do="rush">Doors<small>${S.rush ? 'Best: ' + S.rush : 'Riddles'}</small></button></div>`;
+    on($('home'), { all: () => { save(); location.href = '../../index.html'; }, snd: () => { S.sound = !S.sound; Sound.on = S.sound; save(); home(); }, adv: () => S.taught.filter(k => START.includes(k)).length < 3 ? school() : ladder(), two: twoSetup, rush, tower: towerStart, gear: () => gear(), book: () => book() });
+    if (START.some(k => !S.taught.includes(k))) $('home').querySelector('[data-do=rush]').disabled = true;
     if (S.beat < 3) $('home').querySelector('[data-do=tower]').disabled = true; show('home');
     if (S.gift) { const n = S.gift; S.gift = 0; save(); card(`<h2>Welcome back</h2><p>Duels now earn chests, stardust and ranks. Here ${n === 1 ? 'is a chest' : 'are ' + n + ' chests'} for the rivals you already beat.</p><button class="btn a" data-do="go">Open</button>`, { go: () => flow(Array(n).fill(openChest), home) }); }
   }
@@ -348,13 +376,14 @@
   function ladder() {
     M = null; Sound.music = false;
     if (S.charms.length < S.beat && pickCharms(S.charms, known()).length) return show('page'), $('page').innerHTML = '', reward(RIVALS[S.beat - 1]); // app was closed before the charm was chosen
+    if (!S.story && !S.circle) { S.story = 1; save(); show('page'); $('page').innerHTML = ''; card(`<h2>${Story.INTRO[0]}</h2><p>${Story.INTRO[1]}</p><button class="btn a" data-do="go">Find the moon</button>`, { go: ladder }); return; }
     const nw = pending(); if (nw) { show('page'); $('page').innerHTML = ''; card(`${nw.id ? '<canvas id="who" style="width:110px;height:110px;border-radius:24px"></canvas>' : ''}<h2>New move: ${nw.name}</h2><p>${nw.tip}</p><button class="btn a" data-do="go">Learn it</button><button class="btn" data-do="no">Skip</button>`, { go: nw.go, no: () => { taught(nw.key); ladder(); } }); if (nw.id) runeIcon($('who'), nw.id); return; }
     const g = gate(), p = pos(), rows = [];
-    RIVALS.forEach((r, i) => { const open = i < p || (i === p && !g); rows.push({ r, i, open, now: open && i === p, end: S.gold.includes(r.id) && !S.circle ? 'Brutal<br>beaten' : i < p ? 'Beaten' : open ? 'Fight' : '' }); const b = BOSSES.find(q => q.at === i + 1); if (b) { const o = p >= b.at; rows.push({ r: b, b, open: o, now: g === b, end: bossDone(b) ? 'Beaten' : 'Boss' }); } });
+    RIVALS.forEach((r, i) => { const open = i < p || (i === p && !g); rows.push({ r, i, open, now: open && i === p, end: S.gold.includes(r.id) && !S.circle ? 'Brutal<br>beaten' : i < p ? 'Beaten' : open ? 'Fight' : '' }); if (i % 3 === 1) { const k = S.circle * 10 + i, o = i < p, dn = S.doors.includes(k); rows.push({ r: { name: 'Locked door' }, door: k, open: o, end: dn ? 'Opened' : o ? 'Chest' : '', line: dn ? 'It swings open and says hello.' : o ? 'Five questions, answered in runes. A chest waits behind it.' : 'Somewhere behind this rival' }); } const b = BOSSES.find(q => q.at === i + 1); if (b) { const o = p >= b.at; rows.push({ r: b, b, open: o, now: g === b, end: bossDone(b) ? 'Beaten' : 'Boss' }); } });
     page(S.circle ? circleName() : 'Adventure', `<div style="display:flex;gap:8px;margin-bottom:8px"><button class="chip ${S.brutal ? '' : 'on'}" style="flex:1" data-do="mode" data-v="0">Fair</button><button class="chip ${S.brutal ? 'on' : ''}" style="flex:1" data-do="mode" data-v="1">Brutal, 60% more dust</button></div><div class="list">` +
-      rows.map((q, n) => `<button class="row ${q.now ? 'now' : q.open ? '' : 'lock'}" ${q.b && !q.open ? 'style="border-style:dashed"' : ''} data-do="r" data-v="${n}"><canvas></canvas><div><b>${q.open || q.b ? q.r.name : 'Rival ' + (q.i + 1)}</b><span>${q.open ? q.r.line : q.b ? 'Boss. Guards the ' + ITEMS[q.b.drop].name + '.' : g && q.i === p ? 'Beat ' + g.name + ' first' : 'Beat rival ' + q.i + ' first'}</span></div><div class="end">${q.end}</div></button>`).join('') + `<h2 style="margin:12px 0 4px">Goals</h2>${goalRows()}</div>`,
-      { mode: v => { S.brutal = v === '1'; save(); ladder(); }, r: v => { const q = rows[+v]; if (q.open) q.b ? meetBoss(q.b) : meet(q.i); } });
-    $('page').querySelectorAll('.row canvas').forEach((el, n) => { const q = rows[n]; if (q.b) face(el, q.b.id, q.open ? '#ffb9ae' : '#8f8a96', q.open ? 0 : 1); else if (!q.open) { const x = el.getContext('2d'); el.width = el.height = 66; x.fillStyle = '#b9b7ab'; x.fillRect(0, 0, 66, 66); x.fillStyle = '#5d6379'; x.font = '900 34px ' + FONT; x.textAlign = 'center'; x.fillText('?', 33, 45); } else face(el, q.r.id, ['#bfeaf5', '#ffd9a8', '#d8f0c0', '#c9c4ee'][n % 4]); });
+      rows.map((q, n) => `<button class="row ${q.now ? 'now' : q.open ? '' : 'lock'}" ${q.b && !q.open ? 'style="border-style:dashed"' : ''} data-do="r" data-v="${n}"><canvas></canvas><div><b>${q.open || q.b || q.door != null ? q.r.name : 'Rival ' + (q.i + 1)}</b><span>${q.door != null ? q.line : q.open ? q.r.line : q.b ? 'Boss. Guards the ' + ITEMS[q.b.drop].name + '.' : g && q.i === p ? 'Beat ' + g.name + ' first' : 'Beat rival ' + q.i + ' first'}</span></div><div class="end">${q.end}</div></button>`).join('') + `<h2 style="margin:12px 0 4px">Goals</h2>${goalRows()}</div>`,
+      { mode: v => { S.brutal = v === '1'; save(); ladder(); }, r: v => { const q = rows[+v]; if (q.open) q.door != null ? doors(q.door) : q.b ? meetBoss(q.b) : meet(q.i); } });
+    $('page').querySelectorAll('.row canvas').forEach((el, n) => { const q = rows[n]; if (q.door != null) { el.width = el.height = 198; const x = el.getContext('2d'); x.scale(3, 3); x.fillStyle = q.open ? '#c9c4ee' : '#b9b7ab'; x.fillRect(0, 0, 66, 66); doorArt(x, 33, 62, 0.42, S.doors.includes(q.door) ? 1 : 0, 0, null); } else if (q.b) face(el, q.b.id, q.open ? '#ffb9ae' : '#8f8a96', q.open ? 0 : 1); else if (!q.open) { const x = el.getContext('2d'); el.width = el.height = 66; x.fillStyle = '#b9b7ab'; x.fillRect(0, 0, 66, 66); x.fillStyle = '#5d6379'; x.font = '900 34px ' + FONT; x.textAlign = 'center'; x.fillText('?', 33, 45); } else face(el, q.r.id, ['#bfeaf5', '#ffd9a8', '#d8f0c0', '#c9c4ee'][n % 4]); });
     const now = $('page').querySelector('.now'); if (now) now.scrollIntoView({ block: 'center' });
   }
   const weatherFor = i => S.circle ? [null, 'wind', 'moon', null, 'fog', 'flood'][(i * 5 + S.circle) % 6] : null; // from Circle II, some duels have strange skies
@@ -364,19 +393,19 @@
   function lossButtons(id, again) { lost[id] = (lost[id] || 0) + 1; const b = [['One more try', 'a', again]]; if (lost[id] >= 3 && S.help !== id) b.push(['Try with 25% more health', 'b', () => { S.help = id; save(); again(); }]); b.push(['Back', '', ladder]); return b; }
   function meet(i) {
     const r = RIVALS[i], kn = r.spells.map(s => SPELLS[s].name).join(', '), w = weatherFor(i);
-    card(`<canvas id="who" style="width:132px;height:132px;border-radius:24px"></canvas><h2>${r.name}</h2><p>“${r.line}”</p><p style="font-size:15px">Runes: ${kn}</p>${w ? `<p><b>${SKY[w].name}.</b> ${SKY[w].tip}</p>` : ''}<button class="btn a" data-do="go">Duel, best of 3${S.brutal ? ', brutal' : ''}</button><button class="btn" data-do="no">Not yet</button>`, { go: () => fight(i), no: () => $('pop').classList.remove('on') });
+    card(`<canvas id="who" style="width:132px;height:132px;border-radius:24px"></canvas><h2>${r.name}</h2><p>“${S.circle ? Story.LINES[r.id].again : Story.LINES[r.id].say}”</p>${tricksOf(r, S.circle).map(t => `<p style="font-size:15px;margin:4px 0"><b>${TRICKS[t].name}</b> ${TRICKS[t].tip}</p>`).join('')}<p style="font-size:14px">Runes: ${kn}</p>${w ? `<p><b>${SKY[w].name}.</b> ${SKY[w].tip}</p>` : ''}<button class="btn a" data-do="go">Duel, best of 3${S.brutal ? ', brutal' : ''}</button><button class="btn" data-do="no">Not yet</button>`, { go: () => fight(i), no: () => $('pop').classList.remove('on') });
     face($('who'), r.id, '#bfeaf5');
   }
   function fight(i) {
     const r = RIVALS[i], brutal = S.brutal, key = r.id + S.circle, old = S.match && S.match.id === key && S.match.brutal === brutal ? S.match.rounds : [0, 0];
-    begin({ rival: r, brain: tune(r.c, brutal, S.circle * 2), weather: weatherFor(i), sky: [0, 0, 2, 1, 1, 0, 2, 3, 3, 3][i], rounds: old.slice(), opts: () => [{ spells: known(), charms: S.charms, mods: myMods(r.id) }, foe(r, i, S.circle, brutal)], restart: () => { S.match = null; fight(i); },
+    begin({ rival: r, tricks: tricksOf(r, S.circle), brain: tune(r.c, brutal, S.circle * 2), weather: weatherFor(i), sky: [0, 0, 2, 1, 1, 0, 2, 3, 3, 3][i], rounds: old.slice(), opts: () => [{ spells: known(), charms: S.charms, mods: myMods(r.id) }, foe(r, i, S.circle, brutal)], restart: () => { S.match = null; fight(i); },
       keep() { S.match = Math.max(...M.rounds) >= 2 ? null : { id: key, brutal, rounds: M.rounds.slice() }; save(); },
       finish(w) {
         const mult = (brutal ? 1.6 : 1) * (1 + S.circle * 0.25 + i * 0.04);
         if (w) return results(false, { title: r.name + ' wins this one', text: lossText(r), mult, buttons: lossButtons(r.id, () => fight(i)) });
         lost[r.id] = 0; S.help = null; const first = i === pos(); if (first) { if (S.circle) S.run++; else S.beat++; } if (brutal && !S.gold.includes(r.id)) S.gold.push(r.id);
         const extra = first && !S.circle ? [n => reward(r, n)] : [];
-        results(true, { title: 'You beat ' + r.name + '!', text: first ? (gate() ? 'Something big is waiting ahead.' : 'The next rival is watching you.') : r.name + ' bows politely.', mult: first ? mult : mult * 0.8, extra, buttons: first ? [['Next', 'a', ladder]] : [['Duel again', 'a', () => fight(i)], ['Back', '', ladder]] });
+        results(true, { title: 'You beat ' + r.name + '!', text: first ? (S.circle ? r.name + ' wants to see how far you get.' : Story.LINES[r.id].after) : r.name + ' bows politely.', mult: first ? mult : mult * 0.8, extra, buttons: first ? [['Next', 'a', ladder]] : [['Duel again', 'a', () => fight(i)], ['Back', '', ladder]] });
       } });
   }
   function meetBoss(b) {
@@ -390,8 +419,8 @@
         if (w) return results(false, { title: b.name + ' is still standing', text: lossText(b), mult, buttons: lossButtons(b.id, () => fightBoss(b)) });
         lost[b.id] = 0; S.help = null; const first = !bossDone(b), end = first && b.id === 'dragon'; if (first) G.boss[b.id] = S.circle + 1;
         const extra = !G.own[b.drop] ? [n => reveal(n, b.drop)] : [], was = circleName(); if (end) { S.circle++; S.run = 0; }
-        if (end) extra.push(n => { card(`<h2>${S.circle === 1 ? 'You are the Grand Magus!' : was + ' is complete!'}</h2><p>${circleName()} opens. Every foe is back, stronger, under stranger skies. Your gear, runes and ranks stay with you.</p><button class="btn a" data-do="go">Onward</button>`, { go: n }); });
-        results(true, { title: b.name + ' falls!', text: first ? 'That one will be talked about.' : 'Down again.', mult, boss: true, extra, buttons: [['Next', 'a', ladder]] });
+        if (end) extra.push(n => { card(`<h2>${S.circle === 1 ? 'You are the Grand Magus!' : was + ' is complete!'}</h2><p>${S.circle === 1 ? Story.END + '</p><p>' : ''}${circleName()} opens. Every rival has learned a second trick. Your gear, runes and ranks stay with you.</p><button class="btn a" data-do="go">Onward</button>`, { go: n }); });
+        results(true, { title: b.name + ' falls!', text: first && !S.circle || end && S.circle === 1 ? Story.LINES[b.id].after : first ? 'That one will be talked about.' : 'Down again.', mult, boss: true, extra, buttons: [['Next', 'a', ladder]] });
       } });
   }
   function tipFor(r) { if (r.hint) return 'Tip: ' + r.hint; const has = known(), cs = Object.entries(BEATS).filter(([a, b]) => has.includes(a) && r.spells.includes(b)).map(([a]) => VERB[a].replace('!', '')); if (cs.length && Math.random() < 0.7) return 'Tip: ' + cs[Math.floor(Math.random() * cs.length)] + '. Cast it while theirs is in the air.'; return 'Tip: save 2 mana for a Ward, and watch the box beside your rival.'; }
@@ -417,11 +446,67 @@
       } });
   }
 
-  /* two players, one phone */
-  function twoSetup() { const o = S.two; page('Two players', `<div class="list"><p>Lay the phone flat between you. Each of you draws on your own end, both at the same time.</p><p>Gold stars mark a combo. Hold still at the end of a rune to charge it.</p><p>Best of 3 rounds.</p>
-      <button class="row ${o.all ? '' : 'now'}" data-do="set" data-v="0" style="padding-left:16px"><div><b>First duel</b><span>5 runes: Spark, Ember, Ward, Frost, Boulder</span></div></button><button class="row ${o.all ? 'now' : ''}" data-do="set" data-v="1" style="padding-left:16px"><div><b>Full spellbook</b><span>All 15 runes and 12 combos</span></div></button>
-      <p>${o.wins[0] + o.wins[1] ? `Matches won: red ${o.wins[0]}, green ${o.wins[1]}` : 'Tap any rune in the bottom row to see how to draw it.'}</p></div><button class="btn b" data-do="go">Start duel</button>`, { set: v => { o.all = v === '1'; save(); twoSetup(); }, go: duo }); }
+  /* two players, one phone: duel, race, or both against a boss */
+  const HARD = ['Easy', 'Normal', 'Brutal'], TEAMRUNES = b => b.fly ? ['spark', 'ember', 'ward', 'mend', 'thunder', 'gale'] : EASY;
+  function twoSetup() {
+    const o = S.two, md = o.mode || 'boss', bs = BOSSES.find(b => b.id === o.boss) || BOSSES[0], hard = o.hard || 0, set = (k, v) => () => { o[k] = v; save(); twoSetup(); }, won = b => (S.team[b.id] || 0), row = (on, k, v, t, d, end = '') => `<button class="row ${on ? 'now' : ''}" data-do="set" data-v="${k}:${v}" style="padding-left:16px;min-height:62px"><div><b>${t}</b><span>${d}</span></div><div class="end">${end}</div></button>`;
+    page('Two players', `<div class="list"><p>Lay the phone flat between you. Each of you draws on your own end, both at the same time.</p>
+      <div style="display:flex;gap:8px;margin-bottom:12px">${[['boss', 'Together'], ['duel', 'Duel'], ['race', 'Race']].map(q => `<button class="chip ${md === q[0] ? 'on' : ''}" style="flex:1" data-do="set" data-v="mode:${q[0]}">${q[1]}</button>`).join('')}</div>` +
+      (md === 'boss' ? `<p>You are on the same side. The boss stands between you. When it holds up runes, <b>both</b> draw your own to hit it hard. If one of you falls, stay alive until they get up. Mend heals you both.</p>` + BOSSES.map(b => row(b === bs, 'boss', b.id, b.name, b.hint, won(b) ? 'Beaten on ' + HARD[won(b) - 1] : '')).join('') + `<div style="display:flex;gap:8px;margin:2px 0 12px">${HARD.map((h, i) => `<button class="chip ${hard === i ? 'on' : ''}" style="flex:1" data-do="set" data-v="hard:${i}">${h}</button>`).join('')}</div>`
+        : md === 'race' ? `<p>The same question appears on both ends. The first to draw the right rune gets the point. A wrong rune makes you wait. First to 7 wins.</p>` : `<p>Best of 3 rounds. Gold stars mark a combo. Repeating a rune makes it weaker, mixing makes it stronger.</p>`) +
+      row(!o.all, 'all', 0, 'A few runes', md === 'boss' ? 'A good first game: ' + TEAMRUNES(bs).map(k => SPELLS[k].name).join(', ') : '5 runes: Spark, Ember, Ward, Frost, Boulder') + row(o.all, 'all', 1, 'Full spellbook', 'All 15 runes and 12 combos') +
+      `<p>${md === 'duel' && o.wins[0] + o.wins[1] ? `Matches won: red ${o.wins[0]}, green ${o.wins[1]}` : 'Tap any rune in the bottom row to see how to draw it.'}</p></div><button class="btn b" data-do="go">${md === 'boss' ? 'Fight ' + bs.name : md === 'race' ? 'Start race' : 'Start duel'}</button>`,
+      { set: v => { const [k, x] = v.split(':'); set(k, k === 'all' ? x === '1' : k === 'hard' ? +x : x)(); }, go: md === 'boss' ? () => team(bs, hard) : md === 'race' ? race : duo });
+  }
   function duo() { const sp = S.two.all ? ORDER : EASY; begin({ mode: 'two', sky: Math.floor(Math.random() * 3), opts: () => [{ spells: sp }, { spells: sp }], restart: duo, finish(w) { S.two.wins[w]++; save(); card(`<h2>${w ? 'Green' : 'Red'} wins the match</h2><p>Red ${S.two.wins[0]}, green ${S.two.wins[1]}</p><button class="btn b" data-do="go">Rematch</button><button class="btn" data-do="no">Menu</button>`, { go: duo, no: home }); } }); }
+  function team(b, hard) {
+    begin({ mode: 'coop', boss: b, hard, need: 1, spells: S.two.all ? ORDER : TEAMRUNES(b), sky: { golem: 1, kraken: 2, dragon: 3 }[b.id], restart: () => team(b, hard), finish(win) {
+      const falls = M.co.falls[0] + M.co.falls[1], t = Math.round(M.co.t), nx = BOSSES[BOSSES.indexOf(b) + 1], first = win && (S.team[b.id] || 0) <= hard; if (first) S.team[b.id] = hard + 1; let dust = 0; if (win) { dust = 30 + hard * 20; G.dust += dust; } save();
+      const left = Math.max(1, Math.round(M.co.hp / M.co.max * 100)), again = () => team(b, hard), b2 = win ? hard < 2 ? ['Try it on ' + HARD[hard + 1], () => { S.two.hard = hard + 1; team(b, hard + 1); }] : nx ? ['Next: ' + nx.name, () => { S.two.boss = nx.id; team(nx, hard); }] : null : hard ? ['Try it on ' + HARD[hard - 1], () => { S.two.hard = hard - 1; team(b, hard - 1); }] : null;
+      card(`<h2>${win ? 'You beat ' + b.name + ' together' : b.name + ' is still standing'}</h2><p>${win ? `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')} on ${HARD[hard]}. ${falls ? 'You pulled each other up ' + falls + (falls > 1 ? ' times.' : ' time.') : 'Nobody fell!'} +${dust} stardust.` : `It had ${left}% left. ${b.hint}`}</p>${b2 ? `<button class="btn a" data-do="two">${b2[0]}</button>` : ''}<button class="btn b" data-do="go">Again</button><button class="btn" data-do="no">Menu</button>`, { two: b2 && b2[1], go: again, no: twoSetup });
+    } });
+  }
+  function coopCast(hs) { // the boss turns to whoever it is dealing with
+    const co = M.co, now = co.bots.map((b, i) => co.d[i].p[0].down ? -1 : b.now ? b.now.k + 0.01 : 0), want = now[1] > now[0] ? Math.PI : now[0] > now[1] ? 0 : M.want || 0; M.want = want; M.turn = lerp(M.turn || 0, want, 0.08);
+    const s0 = M.bside[0], s1 = M.bside[1], q = co.d[0].p[1], z = wizScale(1) * (1 + (M.lift || 0) * 0.12); c.save(); c.translate(W / 2, H / 2); c.fillStyle = 'rgba(255,255,255,.4)'; c.beginPath(); c.arc(0, 0, 66 * u, 0, TAU); c.fill(); c.rotate(M.turn); c.translate(0, 34 * u); c.scale(z, z); boss(c, M.boss.id, { t: T, cast: Math.max(s0.cast, s1.cast), hit: Math.max(s0.hit, s1.hit), ko: co.won ? s0.ko : 0, mad: M.mad, cracked: q.cracked > 0, fly: q.fly > 0 }); c.restore();
+    const one = () => { const s = M.side[0], z = wizScale(0), h = homes()[0], p = M.duel.p[0]; c.save(); c.translate(h[0], h[1]); c.scale(z, z); wizard(c, M.flip ? 'p2' : 'p1', { t: T + M.flip * 1.7, cast: s.cast, hit: s.hit, ko: s.ko, glow: s.cast > 0.1 ? s.glow : s.charged ? '#ffd23f' : s.stroke && s.stroke.length > 4 ? '#fff' : null }); c.restore(); if (p.pet) { const q = petAt(0); c.save(); c.translate(q[0], q[1]); c.scale(z, z); cat(c, T); c.restore(); } bubble(0); }; view(0, one); turned(() => view(1, one));
+  }
+
+  /* rune doors: questions answered by drawing. Alone for a chest or a record, or as a race */
+  function doorArt(x, X, Y, z, open, glow, id) {
+    x.save(); x.translate(X, Y); x.scale(z, z); x.lineJoin = 'round'; const arch = (w, h, col) => { x.fillStyle = col; x.strokeStyle = INK; x.lineWidth = 6; x.beginPath(); x.moveTo(-w, 0); x.lineTo(-w, -h + w); x.arc(0, -h + w, w, Math.PI, 0); x.lineTo(w, 0); x.closePath(); x.fill(); x.stroke(); };
+    arch(62, 140, '#a08e7c'); arch(46, 122, open > 0.02 ? '#fff3b0' : '#4b3a6b'); x.save(); x.scale(Math.max(0.04, 1 - open), 1); x.translate(-46 * open, 0); arch(46, 122, '#b8743f'); x.lineWidth = 4; for (const k of [-16, 16]) { x.beginPath(); x.moveTo(k, -4); x.lineTo(k, -108); x.stroke(); } x.fillStyle = glow > 0 ? '#ffd23f' : '#ffe9a8'; x.beginPath(); x.arc(0, -66, 24 + glow * 6, 0, TAU); x.fill(); x.stroke(); if (id) glyph(x, id, 0, -66, 28, INK, 6); else { x.fillStyle = INK; x.beginPath(); x.arc(0, -70, 7, 0, TAU); x.fill(); x.fillRect(-3, -68, 6, 16); } x.restore(); x.restore();
+  }
+  function ask() { const D = M.door; D.q = Story.door(D.runes, D.level + D.n, Engine, D.q && D.q.text); D.k = [0, 0]; D.t = 0; D.busy = 0; D.lit = null; }
+  function startDoors(o) { begin({ mode: o.race ? 'race' : 'door', need: 99, sky: o.sky || 0, door: Object.assign({ n: 0, lives: 3, score: [0, 0], jam: [0, 0], open: 0 }, o), opts: () => [{ spells: o.runes }, { spells: o.runes }], restart: o.again }); ask(); }
+  function doorStep(dt) {
+    const D = M.door, q = D.q; D.jam = D.jam.map(v => Math.max(0, v - dt)); D.t += dt; if (D.busy) { D.open = Math.min(1, D.open + dt * 3); if ((D.busy -= dt) <= 0) { D.busy = 0; D.open = 0; if (D.done) { M.phase = 'done'; Sound.music = false; D.finish(D); } else { D.n++; ask(); } } return; }
+    if (D.t > (q.show || 0) + q.time * (D.race ? 1.6 : 1)) { Sound.play('fizzle'); miss(0, 'Too slow'); if (!D.race) return; D.busy = 1.3; D.lit = q.runes[0]; }
+  }
+  function miss(i, why) { const D = M.door, q = D.q; if (D.race) { D.jam[i] = 1.2; return; } D.lives--; M.shake = 9; D.busy = 1.5; D.lit = q.runes[D.k[0]]; D.wrong = true; M.side[0].note = { text: why + '. It was ' + SPELLS[D.lit].name, t: -0.5, col: '#ffb3a8' }; if (D.lives <= 0) D.done = true; }
+  function doorDrawn(i, r, mark) {
+    const D = M.door, q = D.q; if (D.busy || D.jam[i] > 0) return mark(D.busy ? null : { text: 'Wait', t: 0.6, col: '#ffb3a8' }, true); if (q.show && D.t < q.show) return mark({ text: 'Look first', t: 0.4, col: '#ffe9a8' }, true);
+    if (!r.id) { Sound.play('fizzle'); return mark({ text: 'Not a rune. Try again', t: 0, col: '#ffe9a8' }, true); }
+    if (r.id !== q.runes[D.k[i]]) { Sound.play('fizzle'); mark({ text: 'Not ' + SPELLS[r.id].name, t: 0, col: '#ffb3a8' }, true); miss(i, 'Not ' + SPELLS[r.id].name); return; }
+    D.k[i]++; Sound.play('block'); mark({ text: D.k[i] < q.runes.length ? 'Yes! Next' : SPELLS[r.id].name + '!', t: 0.2, col: '#ffd23f' }, false); if (D.k[i] < q.runes.length) return;
+    D.score[i]++; D.wrong = false; D.lit = r.id; D.busy = 0.8; Sound.play('win'); burst(W / 2, D.race ? H / 2 + (i ? -70 : 70) * u : H * 0.45, ['#ffd23f', '#fff', SPELLS[r.id].color], 34, 280, 8, 1); if (D.score[i] >= D.goal) D.done = true;
+  }
+  function doorPad(i, x, y0, w, team) { const D = M.door, q = D.q, look = q.show && D.t < q.show, f = look ? 1 - D.t / q.show : 1 - (D.t - (q.show || 0)) / (q.time * (D.race ? 1.6 : 1)); hpBar(x + 3, y0 + 13 * u, w - 6, 13 * u, clamp(D.busy ? 0 : f, 0, 1), 0, look ? '#8ff5ea' : f < 0.3 ? '#ff6b5e' : team);
+    const n = D.race ? D.goal : 3, v = D.race ? D.score[i] : D.lives; for (let k = 0; k < n; k++) { c.beginPath(); starPath(c, W / 2 + (k - (n - 1) / 2) * 26 * u, y0 + 39 * u, 9 * u); c.fillStyle = k < v ? '#ffd23f' : 'rgba(255,255,255,.2)'; c.fill(); } }
+  function doorScene() {
+    const D = M.door, q = D.q, look = q.show && D.t < q.show, ask1 = (i, x, y, w) => { // the question card
+      const h = (D.race ? 108 : 118) * u; c.fillStyle = '#fff6e0'; c.strokeStyle = INK; c.lineWidth = 5 * u; c.beginPath(); c.roundRect(x, y, w, h, 22 * u); c.fill(); c.stroke(); const cx = x + w / 2; if (M.phase === 'intro') { text(D.race ? 'First to ' + D.goal : 'Get ready', cx, y + h / 2, 24 * u, INK); return; }
+      if (q.kind === 'memory') { const n = q.runes.length, bw = Math.min(64 * u, (w - 20 * u) / n); text(look ? 'Remember these' : 'Now draw them in order', cx, y + 22 * u, 18 * u, INK); q.runes.forEach((id, k) => { const X = cx + (k - (n - 1) / 2) * bw, on = look || k < D.k[i] || D.busy; if (on) glyph(c, id, X, y + 72 * u, bw * 0.6, look || k < D.k[i] ? SPELLS[id].color : '#a3a9c4', 6 * u); else text('?', X, y + 72 * u, 34 * u, k === D.k[i] ? '#ff6b5e' : '#a3a9c4'); }); return; }
+      const wd = q.text.split(' '), ln = ['']; for (const t of wd) { if ((ln[ln.length - 1] + t).length > 24) ln.push(''); ln[ln.length - 1] += t + ' '; } ln.forEach((t, k) => text(t.trim(), cx, y + h / 2 + (k - (ln.length - 1) / 2) * 28 * u, 23 * u, INK, { w: 900 })); };
+    if (D.race) { const f = i => ask1(i, 14 * u, H / 2 + 28 * u, W - 28 * u); f(0); turned(() => f(1)); return; }
+    const y = H * 0.6; c.save(); c.translate(W / 2, y); c.fillStyle = 'rgba(20,35,70,.25)'; c.beginPath(); c.ellipse(0, 4 * u, 110 * u, 14 * u, 0, 0, TAU); c.fill(); c.restore(); doorArt(c, W / 2, y, 1.5 * u, D.wrong ? 0 : D.open, D.lit ? 1 : 0, D.lit); text(D.title, W / 2, st + 38 * u, 24 * u, '#fff', { w: 900, line: 7 * u }); text(D.goal < 99 ? 'Door ' + Math.min(D.goal, D.score[0] + 1) + ' of ' + D.goal : D.score[0] + ' opened', W / 2, st + 68 * u, 18 * u, '#fff', { line: 5 * u }); ask1(0, 24 * u, st + 92 * u, W - 48 * u);
+  }
+  const race = () => startDoors({ race: true, runes: S.two.all ? ORDER : EASY, level: 2, goal: 7, sky: 1, again: race, finish(D) { const w = D.score[1] >= D.goal ? 1 : 0; card(`<h2>${w ? 'Green' : 'Red'} wins the race</h2><p>Red ${D.score[0]}, green ${D.score[1]}</p><button class="btn b" data-do="go">Again</button><button class="btn" data-do="no">Menu</button>`, { go: race, no: twoSetup }); } });
+  function doors(k) { // a chest door on the adventure path
+    if (S.doors.includes(k)) return rush(); const go = () => startDoors({ runes: known(), level: 1 + (k % 10) + S.circle * 5, goal: 5, title: 'Locked door', sky: 2, again: go, finish(D) { const ok = D.score[0] >= D.goal; if (ok) { S.doors.push(k); save(); } card(ok ? '<h2>The door opens</h2><p>Behind it is a very dusty chest.</p><button class="btn a" data-do="go">Take it</button>' : `<h2>The door stays shut</h2><p>You opened ${D.score[0]} of ${D.goal} locks. The questions change every time.</p><button class="btn a" data-do="go">Try again</button><button class="btn" data-do="no">Back</button>`, ok ? { go: () => openChest(ladder) } : { go, no: ladder }); } });
+    card(`<h2>A locked door</h2><p>It asks five questions. Answer each one by drawing the right rune before the bar runs out. Three mistakes and it falls asleep.</p><button class="btn a" data-do="go">Knock</button><button class="btn" data-do="no">Not now</button>`, { go, no: ladder });
+  }
+  function rush() { startDoors({ runes: known(), level: 1, goal: 999, title: 'Rune doors', sky: 3, again: rush, finish(D) { const n = D.score[0], best = n > S.rush, d = Math.min(60, n * 2); if (best) S.rush = n; G.dust += d; save(); card(`<h2>${n} doors opened</h2><p>${best ? 'A new best!' : 'Best so far: ' + S.rush + '.'} +${d} stardust.</p><button class="btn a" data-do="go">Again</button><button class="btn" data-do="no">Menu</button>`, { go: rush, no: home }); } }); }
 
   /* spellbook and practice */
   function book() {
@@ -433,10 +518,10 @@
   function practice() { begin({ mode: 'free', free: true, need: 99, phase: 'play', opts: () => [{ spells: ORDER }, {}], restart: practice }); M.phase = 'play'; M.side[0].note = { text: 'Tap a rune below to see it', t: -2, col: '#fff' }; }
 
   /* pause */
-  function pause() { if (!M || paused || M.phase === 'done' || $('pop').classList.contains('on')) return; paused = true; M.side.forEach(s => { s.pid = null; s.stroke = null; }); card(`<h2>Paused</h2><p></p><button class="btn a" data-do="go">Keep going</button>${M.restart ? '<button class="btn" data-do="re">Restart</button>' : ''}<button class="btn" data-do="snd">${S.sound ? 'Sound on' : 'Sound off'}</button><button class="btn" data-do="no">Leave</button>`, { go: () => { paused = false; $('pop').classList.remove('on'); }, re: () => M.restart(), snd: () => { S.sound = !S.sound; Sound.on = S.sound; save(); $('pop').classList.remove('on'); paused = false; pause(); }, no: () => { paused = false; M.rival && !M.floor ? ladder() : home(); } }); }
+  function pause() { if (!M || paused || M.phase === 'done' || $('pop').classList.contains('on')) return; paused = true; M.side.forEach(s => { s.pid = null; s.stroke = null; }); card(`<h2>Paused</h2><p></p><button class="btn a" data-do="go">Keep going</button>${M.restart ? '<button class="btn" data-do="re">Restart</button>' : ''}<button class="btn" data-do="snd">${S.sound ? 'Sound on' : 'Sound off'}</button><button class="btn" data-do="no">Leave</button>`, { go: () => { paused = false; $('pop').classList.remove('on'); }, re: () => M.restart(), snd: () => { S.sound = !S.sound; Sound.on = S.sound; save(); $('pop').classList.remove('on'); paused = false; pause(); }, no: () => { paused = false; M.rival && !M.floor ? ladder() : M.mode === 'coop' || M.mode === 'race' ? twoSetup() : home(); } }); }
   $('pause').onclick = () => { Sound.wake(); pause(); };
   document.addEventListener('visibilitychange', () => { if (document.hidden) { save(); pause(); } }); addEventListener('pagehide', save); addEventListener('blur', () => { if (document.hidden) pause(); });
 
   Sound.on = S.sound; home(); requestAnimationFrame(frame);
-  window.__sd = { get M() { return M; }, S, save, home, G, begin, fight, fightBoss, meetBoss, results, gear, openChest, itemCard, duo, lesson, climb, ladder, reward, practice }; // used by the automated checks
+  window.__sd = { get M() { return M; }, S, save, home, G, begin, fight, fightBoss, meetBoss, results, gear, openChest, itemCard, duo, lesson, climb, ladder, reward, practice, team, race, rush, doors, twoSetup, meet }; // used by the automated checks
 })();

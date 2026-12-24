@@ -179,13 +179,13 @@
     c.fillStyle = 'rgba(29,42,77,.18)'; c.beginPath(); c.moveTo(x - w * 0.42, y + 10); c.quadraticCurveTo(x - w * 0.2, y + w * 0.3, x - w * 0.05, y + w * 0.35); c.lineTo(x - w * 0.02, y + 10); c.fill();
     shape(c, grass, () => oval(c, x, y + 2, w / 2, w * 0.11)); c.fillStyle = 'rgba(255,255,255,.28)'; c.beginPath(); oval(c, x - w * 0.08, y - 1, w * 0.32, w * 0.045); c.fill();
   }
-  const HOMES = { solo: H => [[0.25, 0.575], [0.73, 0.315]], title: H => [[0.24, 0.525], [0.76, 0.455]], two: H => [[0.27, 0.625], [0.73, 0.375]] };
+  const HOMES = { solo: H => [[0.25, 0.575], [0.73, 0.315]], title: H => [[0.24, 0.525], [0.76, 0.455]], two: H => [[0.27, 0.625], [0.73, 0.375]], door: H => [[0.5, 0.6], [0.86, 0.38]], coop: H => [[0.15, 0.64], [0.5, 0.5]] };
   /* two-player sky is the same picture for both people, so the top half is the bottom half turned round */
   function backdrop(W, H, dpr, sky, mode, u) {
-    const cv = document.createElement('canvas'); cv.width = W * dpr; cv.height = H * dpr; const c = cv.getContext('2d'); c.scale(dpr, dpr); const S = SKIES[sky % SKIES.length];
-    const half = (top, bot) => { const g = c.createLinearGradient(0, top, 0, bot); g.addColorStop(0, mode === 'two' ? S[2] : S[0]); g.addColorStop(0.6, S[1]); g.addColorStop(1, mode === 'two' ? S[0] : S[2]); c.fillStyle = g; c.fillRect(0, top, W, bot - top); };
+    const cv = document.createElement('canvas'); cv.width = W * dpr; cv.height = H * dpr; const c = cv.getContext('2d'); c.scale(dpr, dpr); const flat = mode === 'two' || mode === 'coop', S = SKIES[sky % SKIES.length];
+    const half = (top, bot) => { const g = c.createLinearGradient(0, top, 0, bot); g.addColorStop(0, flat ? S[2] : S[0]); g.addColorStop(0.6, S[1]); g.addColorStop(1, flat ? S[0] : S[2]); c.fillStyle = g; c.fillRect(0, top, W, bot - top); };
     const [h0, h1] = HOMES[mode](H);
-    if (mode === 'two') for (const r of [0, 1]) { c.save(); if (r) { c.translate(W, H); c.rotate(Math.PI); } half(H / 2 - 1, H * 0.72); c.globalAlpha = 0.85; cloud(c, W * 0.8, H * 0.6, u, S[4]); cloud(c, W * 0.5, H * 0.545, u * 0.5, S[4]); c.globalAlpha = 1; island(c, W * h0[0], H * h0[1], 130 * u, S[3]); c.restore(); }
+    if (flat) for (const r of [0, 1]) { c.save(); if (r) { c.translate(W, H); c.rotate(Math.PI); } half(H / 2 - 1, H * 0.72); c.globalAlpha = 0.85; cloud(c, W * 0.8, H * 0.6, u, S[4]); cloud(c, W * 0.5, H * 0.545, u * 0.5, S[4]); c.globalAlpha = 1; island(c, W * h0[0], H * h0[1], 130 * u, S[3]); c.restore(); }
     else {
       half(0, H * 0.7); c.fillStyle = S[2]; c.fillRect(0, H * 0.7 - 1, W, H); c.fillStyle = 'rgba(255,255,255,.35)'; c.beginPath(); c.arc(W * 0.24, H * 0.2, 46 * u, 0, TAU); c.fill(); c.fillStyle = sky === 3 ? '#fff6d8' : '#fff3b0'; c.beginPath(); c.arc(W * 0.24, H * 0.2, 32 * u, 0, TAU); c.fill();
       if (sky === 3) { c.fillStyle = '#fff'; for (let i = 0; i < 50; i++) { c.globalAlpha = 0.3 + (i % 5) * 0.14; c.fillRect((i * 97.3) % W, (i * 53.7) % (H * 0.42), 2, 2); } }
