@@ -75,3 +75,5 @@ table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--li
 @media (min-width:640px){#ui{max-width:480px;margin:0 auto}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 .mv{white-space:nowrap}
+.levers{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:7px}.levers button{border-radius:12px;box-shadow:inset 0 0 0 1.5px var(--line);padding:8px 4px;display:flex;flex-direction:column;align-items:center;min-height:104px;justify-content:center}.levers span{letter-spacing:3px;font-size:17px}
+.torn{color:var(--bad);font-style:italic}.scrap{background:var(--sheet);border:2px dashed var(--line);border-radius:4px 14px 3px 11px;padding:9px 12px;font-size:16px}.omen{background:var(--sel);border-radius:10px;padding:9px 12px}.wh{font-size:23px}

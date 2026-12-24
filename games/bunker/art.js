@@ -26,6 +26,7 @@
     if (p.hair === 'long') P(hd, () => { g.moveTo(cx - W - 13, cy - 25); g.bezierCurveTo(cx - W - 22, cy + 60, cx - W - 16, cy + 105, cx - W + 4, cy + 118); g.lineTo(cx + W - 4, cy + 118); g.bezierCurveTo(cx + W + 16, cy + 105, cx + W + 22, cy + 60, cx + W + 13, cy - 25); });
     if (p.hair === 'bob') P(hd, () => { g.moveTo(cx - W - 13, cy - 30); g.bezierCurveTo(cx - W - 24, cy + 30, cx - W - 14, cy + 58, cx - W + 6, cy + 54); g.lineTo(cx + W - 6, cy + 54); g.bezierCurveTo(cx + W + 14, cy + 58, cx + W + 24, cy + 30, cx + W + 13, cy - 30); });
     if (p.hair === 'puff') P(hd, () => { g.ellipse(cx, cy - 34, W + 32, 66, 0, 0, 7); });
+    if (p.hair === 'pony') P(hd, () => { g.moveTo(cx + 26, cy - H + 6); g.bezierCurveTo(cx + W + 52, cy - H - 22, cx + W + 44, cy + 40, cx + W + 20, cy + 92); g.bezierCurveTo(cx + W + 14, cy + 40, cx + W + 22, cy - 6, cx + 20, cy - 26); });
     if (p.hair === 'bun') P(hd, () => { g.ellipse(cx + 8, cy - H - 13, 26, 23, 0, 0, 7); });
     if (p.hair === 'locs') for (let i = 0; i < 9; i++) L(i % 2 ? hd : hc, 13, () => { const a = -W - 8 + i * (2 * W + 16) / 8; g.moveTo(cx + a, cy - 30); g.quadraticCurveTo(cx + a * 1.16, cy + 20, cx + a * 1.1, cy + 60 + r() * 18); });
     if (back) P(cd, () => { g.moveTo(cx - W - 34, cy + 90); g.bezierCurveTo(cx - W - 44, cy - 110, cx + W + 44, cy - 110, cx + W + 34, cy + 90); });
@@ -62,13 +63,15 @@
     const half = (c, f, x) => { g.save(); g.beginPath(); f(); g.closePath(); g.clip(); g.fillStyle = c; g.beginPath(); g.moveTo(cx + x, 0); g.bezierCurveTo(cx + x + 14, 60, cx + x - 6, 100, cx + x + 6, 340); g.lineTo(300, 340); g.lineTo(300, 0); g.fill(); g.restore(); };
     const cap = (dy, side) => { const f = () => { g.moveTo(cx - W - 5, cy + 2 + dy); g.bezierCurveTo(cx - W - 16, cy - H - 28, cx + W + 16, cy - H - 28, cx + W + 5, cy + 2 + dy); g.bezierCurveTo(cx + W - 4, cy - 30, cx + side + 20, cy - 34, cx + side, cy - 44); g.bezierCurveTo(cx - 10, cy - 34, cx - W + 4, cy - 30, cx - W - 5, cy + 2 + dy); }; P(hc, f); half(hd, f, 20); };
     const top = p.x.includes('cap') || p.hair === 'cap';
-    if (p.hair === 'crop' || p.hair === 'shave' || top) cap(-14, 6); else if (['bun', 'bob', 'long'].includes(p.hair)) cap(6, p.hair === 'bob' ? -18 : 2); else if (p.hair === 'side' || p.hair === 'locs') cap(-6, 24);
+    if (p.hair === 'crop' || p.hair === 'shave' || top) cap(-14, 6); else if (['bun', 'bob', 'long'].includes(p.hair)) cap(6, p.hair === 'bob' ? -18 : 2); else if (['side', 'locs', 'pony'].includes(p.hair)) cap(-6, 24);
     else if (p.hair === 'curly' || p.hair === 'puff') { for (let i = 0; i < 12; i++) { const a = Math.PI * (1.02 + i * .087); P(i > 7 ? hd : i % 3 ? hc : hl, () => g.arc(cx + Math.cos(a) * (W + 3), cy - 14 + Math.sin(a) * (H - 6), 18, 0, 7)); } P(hc, () => g.ellipse(cx - 4, cy - H + 1, W - 14, 17, 0, 0, 7)); }
     else if (p.hair === 'mop') { cap(-2, 0); for (let i = 0; i < 6; i++) P(i % 2 ? hc : hl, () => { const x = cx - W + 4 + i * W * .34; g.moveTo(x - 10, cy - 52); g.lineTo(x + 24, cy - 56); g.quadraticCurveTo(x + 16, cy - 28, x + 2, cy - 20 - (i % 2) * 8); }); }
     else if (p.hair === 'braid') { cap(4, -14); for (let i = 0; i < 5; i++) P(i % 2 ? hc : hl, () => g.ellipse(cx - W - 4 + i * 2, cy + 38 + i * 18, 12, 11, .5, 0, 7)); }
     else if (p.hair === 'wrap') { P(shade(coat, .1), () => { g.moveTo(cx - W - 7, cy - 16); g.bezierCurveTo(cx - W - 22, cy - H - 48, cx + W + 22, cy - H - 48, cx + W + 7, cy - 16); g.quadraticCurveTo(cx, cy - 52, cx - W - 7, cy - 16); }); L(shade(coat, -.3), 4, () => { for (const o of [0, 16, 32]) { g.moveTo(cx - W + 2 + o * .4, cy - 34 - o); g.quadraticCurveTo(cx, cy - 66 - o * .8, cx + W - 2, cy - 38 - o); } }); P(shade(coat, .3), () => g.arc(cx + 18, cy - H - 12, 10, 0, 7)); }
     if (top) { const k = '#39444a', f = () => { g.moveTo(cx - W - 9, cy - 28); g.bezierCurveTo(cx - W - 12, cy - H - 40, cx + W + 12, cy - H - 40, cx + W + 9, cy - 28); }, b = () => g.roundRect(cx - W - 13, cy - 41, 2 * W + 26, 17, 8); P(k, f); half(shade(k, -.3), f, 20); P(shade(k, .2), b); half(shade(k, .02), b, 20); }
     if (back) { const f = () => { g.moveTo(cx - W - 34, cy + 92); g.bezierCurveTo(cx - W - 46, cy - 116, cx + W + 46, cy - 116, cx + W + 34, cy + 92); g.lineTo(cx + W * .7, cy + 92); g.bezierCurveTo(cx + W + 16, cy - 74, cx - W - 16, cy - 74, cx - W * .7, cy + 92); }; P(coat, f); half(cd, f, 20); }
+    if (has('hat')) { const k = shade(COAT[(id * 7 + 3) % 8], -.35), f = () => { g.moveTo(cx - W + 4, cy - 40); g.bezierCurveTo(cx - W + 4, cy - H - 50, cx - 14, cy - H - 38, cx, cy - H - 34); g.bezierCurveTo(cx + 14, cy - H - 38, cx + W - 4, cy - H - 50, cx + W - 4, cy - 40); }, b = () => g.ellipse(cx, cy - 38, W + 33, 12, 0, 0, 7); P(k, f); half(shade(COAT[(id * 7 + 3) % 8], -.55), f, 18); L('#d9c08a', 7, () => { g.moveTo(cx - W + 7, cy - 51); g.quadraticCurveTo(cx, cy - 45, cx + W - 7, cy - 51); }); P(shade(COAT[(id * 7 + 3) % 8], -.2), b); half(shade(COAT[(id * 7 + 3) % 8], -.42), b, 18); }
+    if (has('phones')) { L('#2a3138', 9, () => { g.moveTo(cx - W - 9, cy); g.bezierCurveTo(cx - W - 20, cy - H - 34, cx + W + 20, cy - H - 34, cx + W + 9, cy); }); for (const q of [-1, 1]) P(q < 0 ? '#d8573c' : '#9c3a27', () => g.roundRect(cx + q * (W + 8) - 10, cy - 16, 20, 38, 9)); }
     if (has('glasses')) { L('#22262b', 3.6, () => { for (const s of [-1, 1]) { g.moveTo(cx + s * ex + 15, ey); g.arc(cx + s * ex, ey, 15, 0, 7); } g.moveTo(cx - 6, ey - 2); g.quadraticCurveTo(cx, ey - 5, cx + 6, ey - 2); }); g.globalAlpha = .28; P('#fff', () => { g.moveTo(cx - 32, ey + 4); g.lineTo(cx - 20, ey - 12); g.lineTo(cx - 14, ey - 11); g.lineTo(cx - 27, ey + 9); }); g.globalAlpha = 1; }
     if (has('earring')) for (const s of [-1, 1]) P('#e2b34d', () => g.arc(cx + s * (W + 4), cy + 23, 5, 0, 7));
     if (has('scarf')) { g.save(); g.translate(0, -12); const c = shade(COAT[(id * 3 + 1) % 8], .1); P(c, () => { g.moveTo(cx - 56, 212); g.quadraticCurveTo(cx, 244, cx + 56, 212); g.quadraticCurveTo(cx + 66, 240, cx + 48, 254); g.quadraticCurveTo(cx, 280, cx - 48, 254); g.quadraticCurveTo(cx - 66, 240, cx - 56, 212); }); P(shade(c.startsWith('#') ? c : COAT[(id * 3 + 1) % 8], -.2), () => { g.moveTo(cx + 14, 262); g.lineTo(cx + 44, 254); g.lineTo(cx + 50, 330); g.lineTo(cx + 20, 334); }); g.restore(); }
@@ -147,6 +150,12 @@
     if (sel >= 0 && ids[sel] != null) { const x = w * (.5 + (sel - (ids.length - 1) / 2) * .315); g.drawImage(portrait(ids[sel], dis), x - one / 2, h - one * 1.09, one, one * 340 / 300); }
     weather(g, w, h, dis, t * 1.2 + 5, 12);
   }
+  /* Everybody who made it, on a clear morning. */
+  function group(g, w, h, t, ids) {
+    const s = g.createLinearGradient(0, 0, 0, h); s.addColorStop(0, '#5fa8c4'); s.addColorStop(.7, '#fbe3b4'); g.fillStyle = s; g.fillRect(0, 0, w, h); g.fillStyle = '#fff6d8'; g.beginPath(); g.arc(w * .5, h * .27, h * .11, 0, 7); g.fill();
+    g.fillStyle = '#8fb48a'; g.beginPath(); g.moveTo(0, h * .5); g.quadraticCurveTo(w * .3, h * .36, w * .6, h * .47); g.quadraticCurveTo(w * .85, h * .4, w, h * .46); g.lineTo(w, h); g.lineTo(0, h); g.fill();
+    const rows = Math.max(1, Math.min(4, Math.ceil(ids.length / 6))), per = Math.ceil(ids.length / rows); for (let r = 0; r < rows; r++) { const list = ids.slice(r * per, (r + 1) * per), k = (r + 1) / rows, z = Math.min(w * .3, w / Math.max(3, per - 1) * 1.25) * (.8 + .2 * k), y = h * (rows === 1 ? 1 : .68 + .32 * r / (rows - 1)); list.forEach((id, i) => { const x = w * (i + .5 + (r % 2 ? .18 : -.1)) / list.length; g.drawImage(portrait(id, null), x - z / 2, y - z * 1.1 + Math.sin(t * 1.5 + id) * 2 + 4, z, z * 340 / 300); }); }
+  }
   /* small icons, stroked in the current colour */
   const ICON = [
     '<path d="M12 4v16M4 12h16"/><circle cx="12" cy="12" r="10"/>', '<path d="M14.5 5.5a4.5 4.5 0 0 0-5.8 5.8L3 17l4 4 5.7-5.7a4.5 4.5 0 0 0 5.8-5.8L15.5 12 12 8.500z"/>', '<path d="M12 21v-9M12 13C12 8 8 6 4 6c0 5 3 7.500 8 7zM12 11c0-4 3-7 8-7 0 5-3 8-8 7z"/>',
@@ -157,5 +166,5 @@
   const SIGN = ['M12 3l9 17H3z', 'M4 4h16v16H4z', 'M12 3a9 9 0 1 0 .1 0z', 'M12 2l3 7h7l-6 5 2 8-6-5-6 5 2-8-6-5h7z', 'M12 2l9 10-9 10-9-10z', 'M9 3h6v6h6v6h-6v6H9v-6H3V9h6z', 'M16 3a9.500 9.500 0 1 0 5 13A8 8 0 0 1 16 3z', 'M13 2L5 14h6l-1 8 9-13h-6z', 'M12 21S3 15 3 8.500A4.700 4.700 0 0 1 12 6a4.700 4.700 0 0 1 9 2.500C21 15 12 21 12 21z', 'M3 9l9-6 9 6-3 12H6z', 'M2 14c4-8 16-8 20 0-4 5-16 5-20 0z', 'M4 20V8l4 4 4-9 4 9 4-4v12z'];
   const SCOL = ['#c8402b', '#d99a2b', '#3f7d8a', '#7a5a8c', '#3f7a4e', '#2f3d63'];
   const sign = (i, s) => `<svg viewBox="0 0 24 24" width="${s || 38}" height="${s || 38}" aria-hidden="true"><path d="${SIGN[i]}" fill="${SCOL[i % 6]}"/></svg>`;
-  window.Art = { PAL, portrait, face, hatch, bunker, queue, land, weather, backdrop, icon, sign, person };
+  window.Art = { group, PAL, portrait, face, hatch, bunker, queue, land, weather, backdrop, icon, sign, person };
 })();

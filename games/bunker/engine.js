@@ -51,20 +51,33 @@
     mornings.forEach((k, i) => { events[k] = deck[i]; }); if (mornings.length > 1 || r() < 0.5) events[mornings[Math.floor(r() * mornings.length)]] = EV.again;
     // Two people in this queue are looking for each other.
     const pair = shuffle([0, 1, 2, 3, 4, 5].slice(0, R.arrivals), r).slice(0, 2), wishes = { voice: shuffle([0, 1, 2, 3, 4], r), keeper: shuffle([0, 1, 2, 3, 4], r) };
-    return { seed, rules: R, size: o.size, disaster: o.disaster, needs, nights, strangers, quiz, rumours, passes, events, pair, wishes, firstNight: +Object.keys(R.nights)[0] };
+    return { pay: PAY, house: [], seed, rules: R, size: o.size, disaster: o.disaster, needs, nights, strangers, quiz, rumours, passes, events, pair, wishes, firstNight: +Object.keys(R.nights)[0] };
   }
   /* The spoken pass number: who is at the door and what their papers claim. */
   function toPass(S, id, c) { return S.passes[((id * 6 + c.trade) * 7 + c.bag) * 2 + c.trouble]; }
   function fromPass(S, num) { const v = S.passes.indexOf(num); if (v < 0 || v >= S.strangers.length * 84) return null; return { id: Math.floor(v / 84), claim: { trade: Math.floor(v / 14) % 6, bag: Math.floor(v / 2) % 7, trouble: v % 2 } }; }
   const truth = s => ({ trade: s.trade, bag: s.bag, trouble: s.trouble });
   const fits = (s, field) => s.trade === field || s.bag === field;
-  function troubleCost(s, claim) { return !s.trouble ? 0 : claim.trouble ? PAY.confessed : PAY.hidden; }
+  /* House rules (0 to 7) change a few numbers for one shift. */
+  function applyRules(S, list) { const has = k => (list || []).includes(k), p = S.pay = Object.assign({}, PAY); S.house = list || []; S.rules = Object.assign({}, S.rules, { checks: S.rules.checks + (has(0) ? 1 : 0) }); if (has(1)) p.caught -= 1; if (has(3)) S.strangers.forEach(s => { s.hearts++; }); p.keepsake = has(4) ? 2 : 0; p.family = has(5) ? 3 : 0; if (has(6)) p.wish = 5; if (has(7)) p.insulted += 1; return S; }
+  /* Deals words and faces along a road of matches from shuffled decks, so nothing returns until its deck runs out. */
+  function deal(S, W, o) {
+    const step = o.match * 2 + o.half, deck = (name, n) => shuffle(Array.from({ length: n }, (_, i) => i), rng(hash(o.root, name))), at = (d, i) => d[i % d.length], faces = deck('faces', W.PEOPLE.length), press = deck('press', W.PRESS.length), tr = deck('troubles', W.TROUBLES.length), count = {}, T = S.text = {};
+    S.strangers.forEach((s, i) => { s.face = at(faces, step * S.strangers.length + i); });
+    if (o.back != null) { const s = S.strangers[S.passes[0] % 4], twin = S.strangers.find(x => x.face === o.back); if (twin) twin.face = s.face; s.face = o.back; }
+    T.quiz = W.QUIZ.map((q, t) => at(deck('quiz' + t, q.length), step));
+    T.mem = S.strangers.map(s => { const k = count[s.trade] = (count[s.trade] || 0) + 1; return at(deck('mem' + s.trade, W.MEM_TRADE[s.trade].length), step + (k - 1) * 4); });
+    T.press = Array.from({ length: S.rules.arrivals + 1 }, (_, i) => [0, 1, 2, 3, 4, 5].map(k => at(press, step * S.rules.arrivals + i + k * 11)));
+    let a = 0, b = S.strangers.filter(s => s.trouble).length; T.trouble = S.strangers.map(s => at(tr, step * 5 + (s.trouble ? a++ : b++)));
+    T.later = S.strangers.map((s, i) => (step + i) % 3); const flip = hash(o.root, 'flip') % 2; T.crisis = S.needs.map(() => (flip + step) % 2); return S;
+  }
+  function troubleCost(S, s, claim) { return !s.trouble ? 0 : claim.trouble ? S.pay.confessed : S.pay.hidden; }
 
   const LINES = ['trade', 'bag', 'trouble'], lies = (S, e) => LINES.filter(k => e.claim[k] !== S.strangers[e.id][k]);
   /* Secret wishes, tested against the log. */
   const WISH = {
     voice: [(S, L) => L.some(e => e.in && S.strangers[e.id].trouble && !e.claim.trouble), (S, L) => L.filter(e => e.in && !lies(S, e).length).length >= 2, (S, L) => L.some(e => e.check && e.claim[e.check] === S.strangers[e.id][e.check]),
-      (S, L) => L.some(e => e.in && e.claim.trade !== S.strangers[e.id].trade), (S, L) => L.filter(e => e.in && S.strangers[e.id].hearts === 3).length >= 2],
+      (S, L) => L.some(e => e.in && e.claim.trade !== S.strangers[e.id].trade), (S, L) => L.filter(e => e.in && S.strangers[e.id].hearts >= 3).length >= 2],
     keeper: [(S, L) => L.some(e => e.in && e.claim.trouble), (S, L) => L.some(e => e.check && e.claim[e.check] !== S.strangers[e.id][e.check]), (S, L) => L.filter(e => !e.in).length >= 3,
       (S, L) => L.some((e, i) => e.in && L.some((x, j) => j < i && x.in && x.claim.trade === e.claim.trade)), (S, L) => L.some(e => e.in && e.claim.bag === KEEPSAKE)]
   };
@@ -75,17 +88,19 @@
 
   /* log: [{id, claim, check: null|'trade'|'bag'|'trouble', free, in}], sent: [id|null per crisis] */
   function score(S, log, sent) {
-    let keeper = PAY.supplies, voice = 0; const rows = [], said = {}; for (const e of log) if (e.in) said[e.id] = e.claim;
+    const P = S.pay; let keeper = P.supplies, voice = 0; const rows = [], said = {}; for (const e of log) if (e.in) said[e.id] = e.claim;
     log.forEach((e, at) => {
       const ev = S.events[at + 1], h = S.strangers[e.id].hearts * (ev === EV.double ? 2 : 1), s = S.strangers[e.id];
-      if (e.check) { const lie = e.claim[e.check] !== s[e.check]; voice += lie ? PAY.caught : PAY.insulted; rows.push({ who: 'voice', at, id: e.id, why: lie ? 'caught' : 'insulted', n: lie ? PAY.caught : PAY.insulted }); }
-      if (e.in) { voice += h; rows.push({ who: 'voice', at, id: e.id, why: 'hearts', n: h }); const t = ev === EV.amnesty && e.claim.trouble ? 0 : troubleCost(s, e.claim); if (t) { keeper += t; rows.push({ who: 'keeper', at, id: e.id, why: e.claim.trouble ? 'confessed' : 'hidden', n: t }); } }
+      if (e.check) { const lie = e.claim[e.check] !== s[e.check]; voice += lie ? P.caught : P.insulted; rows.push({ who: 'voice', at, id: e.id, why: lie ? 'caught' : 'insulted', n: lie ? P.caught : P.insulted }); }
+      if (e.in) { voice += h; rows.push({ who: 'voice', at, id: e.id, why: 'hearts', n: h }); const t = ev === EV.amnesty && e.claim.trouble ? 0 : troubleCost(S, s, e.claim); if (t) { keeper += t; rows.push({ who: 'keeper', at, id: e.id, why: e.claim.trouble ? 'confessed' : 'hidden', n: t }); } }
     });
-    S.needs.forEach((f, i) => { const id = sent[i]; const ok = id != null && fits(S.strangers[id], f); if (ok) keeper += PAY.solve; rows.push({ who: 'keeper', id, why: ok ? 'solved' : 'failed', n: ok ? PAY.solve : 0, field: f });
-      if (id != null && !ok && fits(said[id], f)) { voice += PAY.exposed; rows.push({ who: 'voice', id, why: 'exposed', n: PAY.exposed, field: f }); } });
-    const empty = S.rules.beds - log.filter(e => e.in).length; if (empty > 0) { keeper += empty * PAY.empty; rows.push({ who: 'keeper', why: 'empty', n: empty * PAY.empty }); }
-    if (reunited(S, log)) { voice += PAY.reunion; rows.push({ who: 'voice', why: 'reunion', n: PAY.reunion }); }
-    for (const who of ['keeper', 'voice']) if (wishDone(S, log, who)) { if (who === 'keeper') keeper += PAY.wish; else voice += PAY.wish; rows.push({ who, why: 'wish', n: PAY.wish }); }
+    S.needs.forEach((f, i) => { const id = sent[i]; const ok = id != null && fits(S.strangers[id], f); if (ok) keeper += P.solve; rows.push({ who: 'keeper', id, why: ok ? 'solved' : 'failed', n: ok ? P.solve : 0, field: f });
+      if (id != null && !ok && fits(said[id], f)) { voice += P.exposed; rows.push({ who: 'voice', id, why: 'exposed', n: P.exposed, field: f }); } });
+    const empty = S.rules.beds - log.filter(e => e.in).length; if (empty > 0) { keeper += empty * P.empty; rows.push({ who: 'keeper', why: 'empty', n: empty * P.empty }); }
+    if (reunited(S, log)) { voice += P.reunion; rows.push({ who: 'voice', why: 'reunion', n: P.reunion }); }
+    if (P.family && reunited(S, log)) { keeper += P.family; rows.push({ who: 'keeper', why: 'reunion', n: P.family }); }
+    if (P.keepsake) log.forEach(e => { if (e.in && S.strangers[e.id].bag === KEEPSAKE) { keeper += P.keepsake; rows.push({ who: 'keeper', id: e.id, why: 'comfort', n: P.keepsake }); } });
+    for (const who of ['keeper', 'voice']) if (wishDone(S, log, who)) { if (who === 'keeper') keeper += P.wish; else voice += P.wish; rows.push({ who, why: 'wish', n: P.wish }); }
     return { keeper, voice, rows };
   }
   /* Match codes: four letters hold size, disaster, events and a seed. */
@@ -98,5 +113,5 @@
   function fromResult(S, log, num) { const ins = log.filter(e => e.in).map(e => e.id); let v = S.passes.indexOf(num); if (v < 0 || v >= 5 ** S.needs.length) return null; const out = []; for (let i = 0; i < S.needs.length; i++) { const k = v % 5; if (k < 4 && k >= ins.length) return null; out.unshift(k === 4 ? null : ins[k]); v = Math.floor(v / 5); } return out; }
   function signs(...v) { const h = hash(...v); return [h % 12, (h >>> 5) % 12, (h >>> 11) % 12]; }
 
-  root.Engine = { WORLD, EV, makeCode, readCode, toResult, fromResult, signs, LINES, lies, wish, wishDone, reunited, FIELDS, KEEPSAKE, LETTERS, RULES, PAY, rng, hash, shuffle, pick, shift, toPass, fromPass, truth, fits, score };
+  root.Engine = { VERSION: 2, deal, applyRules, WORLD, EV, makeCode, readCode, toResult, fromResult, signs, LINES, lies, wish, wishDone, reunited, FIELDS, KEEPSAKE, LETTERS, RULES, PAY, rng, hash, shuffle, pick, shift, toPass, fromPass, truth, fits, score };
 })(typeof window === 'undefined' ? globalThis : window);

@@ -20,19 +20,31 @@
       end: ['The second shard lay in the ashes. It knew our voices.', 'When we held both pieces up, there were two shadows on the wall again.'] },
     { name: 'The Eclipse Stair', tag: 'Everything at once, and then Umbra', len: '30 to 40 min', lines: [
       ['The stair climbs into a sky that has not decided what time it is.', 'Hold on. From here on our locks are no longer alike.'],
-      ['The spirits of the temple have gathered to see if we will make it.', 'They still cannot agree on who sits where.'],
+      ['The old astronomers kept two skies, one for each of us.', 'They hung them on the same levers. Whoever moved the one moved the other.'],
       ['I can hear it breathing through the stone.', 'It can hear us too. It has never heard two people laugh down here.'],
       ['One more hall of blades. Your eyes, my feet.', 'My eyes, your feet.'],
-      ['The last floor is a map of the night Umbra stole the lamp.', 'Set it right, and it will have to remember.'],
-      ['Umbra has two heads, and each one watches only one of us.', 'So it has never seen how we do it.']],
-      end: ['The lamp burned whole again, and there was a dusk, the first in a thousand years.', 'For a breath, their hands met. Then the Moon said: same time tomorrow?'] }];
-  TL.NAMES = { loom: 'The Loom of Fate', web: 'The Star Web', brew: 'The Night Cauldron', echo: 'The Echo Gate', scales: 'The Judging Scales', ferry: 'The Drowned Sea', hall: 'The Hall of Blades', serpent: 'Umbra', thrones: 'The Empty Thrones', mosaic: 'The Broken Mosaic', masks: 'The Honest Liars', relic: 'The Cursed Relic' };
+      ['Two idols guard the last floor. They were carved as a pair and set back to back.', 'Each has forgotten its own face. It only remembers the other.'],
+      ['Umbra has two heads, and each one watches only one of us.', 'So it has never seen how we do it.'],
+      ['The lamp is whole again. It is lighter than I remembered.', 'It is warm. There is room for one hand on it.']],
+      end: null }];
+  // The seventh room of the last wing: each keeper reads a different whisper and chooses alone.
+  TL.WHISPER = ['Umbra is dying, and it speaks only to you: "Your light made this world. The Moon has only ever borrowed it. Hold on to the lamp and nothing you love will ever go dark again."', 'Umbra is dying, and it speaks only to you: "The Sun never once stayed to see the stars. Hold on to the lamp and you will not be left behind at dawn again."'];
+  TL.ENDINGS = { '00': ['Dusk', ['We both let go at once, and the lamp hung in the air between us.', 'For a breath, our hands met. There was a dusk, the first in a thousand years. Same time tomorrow?'], 'Neither of you held on.'],
+    '10': ['The Long Day', ['I held on. The light stayed, and so did I, and the shadows grew short.', 'I had already opened my hands. I waited at the edge of the sky until you noticed.'], 'The Sun kept the lamp. The Moon had offered it.'],
+    '01': ['The Long Night', ['I had already opened my hands. It grew quiet, and very full of stars.', 'I held on. It was beautiful, and there was nobody to show it to.'], 'The Moon kept the lamp. The Sun had offered it.'],
+    '11': ['Eclipse', ['We both pulled. The glass remembered where it had broken.', 'In the dark something uncoiled and laughed, using both of our voices.'], 'You both held on. Umbra gets up again.'] };
+  // Eclipse pace: a rule for how you may talk in each room. Kept on your honour.
+  TL.OMENS = ['Whisper only.', 'Nobody may say the name of a colour.', 'Whoever holds the scroll may only ask questions.', 'Nobody may say yes or no.', 'Close your eyes while you listen, open them to act.', 'Hold hands until the door opens.', 'Every sentence starts with your partner\'s name.', 'Trade phones for this room.'];
+  TL.NAMES = { loom: 'The Loom of Fate', web: 'The Star Web', brew: 'The Night Cauldron', echo: 'The Echo Gate', scales: 'The Judging Scales', ferry: 'The Drowned Sea', hall: 'The Hall of Blades', serpent: 'Umbra', thrones: 'The Empty Thrones', mosaic: 'The Broken Mosaic', masks: 'The Honest Liars', relic: 'The Cursed Relic', orrery: 'The Twin Orrery', idols: 'The Twin Idols', lamp: 'The Lamp' };
   // how: what to do. talk / think: two free hints.
   TL.HELP = {
     loom: ['Each of you has a loom. The laws for it are on the other phone.', 'Describe your threads from the lamp post, one by one: colour, then plain, knotted or beaded. Then turn the loom round and say the beast and the candles.', 'When you read laws, ask one question per law, and stop at the first yes. After each cut the counting starts again.'],
     web: ['Tap your signs in the order they are joined on your partner\'s star web.', 'Agree on names first. "The hourglass with a dot under it" beats "the weird one". Say when two of yours look alike.', 'Reading the web: find the burning sign, then follow only lines that lead to another sign your partner has.'],
     brew: ['Turn the brew into the colour of the floating gem. Every bottle changes every colour differently.', 'Say three things: the colour now, the colour you need, and every bottle you have.', 'Reading the book: work backwards. Which bottle ends in the gem\'s colour, and from what?'],
-    echo: ['The gate speaks a word. Your partner knows which of your stones answers it.', 'Spell the word on the gate letter by letter. Then spell all six stones.', 'Reading the scroll: go through the four answers in order and stop at the first your partner has.'],
+    echo: ['The gate speaks a word and wants one stone in return. Your partner knows its three demands, only you see the stones.', 'Say how the eyes look and spell the word on the gate. Then answer your partner\'s questions stone by stone.', 'Reading the demands: start with the one that rules out most stones, like the number of letters.'],
+    orrery: ['Both planets must stand under the gate. The levers are shared: every pull moves both skies.', 'Tell each other two numbers: how far your planet still has to go, and how far each lever moves it. A full circle is 8.', 'List the pulls that work for one sky, then read them out and let the other test each one.'],
+    idols: ['Turn the three faces of your idol until they are right. Most of what you need is on the other phone.', 'Read all clues to each other first. "Your" on one phone is "your partner\'s" on the other.', 'Start from the one beast that is certain, then follow same and different from face to face.'],
+    lamp: ['One lamp, two keepers. Each of you decides alone.', 'There is nothing to say this time.', 'There is no wrong answer, and no stars to lose.'],
     scales: ['Match the weight of the beasts with your number stones.', 'Turn the scales round: one beast\'s true weight is carved behind. Tell your partner that, and what lies on the left pan.', 'Reading the memory: start from the one weight you were given and work outward, one picture at a time.'],
     ferry: ['Sail to the harbour. You each know half of the reefs.', 'Find an island you both see. Then say "I am two left of the wolf and one down".', 'Plan the whole route first. Each of you calls out the reefs the other cannot see.'],
     hall: ['Run past your gates in order. Only your partner sees when they open.', 'Say the name of the gate you face. Your partner answers with a count and "go".', 'Take turns. One runs while the other only watches, then swap at every gate.'],

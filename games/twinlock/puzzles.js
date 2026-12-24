@@ -72,12 +72,22 @@
   // ---------- ECHO: the door speaks a word, six stones carry words that sound alike. Spelling matters.
   const FAM = [['rain', 'reign', 'rein'], ['night', 'knight'], ['son', 'sun'], ['pair', 'pear', 'pare'], ['write', 'right', 'rite'], ['sew', 'sow', 'so'], ['flour', 'flower'], ['pray', 'prey'], ['soul', 'sole'], ['wait', 'weight'], ['veil', 'vale'], ['sight', 'site', 'cite'], ['heir', 'air'], ['isle', 'aisle'], ['four', 'for', 'fore'], ['two', 'too', 'to'], ['sea', 'see'], ['tail', 'tale'], ['hole', 'whole'], ['steel', 'steal']];
   const echo = P.echo = { kind: 'pair', name: 'The Echo Gate' };
-  echo.mkGuide = (R, l) => { const words = R.sample(FAM, 4 + (l ? 1 : 0)).flat().slice(0, 12), scroll = {}; words.forEach((w) => { scroll[w] = R.sample(words.filter((x) => x !== w), 4); }); return { words, scroll }; };
-  echo.mkOp = (R, l, g) => ({ rounds: R.sample(g.words, 3).map((say) => ({ say, stones: R.sample(g.words, 6) })) });
-  echo.ans = (r, g) => g.scroll[r.say].findIndex((w) => r.stones.includes(w));
-  echo.ok = (op, g) => { const a = op.rounds.map((r) => echo.ans(r, g)); return a.every((x) => x >= 0) && a.filter((x) => x > 0).length >= 2; };
-  echo.solve = (op, g) => op.rounds.map((r) => g.scroll[r.say][echo.ans(r, g)]);
-  echo.gen = (R, l) => until(() => { const guide = echo.mkGuide(R, l); for (let i = 0; i < 40; i++) { const op = echo.mkOp(R, l, guide); if (echo.ok(op, guide)) return { op, guide }; } });
+  const famOf = (w) => FAM.findIndex((f) => f.includes(w));
+  // The scroll holds three demands for each mood of the gate; exactly one stone meets all three.
+  const EC = {
+    len: (w, r, n) => w.length === n, has: (w, r, c) => w.includes(c), lacks: (w, r, c) => !w.includes(c),
+    twin: (w, r) => r.stones.some((x) => x !== w && famOf(x) === famOf(w)), alone: (w, r) => !r.stones.some((x) => x !== w && famOf(x) === famOf(w)),
+    like: (w, r) => famOf(w) === famOf(r.say), unlike: (w, r) => famOf(w) !== famOf(r.say),
+    longer: (w, r) => w.length > r.say.length, notLonger: (w, r) => w.length <= r.say.length,
+  };
+  echo.fits = (r, g) => r.stones.filter((w) => g.moods[r.mood].every((c) => EC[c[0]](w, r, c[1])));
+  echo.mkGuide = (R) => ({ moods: [0, 1, 2].map(() => { const pool = [['len', R.range(4, 5)], ['has', R.pick(['e', 'i', 'r', 's', 'o'])], ['lacks', R.pick(['e', 'i', 'r', 'a', 't'])], [R.pick(['twin', 'alone'])], [R.pick(['like', 'unlike', 'unlike'])], [R.pick(['longer', 'notLonger'])]]; const m = R.sample(pool, 3); return m[0][0] === 'has' && m[1][0] === 'lacks' && m[0][1] === m[1][1] ? pool.slice(3) : m; }) });
+  echo.mkOp = (R) => { const moods = R.shuffle([0, 1, 2]); return { rounds: moods.map((mood) => { const f = R.sample(FAM, 4), say = R.pick(f[0]), all = R.shuffle(f.flat().filter((w) => w !== say)); return { mood, say, stones: all.slice(0, 6) }; }) }; };
+  echo.ok = (op, g) => op.rounds.every((r) => r.stones.length === 6 && echo.fits(r, g).length === 1) && g.moods.every((m) => new Set(m.map(String)).size === 3);
+  // no demand may be idle: dropping any one of them must leave more than one stone
+  echo.tight = (op, g) => op.rounds.every((r) => [0, 1, 2].filter((k) => r.stones.filter((w) => g.moods[r.mood].every((c, i) => i === k || EC[c[0]](w, r, c[1]))).length > 1).length >= 2);
+  echo.solve = (op, g) => op.rounds.map((r) => echo.fits(r, g)[0]);
+  echo.gen = (R, l) => until(() => { const guide = echo.mkGuide(R); const rounds = []; for (const mood of R.shuffle([0, 1, 2])) { let q = null; for (let i = 0; i < 60 && !q; i++) { const r = { ...echo.mkOp(R).rounds[0], mood }; const t = { rounds: [r] }; if (echo.ok(t, guide) && echo.tight(t, guide)) q = r; } if (!q) return null; rounds.push(q); } return { op: { rounds }, guide }; });
 
   // ---------- SCALES: match the beasts on the left with number stones. One weight is carved on the scales, the rest follows from the scroll.
   const scales = P.scales = { kind: 'pair', name: 'The Judging Scales' };
@@ -186,5 +196,39 @@
     return { names, lies, st, halves: [A, B], sol: D[0] };
   })) });
 
-  root.Puzzles = { P, BEASTS, COL, KNOT, LIQ, ING, EYE, HORN, AURA, JAW, MOVE, SPIRITS, ORD, make: (type, key, l) => P[type].gen(Rng(key), l) };
+  // ---------- ORRERY (shared): one set of levers moves both skies. Each phone sees only its own planet.
+  const orrery = P.orrery = { kind: 'joint', name: 'The Twin Orrery' };
+  orrery.fits = (z, halves) => { const n = z.levers, top = z.max, out = []; const go = (p) => { if (p.length === n) { if (sum(p) && halves.every((h) => (h.at + sum(p.map((v, i) => v * h.step[i]))) % 8 === 0)) out.push(p); return; } for (let v = 0; v <= top; v++) go(p.concat(v)); }; go([]); return out; };
+  orrery.gen = (R, l) => until(() => {
+    const levers = l > 1 ? 4 : 3, max = l > 1 ? 2 : 3, sol = Array.from({ length: levers }, () => R.range(0, max)); if (sol.filter(Boolean).length < 2) return null;
+    const half = () => { const step = Array.from({ length: levers }, () => R.range(0, 4)); return { step, at: ((-sum(step.map((s, i) => s * sol[i]))) % 8 + 8) % 8 }; };
+    const z = { levers, max, halves: [half(), half()], sol };
+    if (z.halves.some((h) => !h.at || h.step.filter(Boolean).length < levers - (l > 1 ? 1 : 0) || new Set(h.step).size < 2 || orrery.fits(z, [h]).length < 5)) return null;
+    return orrery.fits(z, z.halves).length === 1 ? z : null;
+  });
+
+  // ---------- IDOLS (shared): two totems of three beasts. What you know is mostly about the other one.
+  const IB = ['Owl', 'Wolf', 'Carp', 'Stag'];
+  const idols = P.idols = { kind: 'joint', name: 'The Twin Idols' };
+  const IC = { is: (a, s, v) => a[s] === v, not: (a, s, v) => a[s] !== v, same: (a, s, t) => a[s] === a[t], diff: (a, s, t) => a[s] !== a[t], count: (a, v, n) => a.filter((x) => x === v).length === n, all3: (a, k) => new Set(a.slice(k * 3, k * 3 + 3)).size === 3 };
+  const ALL6 = []; for (let i = 0; i < 4096; i++) ALL6.push([0, 1, 2, 3, 4, 5].map((k) => i >> (2 * k) & 3));
+  idols.fits = (cl) => ALL6.filter((a) => cl.every((c) => IC[c[0]](a, c[1], c[2])));
+  idols.own = (cl, side) => new Set(idols.fits(cl).map((a) => a.slice(side * 3, side * 3 + 3).join(''))).size;
+  idols.gen = (R, l) => until(() => {
+    const sol = R.pick(ALL6), all = []; if (new Set(sol).size < 3) return null;
+    for (let s = 0; s < 6; s++) { all.push(['not', s, (sol[s] + R.range(1, 3)) % 4]); for (let t = s + 1; t < 6; t++) all.push([sol[s] === sol[t] ? 'same' : 'diff', s, t]); }
+    const one = R.int(6); all.push(['is', one, sol[one]]); for (let v = 0; v < 4; v++) all.push(['count', v, sol.filter((x) => x === v).length]); [0, 1].forEach((k) => { if (new Set(sol.slice(k * 3, k * 3 + 3)).size === 3) all.push(['all3', k]); });
+    let set = R.sample(all, 16); if (idols.fits(set).length !== 1) return null;
+    for (const c of set.slice()) { const t = set.filter((x) => x !== c); if (idols.fits(t).length === 1) set = t; }
+    if (set.length < 6 || set.length > 7 + l) return null;
+    // hand each clue to the phone it says least about
+    const w = set.map((c) => { const q = c[0] === 'count' ? 0 : c[0] === 'all3' ? (c[1] ? 1 : -1) : ['same', 'diff'].includes(c[0]) ? (c[1] > 2 ? 1 : -1) + (c[2] > 2 ? 1 : -1) : (c[1] > 2 ? 1 : -1); return { c, q: q + R() * .5 }; }).sort((a, b) => b.q - a.q).map((x) => x.c), h = set.length >> 1;
+    const halves = [w.slice(0, h), w.slice(h)]; if (halves.some((q, k) => idols.own(q, k) < 8)) return null;
+    return { halves, sol };
+  });
+
+  // ---------- LAMP: not a riddle. Each keeper chooses alone, and the seal carries the choice.
+  P.lamp = { kind: 'choice', name: 'The Lamp', gen: () => ({ op: {}, guide: {} }) };
+
+  root.Puzzles = { P, BEASTS, COL, KNOT, LIQ, ING, EYE, HORN, AURA, JAW, MOVE, SPIRITS, ORD, IB, make: (type, key, l) => P[type].gen(Rng(key), l) };
 })(typeof module !== 'undefined' ? module.exports : (window.TL = window.TL || {}));
