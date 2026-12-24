@@ -4,10 +4,10 @@ const LOOK2={stemi:{sex:'m',hair:'#8d8d8d'},stroke:{sex:'f'},sepsis:{age:'elder'
 const dcfg=()=>P.duel||(P.duel={names:['',''],lv:[0,1]}),dname=i=>dcfg().names[i]||['Player 1','Player 2'][i];
 let DU=null,dcode='';
 function rng(s){return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-function deal(seed){const r=rng(seed),a=CASES.map(c=>c.id);for(let i=a.length-1;i>0;i--){const j=r()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a.map(id=>({id,k:r()*3|0,alt:r()<.7}))}
+function deal(seed){const r=rng(seed),a=CASES.map(c=>c.id).filter(i=>EASY[i]);for(let i=a.length-1;i>0;i--){const j=r()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a.map(id=>({id,k:r()*3|0,alt:r()<.7}))}
 // One question in a common shape: story, question, options [text, right?, why], picture, takeaway.
 function dq(e){const id=e.id;if(!e.lv){const z=EASY[id];return{s:z.s,q:z.q,o:z.o.map((o,i)=>[o[0],i==0,o[1]]),vis:z.vis,tip:z.k,look:C[id].look.desk?null:{...C[id].look,...LOOK2[id]}}}
-  const st=C[id].st[e.k],v=e.alt&&VAR[id][e.k],o=v&&v.o||st.o,vis=[];if(!v){if(VK[id]===e.k)C[id].tests.forEach(x=>x[3]&&vis.push([x[0],x[2],x[3]]));if(st.vis)vis.push(st.vis)}
+  const st=C[id].st[e.k],v=e.alt&&VAR[id]?.[e.k],o=v&&v.o||st.o,vis=[];if(!v){if(VK[id]===e.k)C[id].tests.forEach(x=>x[3]&&vis.push([x[0],x[2],x[3]]));if(st.vis)vis.push(st.vis)}
   return{s:v?v.s:C[id].stem+' '+st.s,q:ask(v?v.q:st.q),o:o.map(x=>[x[0],x[1]==2,x[2]]),vis:vis[0],tip:C[id].pearl,look:v?null:C[id].look}}
 const dsave=()=>{P.D=DU;save()};
 const lvPick=i=>`<div class="lv">${LV.map((l,n)=>btn('dlv',`${l}<small>${n?'For doctors':'Plain words'}</small>`,dcfg().lv[i]==n?'on':'',`data-p="${i}" data-l="${n}"`)).join('')}</div>`;

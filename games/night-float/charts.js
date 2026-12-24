@@ -37,6 +37,16 @@ function lines({w,h=250,x0=0,x1,y0,y1,xt,yt,xl,series=[],extra,title}){
   return c}
 function stack(a){const d=document.createElement('div');d.append(...a);return d}
 const CH={
+  acs:w=>ranges([['Hemoglobin',6.6,13.5,17.5,4,19,'usual 8.4'],['White cells',19,4,11,0,25,'thousand/µL'],['Platelets',210,150,400,0,450,'thousand/µL'],['SpO2',89,95,100,80,100,'%']],w),
+  tls:w=>ranges([['Potassium',6.7,3.5,5,2,8,'mEq/L'],['Phosphate',9.8,2.5,4.5,0,12,'mg/dL'],['Calcium',6.4,8.5,10.5,5,13,'mg/dL'],['Uric acid',15.2,3.5,7.2,0,18,'mg/dL'],['Creatinine',2.4,.6,1.2,0,3,'mg/dL']],w),
+  csf:w=>ranges([['White cells',2900,0,5,0,3500,'per µL'],['Glucose',18,45,80,0,120,'mg/dL'],['Protein',310,15,45,0,400,'mg/dL'],['Pressure',32,6,25,0,45,'cmH2O']],w),
+  chol:w=>ranges([['Bilirubin',7.2,.1,1.2,0,9,'mg/dL'],['Alk. phos.',540,40,130,0,700,'U/L'],['ALT',160,7,55,0,400,'U/L'],['White cells',21,4,11,0,25,'thousand/µL'],['Lactate',4.1,.5,2,0,6,'mmol/L']],w),
+  hip:w=>ranges([['White cells',17.4,5,14,0,22,'thousand/µL'],['ESR',68,0,20,0,90,'mm/h'],['CRP',9.4,0,1,0,12,'mg/dL']],w),
+  lith:w=>ranges([['Lithium',3.4,.6,1,0,4,'mEq/L'],['Creatinine',2.1,.6,1.2,0,3,'mg/dL'],['Sodium',146,135,145,120,155,'mEq/L']],w),
+  comp:w=>ranges([['Compartment',48,0,10,0,80,'mmHg'],['Gap to diastolic',26,30,75,0,75,'mmHg']],w),
+  plt:w=>lines({w,h:270,x1:7,y0:0,y1:300,yt:[0,100,200,300],xt:[0,1,2,3,4,5,6,7],xl:'Days on heparin',title:'Platelets (thousand per µL)',series:[{c:blue,dot:1,p:[[0,244],[2,190],[4,205],[5,168],[6,97],[7,58]],l:[5.9,35,'58']}]}),
+  vc:w=>lines({w,h:270,x1:4,y0:0,y1:35,yt:[0,10,20,30],xt:[0,1,2,3,4],xl:'Hours',title:'Vital capacity (mL per kg)',series:[{c:blue,dot:1,p:[[0,26],[2,22],[4,17]],l:[3.6,13,'17']}],extra:(x,X,Y)=>{x.strokeStyle=red;x.setLineDash([6,5]);x.lineWidth=1.8;x.beginPath();x.moveTo(X(0),Y(20));x.lineTo(X(4),Y(20));x.stroke();x.setLineDash([]);x.fillStyle=ink;x.font=F(12,'600');x.fillText('Danger line: 20',X(.1),Y(20)+15)}}),
+  rumack:w=>lines({w,h:300,x0:4,x1:24,y0:0,y1:200,yt:[0,50,100,150,200],xt:[4,8,12,16,20,24],xl:'Hours after one single dose',title:'Acetaminophen (mcg/mL)',series:[{c:red,p:[...Array(21)].map((_,i)=>[4+i,150*2**(-i/4)]),l:[12.5,52,'Treat above this line']},{c:blue,dot:1,p:[[8,145]],l:[8.6,152,'Her level: 145']}]}),
   dka:w=>ranges([['Glucose',486,70,140,0,600,'mg/dL'],['Potassium',3.2,3.5,5,2,7,'mEq/L'],['Bicarbonate',8,22,28,0,40,'mEq/L'],['Anion gap',26,8,12,0,35,'mEq/L'],['pH',7.08,7.35,7.45,6.9,7.6,'venous gas'],['Sodium',131,135,145,120,155,'mEq/L']],w),
   hb:w=>ranges([['Hemoglobin',6.5,13.5,17.5,4,19,'g/dL'],['Platelets',68,150,400,0,450,'thousand/µL'],['INR',1.7,.8,1.1,.5,3,''],['Bilirubin',3.4,.1,1,0,6,'mg/dL'],['Albumin',2.7,3.5,5.5,1,6,'g/dL'],['Creatinine',1,.6,1.2,0,3,'mg/dL']],w),
   pylabs:w=>ranges([['Sodium',134,135,145,120,155,'mEq/L'],['Potassium',3,3.5,5,2,7,'mEq/L'],['Chloride',84,98,106,75,115,'mEq/L'],['Bicarbonate',36,22,28,5,45,'mEq/L']],w),
