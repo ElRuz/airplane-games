@@ -1,5 +1,5 @@
 // CACHE and FILES are filled in by build.mjs. FILES maps each path to a hash of its contents.
-const CACHE = 'plane-games-vb5b534207e';
+const CACHE = 'plane-games-vca6933f43e';
 const FILES = {
  "check/": "fe3880ffedf70bb5",
  "games/arena-zero/art.js": "3eb0a1ed46dba84d",
@@ -33,17 +33,22 @@ const FILES = {
  "games/elemental-duel/cover.jpg": "0c9c49e8c03f09c9",
  "games/elemental-duel/game.json": "87635a8ba8942ec8",
  "games/elemental-duel/": "f222a3af32c76be1",
- "games/first-spark/body.js": "019b4177607d5715",
- "games/first-spark/core.js": "dd1c3fc79359696d",
- "games/first-spark/cover.jpg": "62a2237ba45309a3",
- "games/first-spark/game.js": "4a840cb7a215787e",
- "games/first-spark/game.json": "c5982b558d28c6ac",
- "games/first-spark/": "79c75929d97d5c67",
+ "games/first-spark/body.js": "b90d1c7e8523f2a6",
+ "games/first-spark/c3.js": "642ed38e38b320c9",
+ "games/first-spark/core.js": "0135b7ef9116a13a",
+ "games/first-spark/cover.jpg": "4d1beb45357d5783",
+ "games/first-spark/game.js": "adefb9a64fe2c45b",
+ "games/first-spark/game.json": "a89d7dec4d1a177e",
+ "games/first-spark/": "fa5871d69fd96231",
+ "games/first-spark/life.js": "e12f37ca73dcb1ec",
  "games/first-spark/mini.js": "56b7b5c8adb3822b",
- "games/first-spark/render.js": "cfb6c448a3642664",
- "games/first-spark/style.css": "170675a80acf33eb",
- "games/first-spark/ui.js": "f062ddf8bd7192bf",
- "games/first-spark/world.js": "67b4d30b7ff02367",
+ "games/first-spark/r3.js": "db30da21dfc9c5bb",
+ "games/first-spark/r4.js": "f0402c26ab90e3e7",
+ "games/first-spark/render.js": "7ddc4a9c65e11721",
+ "games/first-spark/style.css": "78ddea27f8baf290",
+ "games/first-spark/three.min.js": "a7540aa0b0b550e2",
+ "games/first-spark/ui.js": "4a2ec7c9721cea22",
+ "games/first-spark/world.js": "9d86c3cb66e07eb2",
  "games/night-float/art.js": "c3fab06486834244",
  "games/night-float/cases.js": "fb6238a84287f537",
  "games/night-float/charts.js": "a0bead8761c99571",
@@ -114,10 +119,10 @@ const FILES = {
  "games/twinlock/story.js": "d8b67571aad476a4",
  "games/twinlock/style.css": "c6319c4450e8256c",
  "icon.png": "ed3491eb9d0fac0a",
- "./": "7c8d3e002160870b",
+ "./": "7e8c588303bb62a9",
  "manifest.webmanifest": "980ade8d6c0e943b",
  "offline.js": "3eaa28ea876c2efd",
- "build.json": "plane-games-vb5b534207e"
+ "build.json": "plane-games-vca6933f43e"
 };
 const url = f => new URL(f, self.registration.scope).href;
 

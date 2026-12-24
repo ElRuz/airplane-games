@@ -30,14 +30,14 @@ const Store = {
   get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
 };
-const Settings = Object.assign({ music: 0.6, sfx: 0.8, diff: 1, left: false, shake: true, big: false }, Store.get(SET_KEY) || {});
+const Settings = Object.assign({ music: 0.6, sfx: 0.8, diff: 1, left: false, shake: true, big: false, pic: 0 }, Store.get(SET_KEY) || {});
 const saveSettings = () => Store.set(SET_KEY, Settings);
 
 // ---------- sound: everything is synthesised ----------
 const Snd = {
   ctx: null, danger: 0, era: 1, next: 0, step: 0,
-  scales: [[0, 3, 5, 7, 10], [0, 2, 4, 7, 9], [0, 2, 5, 7, 9], [0, 2, 4, 7, 11], [0, 3, 5, 7, 8], [0, 2, 3, 7, 9]],
-  roots: [196, 220, 207.65, 196, 164.81, 174.61],
+  scales: [[0, 3, 5, 7, 10], [0, 2, 4, 7, 9], [0, 2, 5, 7, 9], [0, 2, 4, 7, 11], [0, 3, 5, 7, 8], [0, 2, 3, 7, 9], [0, 3, 5, 7, 10]],
+  roots: [196, 220, 207.65, 196, 164.81, 174.61, 185],
   init() {
     if (!this.ctx) {
       const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
@@ -88,7 +88,7 @@ const Snd = {
       case 'hurt': T(300, .28, { to: 90, type: 'sawtooth', vol: .13 }); H(.12, { f: 500, vol: .2 }); break;
       case 'warn': T(740, .09, { type: 'square', vol: .06 }); T(740, .09, { type: 'square', vol: .06, at: .13 }); break;
       case 'growl': T(95, .5, { to: 60, type: 'sawtooth', vol: .16 }); H(.4, { f: 240, vol: .12 }); break;
-      case 'call': { const l = [420, 480, 380, 300, 260, 240][this.era] || 400; T(l, .16, { to: l * 1.5, type: 'triangle', vol: .18 }); T(l * 1.4, .22, { to: l * .9, type: 'triangle', vol: .16, at: .16 }); break; }
+      case 'call': { const l = [420, 480, 380, 300, 260, 240, 900][this.era] || 400; T(l, .16, { to: l * 1.5, type: 'triangle', vol: .18 }); T(l * 1.4, .22, { to: l * .9, type: 'triangle', vol: .16, at: .16 }); break; }
       case 'spark': [0, 4, 7, 12].forEach((s, i) => T(660 * 2 ** (s / 12), .3, { at: i * .06, vol: .08 })); break;
       case 'level': [0, 5, 9, 12].forEach((s, i) => T(392 * 2 ** (s / 12), .45, { at: i * .09, vol: .11, type: 'triangle' })); break;
       case 'feat': [0, 4, 7, 12, 16].forEach((s, i) => T(330 * 2 ** (s / 12), .6, { at: i * .1, vol: .11, type: 'triangle' })); break;

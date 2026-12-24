@@ -8,15 +8,17 @@ const PAL = [
   { sky: ['#2a2258', '#c85a58'], far: ['#7a3f68', '#55305c', '#38244c'], g1: '#54384e', g2: '#3d2840', g3: '#2a1c32', edge: '#8a5a72', water: ['#4a5aa0', '#1f2858'], leaf: ['#44375e', '#6a4a72'], sun: '#ffe0b0', plat: '#6b4a5c' },
   { sky: ['#5f9fd8', '#ffe3d8'], far: ['#c8dcf0', '#a3c2e0', '#7ba0c8'], g1: '#8fa6bf', g2: '#6a7f9c', g3: '#4f607e', edge: '#ffffff', water: ['#4f9fc8', '#1c4f80'], leaf: ['#4a7a84', '#dcecf4'], sun: '#fffaf0', plat: '#8b98b0' }
 ];
+PAL[6] = PAL[4];
 const R = {
   cv: null, c: null, dpr: 1, W: 0, H: 0, dark: null, dc: null, parts: [],
-  init(cv) { this.cv = cv; this.c = cv.getContext('2d', { alpha: false }); this.dark = document.createElement('canvas'); this.dc = this.dark.getContext('2d'); this.size(); },
-  size() { this.dpr = Math.min(2, window.devicePixelRatio || 1); this.W = innerWidth; this.H = innerHeight; this.cv.width = Math.round(this.W * this.dpr); this.cv.height = Math.round(this.H * this.dpr); this.dark.width = Math.ceil(this.W / 4); this.dark.height = Math.ceil(this.H / 4); this.grad = {}; },
+  init(cv) { this.cv = cv; this.c = cv.getContext('2d'); this.dark = document.createElement('canvas'); this.dc = this.dark.getContext('2d'); this.size(); },
+  size() { this.dpr = Math.min(2, window.devicePixelRatio || 1); this.W = innerWidth; this.H = innerHeight; this.cv.width = Math.round(this.W * this.dpr); this.cv.height = Math.round(this.H * this.dpr); this.dark.width = Math.ceil(this.W / 4); this.dark.height = Math.ceil(this.H / 4); this.grad = {}; if (window.R3) R3.size(); },
   part(o) { if (this.parts.length < 260) this.parts.push(Object.assign({ vx: 0, vy: 0, g: 0, r: .06, life: .6, t: 0, c: '#fff' }, o)); },
   burst(x, y, n, c, sp = 2, o = {}) { for (let i = 0; i < n; i++) { const a = Math.random() * TAU, s = sp * (.4 + Math.random()); this.part(Object.assign({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, c, g: 5, r: .03 + Math.random() * .05, life: .4 + Math.random() * .4 }, o)); } },
   scale() { return this.cam.s; },
   sx(x) { return (x - this.cam.x) * this.cam.s; }, sy(y) { return (y - this.cam.y) * this.cam.s; },
   world(G) {
+    if (window.R3 && R3.has(G.w.era)) return this.over(G); if (window.R3) R3.show(false);
     const c = this.c, w = G.w, P = PAL[w.era], cam = this.cam = G.cam, S = cam.s, W = this.W, H = this.H, t = G.t;
     c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     this.sky(c, G, P, W, H, t);
@@ -44,6 +46,15 @@ const R = {
     c.restore();
     this.weather(c, G, W, H, t);
     this.darkness(c, G, W, H, t);
+  },
+  over(G) { // light things drawn on top of the 3D world
+    const c = this.c, w = G.w, cam = this.cam = G.cam, S = cam.s, W = this.W, H = this.H, t = G.t; R3.frame(G); c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); c.clearRect(0, 0, W, H); if (R3.evo) return; c.save(); c.scale(S, S); c.translate(-cam.x, -cam.y); this.v = { x0: cam.x - 1, x1: cam.x + W / S + 1, y0: cam.y, y1: cam.y + H / S };
+    this.particles(c, G); for (const e of w.ents) if (e.glow > 0 && !e.taken && !e.done && (e.t === 'item' || e.t === 'ember' || e.k === 'soil') && e.x > this.v.x0 && e.x < this.v.x1) { c.globalAlpha = Math.min(1, e.glow); c.strokeStyle = '#ffe9a0'; c.lineWidth = .035; c.beginPath(); c.arc(e.x, e.y - .1, .34 + Math.sin(t * 5) * .03, 0, TAU); c.stroke(); c.globalAlpha = 1; }
+    for (const h of w.chases) if (h.on) this.chase(c, w, h, PAL[w.era], t, cam.y, cam.y + H / S);
+    for (const e of w.ents) if (e.t === 'beast' && !e.dead && e.st === 'windup' && e.x > this.v.x0 && e.x < this.v.x1) { c.fillStyle = '#ff4a3a'; const y = e.y - 1.3; c.beginPath(); c.moveTo(e.x - .1, y - .5); c.lineTo(e.x + .1, y - .5); c.lineTo(e.x + .04, y - .12); c.lineTo(e.x - .04, y - .12); c.fill(); c.beginPath(); c.arc(e.x, y, .07, 0, TAU); c.fill(); }
+    for (const e of w.ents) if (e.t === 'npc' && !e.done && e.want && e.x > this.v.x0 && e.x < this.v.x1) { const y = e.y - 1.75 + Math.sin(t * 2) * .05; c.fillStyle = 'rgba(255,255,255,.93)'; c.beginPath(); c.arc(e.x, y, .42, 0, TAU); c.fill(); c.beginPath(); c.moveTo(e.x - .1, y + .38); c.lineTo(e.x + .12, y + .38); c.lineTo(e.x, y + .6); c.fill(); c.save(); c.translate(e.x, y + .04); drawItem(c, e.want, 1.5, t); c.restore(); }
+    if (G.pulse) { c.strokeStyle = 'rgba(255,240,190,' + (.7 * (1 - G.pulse.r / G.pulse.max)).toFixed(2) + ')'; c.lineWidth = .08; c.beginPath(); c.arc(G.pulse.x, G.pulse.y, G.pulse.r, 0, TAU); c.stroke(); }
+    this.spark(c, G, t); c.restore(); this.weather(c, G, W, H, t); this.darkness(c, G, W, H, t);
   },
   sky(c, G, P, W, H, t) {
     const era = G.w.era; if (!this.grad.sky || this.grad.e !== era) { const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, P.sky[0]); g.addColorStop(.75, P.sky[1]); g.addColorStop(1, P.sky[1]); this.grad.sky = g; this.grad.e = era; }
@@ -218,8 +229,8 @@ const R = {
     let z = null; const p = G.p; let a = 0; for (const q of G.w.zones) if (q.k === 'dark') { const d = Math.min(p.x - q.x0, q.x1 - p.x); let v = clamp((d + 2) / 4) * q.a; if (q.y0 !== undefined) v *= clamp((p.y - q.y0 + 1) / 2); if (v > a) { a = v; z = q; } }
     G.darkA = approach(G.darkA || 0, a, (G.fdt || .016) * 1.5); if (G.darkA < .02) return; const d = this.dc, k = 1 / 4, S = this.cam.s * k; d.setTransform(1, 0, 0, 1, 0, 0); d.globalCompositeOperation = 'source-over'; d.clearRect(0, 0, this.dark.width, this.dark.height); d.fillStyle = `rgba(8,5,22,${G.darkA.toFixed(3)})`; d.fillRect(0, 0, this.dark.width, this.dark.height); d.globalCompositeOperation = 'destination-out';
     const hole = (x, y, r, s = 1) => { const X = (x - this.cam.x) * S, Y = (y - this.cam.y) * S, q = r * S; if (X < -q || X > this.dark.width + q) return; const g = d.createRadialGradient(X, Y, 0, X, Y, q); g.addColorStop(0, `rgba(0,0,0,${s})`); g.addColorStop(.55, `rgba(0,0,0,${s * .75})`); g.addColorStop(1, 'rgba(0,0,0,0)'); d.fillStyle = g; d.beginPath(); d.arc(X, Y, q, 0, TAU); d.fill(); };
-    const n = G.mods.night, fl = Math.sin(t * 11) * .12; hole(p.x, p.y - .6, 2.4 * n + G.S.tr.senses.cur * .12, .8); if (p.held === 'torch') hole(p.x + p.dir * .5, p.y - 1.4, 6.2 + fl, 1); if (G.spk) hole(G.spk.x, G.spk.y, 1.6, .8);
-    for (const e of G.w.ents) { if (Math.abs(e.x - p.x) > 26) continue; if (e.t === 'obj') { if ((e.k === 'brazier' && e.done) || e.k === 'campfire' || e.k === 'firepit' || e.k === 'firetree' || (e.k === 'drill' && e.done)) hole(e.x, e.y - .7, 5.2 + fl, 1); if (e.k === 'crystal') hole(e.x, e.y - .7, 2.2, .7); } if (e.t === 'item' && e.kind === 'torch' && !e.taken) hole(e.x, e.y - .4, 3 + fl, 1); if (e.t === 'ember' && !e.taken) hole(e.x, e.y, 1, .8); if (e.t === 'gate') hole(e.x, e.y - 1, 4, 1); }
+    const n = G.mods.night, fl = Math.sin(t * 11) * .12; hole(p.x, p.y - .6, 2.4 * n * (1 + Life.fx('sight')) * (Life.has('smell') ? 1.9 : 1) + G.S.tr.senses.cur * .12, .8); if (p.held === 'torch') hole(p.x + p.dir * .5, p.y - 1.4, 6.2 + fl, 1); if (G.spk) hole(G.spk.x, G.spk.y, 1.6, .8);
+    for (const e of G.w.ents) { if (Math.abs(e.x - p.x) > 26) continue; if (e.t === 'obj') { if ((e.k === 'brazier' && e.done) || e.k === 'campfire' || e.k === 'firepit' || e.k === 'firetree' || (e.k === 'drill' && e.done)) hole(e.x, e.y - .7, 5.2 + fl, 1); if (e.k === 'crystal') hole(e.x, e.y - .7, 2.2, .7); } if (e.t === 'item' && e.kind === 'torch' && !e.taken) hole(e.x, e.y - .4, 3 + fl, 1); if (e.t === 'ember' && !e.taken) hole(e.x, e.y, 1, .8); if (e.t === 'gate') hole(e.x, e.y - 1, 4, 1); if (e.t === 'item' && !e.taken && e.glow > 0) hole(e.x, e.y - .1, .9, Math.min(.9, e.glow)); }
     if (G.pulse) hole(G.pulse.x, G.pulse.y, G.pulse.r, .55 * (1 - G.pulse.r / G.pulse.max));
     c.save(); c.imageSmoothingEnabled = true; c.drawImage(this.dark, 0, 0, W, H); c.restore();
     c.save(); c.scale(this.cam.s, this.cam.s); c.translate(-this.cam.x, -this.cam.y); for (const e of G.w.ents) if (e.t === 'beast' && !e.dead && G.darkA > .4 && Math.abs(e.x - p.x) < 20 && e.st !== 'sleep') { const b = BEASTS[e.kind], hy = b.fish ? e.y - b.H * .68 : e.y - b.leg - b.H * 1.05, hx = e.x + e.dir * b.L * (b.fish ? .28 : .58); c.fillStyle = '#ffe45a'; for (const q of [0, .13]) { c.beginPath(); c.arc(hx + e.dir * q, hy, .04, 0, TAU); c.fill(); } } c.restore();

@@ -13,15 +13,16 @@ const TRAITS = {
   voice: { n: 'Voice', c: '#ff9bdc', how: ['Not grown yet', 'Call to your clan', 'Call, help strangers', 'Shout predators down', 'Call in the dark', 'Speak and sing'], fx: 'Scare predators, gather clan' }
 };
 const TKEYS = Object.keys(TRAITS);
-const CAPS = [2.5, 4, 5.5, 7, 8.5, 10];
-const FLOORS = [{}, { legs: 1, lungs: 1, gut: 1 }, { legs: 2, grip: 2.5, lungs: 1.5, hands: 1, back: 1 }, { back: 5, legs: 3, grip: 3, hands: 2, lungs: 2, brain: 2 }, { back: 6, legs: 4.5, grip: 4, hands: 4, lungs: 3.5, brain: 3, voice: 2, skin: 2 }, { back: 7, legs: 5.5, grip: 5, hands: 5.5, lungs: 5, brain: 5, voice: 4, skin: 3 }];
+const CAPS = [2.5, 4, 5.5, 7, 8.5, 10, 3.2]; // index 6 is the chapter between the first two
+const FLOORS = [{}, { legs: 1, lungs: 1, gut: 1 }, { legs: 2, grip: 2.5, lungs: 1.5, hands: 1, back: 1 }, { back: 5, legs: 3, grip: 3, hands: 2, lungs: 2, brain: 2 }, { back: 6, legs: 4.5, grip: 4, hands: 4, lungs: 3.5, brain: 3, voice: 2, skin: 2 }, { back: 7, legs: 5.5, grip: 5, hands: 5.5, lungs: 5, brain: 5, voice: 4, skin: 3 }, { legs: 1, lungs: 1, gut: 1 }];
 const FORMS = [
   { n: 'Mudfin', tag: 'a fish that dreams of land', yrs: 375e6, H: .55 },
   { n: 'Leafling', tag: 'a small climber with a long tail', yrs: 25e6, H: 1 },
   { n: 'Wader', tag: 'an ape at the edge of the water', yrs: 7e6, H: 1.25 },
   { n: 'Strider', tag: 'the one who stayed standing', yrs: 3.2e6, H: 1.42 },
   { n: 'Emberkin', tag: 'keeper of the flame', yrs: 1.5e6, H: 1.68 },
-  { n: 'Namegiver', tag: 'the one who tells the story', yrs: 45e3, H: 1.78 }
+  { n: 'Namegiver', tag: 'the one who tells the story', yrs: 45e3, H: 1.78 },
+  { n: 'The small one', tag: 'scales, then fur, in the shadow of giants', yrs: 205e6, H: .5 }
 ];
 // each child differs in one way; effects stack over the whole lineage
 const MUTS = [
@@ -64,6 +65,7 @@ const SHAPE = { //         leaf  wader strid ember name  (end)
 };
 const FUR = ['#7aa06a', '#a5683a', '#5d453a', '#6d4a37', '#8a5a3e', '#8f5c3f', '#8f5c3f'], SKIN = ['#cfe0a0', '#eebf8f', '#b98a68', '#a87656', '#96613f', '#8f5a3b', '#8f5a3b'];
 function shapeOf(era, lv, mods) {
+  if (era === 6) return Object.assign(shapeOf(1, lv, mods), { H: .5 });
   const pr = k => clamp((lv[k] - (CAPS[era - 1] || 0) * .55) / (CAPS[era] - (CAPS[era - 1] || 0) * .55)) * .55;
   const at = (k, t) => lerp(SHAPE[k][era], SHAPE[k][Math.min(6, era + 1)], pr(t));
   const s = { era, H: at('H', 'back'), leg: at('leg', 'legs'), arm: at('arm', 'grip'), torso: at('torso', 'back'), head: at('head', 'brain') + lv.brain * .0012, snout: at('snout', 'gut'), tail: SHAPE.tail[era], hair: at('hair', 'skin'), fur: mix(FUR[era], FUR[Math.min(6, era + 1)], pr('skin')), skin: SKIN[era], thigh: .055 + lv.legs * .0022, bicep: .042 + lv.grip * .0022, chest: .105 + lv.lungs * .003, belly: lv.gut * .002, looks: (mods && mods.looks) || new Set() };
@@ -180,8 +182,13 @@ function drawFish(c, s, p) {
 
 // ---------- animals ----------
 const BEASTS = {
+  ophia: { L: 1.9, leg: .3, H: .4, c: '#a8452e', b: '#e8b070', sp: 5, see: 6, hp: 3, f3: 'ophia', name: 'Ophiacodon' },
+  protero: { L: 2.5, leg: .34, H: .4, c: '#8f8a50', b: '#e6d6a0', sp: 5, see: 7, hp: 5, big: 1, f3: 'protero', name: 'Proterosuchus' },
+  coelo: { L: 1.7, leg: .75, H: .4, c: '#6a8a8a', b: '#e8dcc0', sp: 6.3, see: 7.5, hp: 4, f3: 'coelo', name: 'Coelophysis' },
   pike: { fish: 1, L: 2, H: .5, c: '#5d7a52', b: '#d9dba0', sp: 4.6, see: 6, hp: 3, name: 'Pike' },
   eel: { fish: 1, L: 1.8, H: .3, c: '#4b4668', b: '#a79ac0', sp: 8, see: 2.6, hp: 2, lurk: 1, name: 'Eel' },
+  hyaen: { L: 1.5, leg: .55, H: .34, c: '#8a5a3a', b: '#e0c090', sp: 6.2, see: 7, hp: 4, f3: 'hyaen', name: 'Hyaenodont' },
+  entel: { L: 1.3, leg: .4, H: .42, c: '#5f4a42', b: '#8b7060', sp: 7, see: 6, hp: 3, charge: 1, f3: 'entel', name: 'Entelodont' },
   leopard: { L: 1.5, leg: .55, H: .34, c: '#e2a54a', b: '#fbe3b0', sp: 6.2, see: 7, hp: 4, spots: 1, name: 'Leopard' },
   boar: { L: 1.2, leg: .32, H: .4, c: '#5f4a42', b: '#8b7060', sp: 7, see: 6, hp: 3, tusk: 1, charge: 1, name: 'Boar' },
   croc: { L: 2.6, leg: .16, H: .28, c: '#5a7246', b: '#c9c98a', sp: 3.2, see: 7, hp: 5, water: 1, croc: 1, name: 'Crocodile' },
@@ -240,6 +247,7 @@ function drawBeast(c, e) {
 
 // ---------- things you can hold ----------
 const ITEMS = {
+  roach: { n: 'roach', food: 1, c: '#c8703a' }, milli: { n: 'millipede', food: 1, c: '#d8a04a' }, cricket: { n: 'cricket', food: 1, c: '#9ac85a' },
   berry: { n: 'berries', food: 1, c: '#e8486a' }, fruit: { n: 'fruit', food: 1, c: '#ff9b3d' }, fig: { n: 'fig', food: 1, c: '#8a4fb0' }, shrimp: { n: 'shrimp', food: 1, c: '#ff9a86' }, weed: { n: 'weed', food: 1, c: '#7fd67a' },
   nut: { n: 'nut kernel', food: 1, c: '#c98d52' }, shell: { n: 'shellfish', food: 1, c: '#d8c0e8' }, termite: { n: 'termites', food: 1, c: '#e8b070' }, root: { n: 'root', food: 1, c: '#d8a878' }, honey: { n: 'honey', food: 2, c: '#ffc23a' },
   meat: { n: 'meat', food: 2, c: '#d8524e' }, cooked: { n: 'cooked meat', food: 3, c: '#a8562e' }, herb: { n: 'healing herb', food: 1, c: '#5fcf8a' }, fish: { n: 'fish', food: 2, c: '#8fb8d8' },
