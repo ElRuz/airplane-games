@@ -25,6 +25,9 @@ const tmin=x=>rank()>=1&&/ultrasound|echo/i.test(x[0])?Math.min(3,x[1]):rank()>=
 const sure=(a,b)=>`<p class="fine sure">How sure are you? Right or wrong scores: unsure +1/0, fairly +2/−2, certain +3/−6.</p><div class="three">${SURE.map((t,i)=>btn(a,t,'main',`data-c="${i}" ${b?'':'disabled'}`)).join('')}</div>`;
 const markTxt=m=>`<span class="mark ${m<0?'neg':''}">${m>0?'+':m<0?'−':''}${Math.abs(m)}</span>`;
 const due=()=>Object.keys(P.items).filter(k=>C[k.split(':')[0]]&&P.items[k].due<=Date.now()).sort((a,b)=>P.items[a].b-P.items[b].b||P.items[a].due-P.items[b].due);
+// the story is shown in full above, so only the question itself is repeated
+const ask=q=>q.trim().split(/(?<=[.!?])\s+/).pop();
+const RQ=(id,k,alt)=>{const s=k==3?C[id].tw:C[id].st[k],v=alt&&k<3&&VAR[id][k];return v?{s:v.s,q:v.q,o:v.o||s.o,alt:1}:s};
 const Q=(id,k)=>k==3?C[id].tw:C[id].st[k];
 function shuffle(n){const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
 // ---------- shift ----------
@@ -45,7 +48,7 @@ function advance(m){const before=S.t;S.t+=m;let msg=[];
 function nextEvent(){const c=[];for(const b of S.beds){if(b.ph=='done')continue;if(b.at>S.t)c.push(b.at);if(b.wait>S.t)c.push(b.wait);pend(b).forEach(i=>c.push(b.ord[i]))}return c.length?Math.min(...c):null}
 // ---------- DOM helpers ----------
 let tt;function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2600)}
-function show(v){view=v;document.body.dataset.view=v;$('#page').scrollTop=0}
+function show(v){view=v;document.body.classList.toggle('sun',rank()>=6);document.body.dataset.view=v;$('#page').scrollTop=0}
 const btn=(a,l,c='',x='')=>`<button class="${c}" data-a="${a}" ${x}>${l}</button>`;
 function modal(html,cls=''){const m=$('#modal');m.innerHTML=`<div class="card ${cls}">${html}</div>`;m.classList.add('on');m.firstChild.scrollTop=0}
 const closeModal=()=>$('#modal').classList.remove('on');
@@ -55,6 +58,7 @@ function home(){show('home');S=P.S;cam=null;const n=SHIFTS.findIndex((s,i)=>P.sh
   $('#page').innerHTML=`<header><h1>Night Float</h1><p>Four beds, one doctor, and a clock that moves with every order you make.</p></header><div class="push"></div>${rankBar()}
   ${S?btn('resume',`Continue: ${esc(S.name)}<small>${clock(S.t)}, ${S.beds.filter(b=>b.ph!='done').length} still to finish</small>`,'main'):btn('shift',`${n<0?'Play again':'Start shift '+(i+1)}: ${SHIFTS[i][0]}<small>4 patients, 15 to 25 minutes</small>`,'main',`data-i="${i}"`)}
   ${btn('rounds',`Rounds<small>${d?d+' to review now':'Quick questions, 3 to 5 minutes'}</small>`,'alt')}
+  ${btn('duel','Duel for two<small>One phone or two, each at your own level</small>','alt')}
   <div class="two">${btn('shifts','All shifts')}${btn('cases','Pick a patient')}${btn('progress','Skill map')}${btn('about','About and sources')}</div>
   <div class="two">${btn('sound',P.sound?'Sound on':'Sound off','ghost')}${location.pathname.includes('/games/')?btn('menu','All games','ghost'):''}</div>`}
 const back=t=>`<div class="top">${btn('home','Back','chip')}<h2>${t}</h2></div>`;
@@ -72,7 +76,7 @@ function progress(){show('page');const miss=Object.keys(P.items).filter(k=>C[k.s
   <h3>Still to fix</h3>${miss.length?miss.map(k=>{const[id,n]=k.split(':');return btn('item',`<b>${esc(C[id].t)}</b><small>${esc(Q(id,n).q)}</small>`,'row',`data-k="${k}"`)}).join(''):'<p>Nothing right now.</p>'}
   <h3>Ranks and equipment</h3>${RANKS.slice(1).map((x,n)=>`<div class="row ${n+1<=i?'':'wait'}"><b>${x[0]}: ${x[2]}</b><small>${x[3]} ${n+1<=i?'Yours.':x[1]+' points (solid 1, mastered 2).'}</small></div>`).join('')}
   <h3>Start over</h3>${btn('reset','Erase all progress','ghost')}`}
-function about(){show('page');$('#page').innerHTML=back('About and sources')+`<p><b>A study aid for a doctor preparing for Step 2 CK, not advice for real patients.</b> All cases are original. They are not taken from any question bank, and this game is not connected with the USMLE program.</p><p>Each case was written, then checked on December 24, 2026 by separate reviewers (Claude AI models) against the sources listed below. No physician has reviewed the cases yet. If something looks wrong to you, trust the current guideline.</p><p>The mix of topics follows the public USMLE Step 2 CK content outline.</p><h3>Sources by case</h3>${CASES.map(c=>`<details><summary>${esc(c.t)}: ${esc(c.cc)}</summary><ul>${c.src.map(s=>`<li>${esc(s[0])}${s[1]?`<br><span class="url">${esc(s[1])}</span>`:''}</li>`).join('')}</ul></details>`).join('')}<h3>Image credits</h3><p>Real ECGs: PTB-XL 1.0.3, Wagner et al., PhysioNet, CC BY 4.0 (records ${Object.values(ECG).map(e=>e.id).join(', ')}), redrawn at 25 mm/s.</p><ul>${CREDITS.map(c=>`<li><b>${esc(c[0])}.</b> ${esc(c[1])}</li>`).join('')}</ul><p>Images were cropped and resized. The people in the published images are not the patients in these stories. Fetal tracings, monitors and lab charts are drawn by the game.</p>`}
+function about(){show('page');$('#page').innerHTML=back('About and sources')+`<p><b>A study aid for a doctor preparing for Step 2 CK, not advice for real patients.</b> All cases are original. They are not taken from any question bank, and this game is not connected with the USMLE program.</p><p>Each case was written, then checked on December 24, 2026 by separate reviewers (Claude AI models), the main cases against the sources listed below. The second versions used in Rounds and the everyday questions in the duel had one such check, partly against web pages and partly from the reviewer's own knowledge. No physician has reviewed the cases yet. If something looks wrong to you, trust the current guideline.</p><p>The mix of topics follows the public USMLE Step 2 CK content outline.</p><h3>Sources by case</h3>${CASES.map(c=>`<details><summary>${esc(c.t)}: ${esc(c.cc)}</summary><ul>${c.src.map(s=>`<li>${esc(s[0])}${s[1]?`<br><span class="url">${esc(s[1])}</span>`:''}</li>`).join('')}</ul></details>`).join('')}<h3>Image credits</h3><p>Real ECGs: PTB-XL 1.0.3, Wagner et al., PhysioNet, CC BY 4.0 (records ${Object.values(ECG).map(e=>e.id).join(', ')}), redrawn at 25 mm/s.</p><ul>${CREDITS.map(c=>`<li><b>${esc(c[0])}.</b> ${esc(c[1])}</li>`).join('')}</ul><p>Images were cropped and resized. The people in the published images are not the patients in these stories. Fetal tracings, monitors and lab charts are drawn by the game.</p>`}
 // ---------- ward ----------
 function ward(){S.cur=null;save();show('ward');cam=null;drawWard()}
 function drawWard(){const alive=S.beds.some(act),nx=nextEvent();
@@ -122,9 +126,9 @@ let R=null;
 function rounds(keys){let q=keys||due().slice(0,10),mode='due';if(!q.length){mode='ahead';const seen=Object.keys(P.items).filter(k=>C[k.split(':')[0]]&&P.items[k].m<2&&Date.now()-P.items[k].at>10*MIN);const all=CASES.flatMap(c=>[0,1,2,3].map(k=>c.id+':'+k));q=(seen.length>=5?seen.sort((a,b)=>P.items[a].ok/P.items[a].n-P.items[b].ok/P.items[b].n+(Math.random()-.5)*.6):all.sort(()=>Math.random()-.5)).slice(0,8)}
   R={q,i:0,ok:0,mode:keys?'one':mode,again:{},sel:null,perm:shuffle(4)};card()}
 function card(){show('page');const n=R.q.length;if(R.i>=n){$('#page').innerHTML=`<h2 class="big">${R.ok} of ${n} right</h2>${rankBar()}${rankUp()}<p>${R.ok==n?'Clean round.':'The ones you missed will return in about 15 minutes.'} ${due().length?due().length+' more to review now.':''}</p>${due().length?btn('rounds','Keep going','main'):''}${btn('home','Home','alt')}`;return}
-  const[id,k]=R.q[R.i].split(':'),c=C[id],s=Q(id,+k),vis=[];if(+k<3){if(VK[id]===+k)c.tests.forEach(x=>x[3]&&vis.push([x[0],x[2],x[3]]));if(s.vis)vis.push(s.vis)}R.vis=vis;
-  $('#page').innerHTML=`<div class="top">${btn('home','Stop','chip')}<h2>Rounds ${R.i+1} of ${n}</h2></div><p class="stem">${esc(+k==3?s.s:c.stem+' '+s.s)}</p>${vis.map((v,i)=>btn('rv',esc(v[0]),'alt',`data-n="${i}"`)).join('')}<h2>${esc(+k==3?s.q:s.q)}</h2>${R.perm.map(o=>btn('ropt',esc(s.o[o][0]),'opt'+(R.sel===o?' sel':''),`data-o="${o}"`)).join('')}${sure('rgo',R.sel!=null)}`}
-function rgo(e){const[id,k]=R.q[R.i].split(':'),s=Q(id,+k),o=s.o[R.sel],ok=o[1]==2,mk=markTxt(record(R.q[R.i],ok,+e.dataset.c));if(!ok&&!R.again[R.q[R.i]]&&R.mode!='one'){R.again[R.q[R.i]]=1;R.q.splice(Math.min(R.q.length,R.i+5),0,R.q[R.i])}if(ok){R.ok++;SND.good()}else SND.bad();save();
+  const[id,k]=R.q[R.i].split(':'),c=C[id];if(R.alt==null)R.alt=(P.items[R.q[R.i]]?.n||0)%2;const s=RQ(id,+k,R.alt),vis=[];if(+k<3&&!s.alt){if(VK[id]===+k)c.tests.forEach(x=>x[3]&&vis.push([x[0],x[2],x[3]]));if(s.vis)vis.push(s.vis)}R.vis=vis;
+  $('#page').innerHTML=`<div class="top">${btn('home','Stop','chip')}<h2>Rounds ${R.i+1} of ${n}</h2></div><p class="stem">${esc(+k==3||s.alt?s.s:c.stem+' '+s.s)}</p>${vis.map((v,i)=>btn('rv',esc(v[0]),'alt',`data-n="${i}"`)).join('')}<h2>${esc(ask(s.q))}</h2>${R.perm.map(o=>btn('ropt',esc(s.o[o][0]),'opt'+(R.sel===o?' sel':''),`data-o="${o}"`)).join('')}${sure('rgo',R.sel!=null)}`}
+function rgo(e){const[id,k]=R.q[R.i].split(':'),s=RQ(id,+k,R.alt),o=s.o[R.sel],ok=o[1]==2,mk=markTxt(record(R.q[R.i],ok,+e.dataset.c));if(!ok&&!R.again[R.q[R.i]]&&R.mode!='one'){R.again[R.q[R.i]]=1;R.q.splice(Math.min(R.q.length,R.i+5),0,R.q[R.i])}if(ok){R.ok++;SND.good()}else SND.bad();save();
   modal(`<h2 class="${ok?'good':'warn'}">${ok?'Right':'Not the best choice'}${mk}</h2>${[...s.o].map((x,i)=>[x,i]).sort((a,b)=>b[0][1]-a[0][1]).map(([x,i])=>`<p class="why g${x[1]+1}"><b>${esc(x[0])}</b>${i===R.sel?' <span class="you">your choice</span>':''}<br>${esc(x[2])}</p>`).join('')}<div class="pearl"><p>${esc(C[id].pearl)}</p></div>${btn('rnext','Next','main')}`)}
 // ---------- input ----------
 let arm=0;
@@ -137,7 +141,7 @@ const A={home(){closeModal();home()},resume(){S=P.S;S.cur!=null&&S.beds[S.cur].p
  test(e){const b=S.beds[S.cur],n=+e.dataset.n,x0=cs(b).tests[n],x=[x0[0],tmin(x0),x0[2],x0[3]];if(x[1]<=5){b.ord[n]=S.t+x[1];advance(x[1]);$('#toast').classList.remove('on');b.seen[n]=1;drawBay();if(x[3])openVis(x[0],x[2],x[3])}else{b.ord[n]=S.t+x[1];advance(1);drawBay()}save()},
  see(e){const x=cs(S.beds[S.cur]).tests[+e.dataset.n];openVis(x[0],x[2],x[3])},stv(){openVis(...stg(S.beds[S.cur]).vis)},waitr(){const b=S.beds[S.cur];advance(Math.min(...pend(b).map(i=>b.ord[i]))-S.t);drawBay()},
  opt(e){S.beds[S.cur].sel=+e.dataset.o;const y=$('#sheet').scrollTop;drawBay();$('#sheet').scrollTop=y},commit,next(){closeModal();save();drawBay();$('#sheet').scrollTop=0},close:closeModal,close2(){closeModal();drawBay()},twopt(e){S.beds[S.cur].sel=+e.dataset.o;const y=$('#sheet').scrollTop;drawBay();$('#sheet').scrollTop=y},twgo,
- rv(e){openVis(...R.vis[+e.dataset.n])},ropt(e){R.sel=+e.dataset.o;const y=$('#page').scrollTop;card();$('#page').scrollTop=y},rgo,rnext(){closeModal();R.i++;R.sel=null;R.perm=shuffle(4);card()}};
+ rv(e){openVis(...R.vis[+e.dataset.n])},ropt(e){R.sel=+e.dataset.o;const y=$('#page').scrollTop;card();$('#page').scrollTop=y},rgo,rnext(){closeModal();R.i++;R.sel=null;R.alt=null;R.perm=shuffle(4);card()}};
 const sheetEnd=()=>{const s=$('#sheet');requestAnimationFrame(()=>s.scrollTop=s.scrollHeight)};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;SND.wake();SND.tap();$('#toast').classList.remove('on');A[b.dataset.a](b)});
 document.addEventListener('gesturestart',e=>e.preventDefault());
