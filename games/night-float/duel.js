@@ -13,7 +13,7 @@ const dsave=()=>{P.D=DU;save()};
 const lvPick=i=>`<div class="lv">${LV.map((l,n)=>btn('dlv',`${l}<small>${n?'For doctors':'Plain words'}</small>`,dcfg().lv[i]==n?'on':'',`data-p="${i}" data-l="${n}"`)).join('')}</div>`;
 function duel(){show('page');const o=P.D;$('#page').innerHTML=back('Medical duel')+`<p>Same illness, two levels. Each of you gets a question that fits what you know, so a doctor and a non-doctor can play a fair game.</p>
  ${o?btn('dresume','Continue the open duel','main'):''}
- ${btn('done1','<b>One phone</b><small>Pass it back and forth. About 10 minutes.</small>','row')}${btn('dtwo','<b>Two phones</b><small>No connection needed. Type the same number on both.</small>','row')}`}
+ ${btn('done1','<b>One phone</b><small>Pass it back and forth. About 10 minutes.</small>','row')}${btn('dtwo','<b>Two phones</b><small>No connection needed. Type the same number on both.</small>','row')}<h3>Or save one together</h3>${btn('lab2','<b>Code for two</b><small>One phone. One of you pushes the chest, the other gives the orders. 2 minutes.</small>','row')}`}
 function dsetup(){show('page');$('#page').innerHTML=`<div class="top">${btn('duel','Back','chip')}<h2>One phone</h2></div>
  ${[0,1].map(i=>`<div class="pl p${i+1}"><input id="dn${i}" maxlength="12" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Player ${i+1}" aria-label="Name of player ${i+1}" value="${esc(dcfg().names[i])}">${lvPick(i)}</div>`).join('')}
  <h3>How it works</h3><ol><li>Answer your patient's question and say how sure you are.</li><li>Hand over the phone. The other player decides: <b>trust</b> that answer or <b>doubt</b> it?</li><li>Look at the result together, then swap.</li></ol>
