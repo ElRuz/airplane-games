@@ -1,5 +1,5 @@
 // CACHE and FILES are filled in by build.mjs. FILES maps each path to a hash of its contents.
-const CACHE = 'plane-games-veb0a396e91';
+const CACHE = 'plane-games-v95f14c05ca';
 const FILES = {
  "check/": "fe3880ffedf70bb5",
  "games/arena-zero/art.js": "3eb0a1ed46dba84d",
@@ -16,6 +16,20 @@ const FILES = {
  "games/arena-zero/topdown/game.js": "e73295f499c23f10",
  "games/arena-zero/topdown/": "47e297a7728822ff",
  "games/arena-zero/topdown/sim.js": "a05e0187324481dc",
+ "games/bunker/art.js": "396ac02ea23749d6",
+ "games/bunker/content.js": "cea7b200b3187b42",
+ "games/bunker/cover.jpg": "8d97901dd896dc6a",
+ "games/bunker/engine.js": "d4ef90ece443f090",
+ "games/bunker/fonts/barlow-condensed-latin-500-normal.woff2": "460f141ec8f6c9a1",
+ "games/bunker/fonts/barlow-condensed-latin-600-normal.woff2": "215a93c696f44203",
+ "games/bunker/fonts/barlow-condensed-latin-700-normal.woff2": "3787a5a419171630",
+ "games/bunker/fonts/courier-prime-latin-400-normal.woff2": "f09844e1f4fe9e67",
+ "games/bunker/fonts/courier-prime-latin-700-normal.woff2": "5c7ae1cc9aae1834",
+ "games/bunker/game.js": "b2471b41641f8b3c",
+ "games/bunker/game.json": "4563d68c98c41197",
+ "games/bunker/": "fdb80a4da117445c",
+ "games/bunker/sound.js": "b82df3d6a964db70",
+ "games/bunker/style.css": "9c7fef96067f0ecb",
  "games/elemental-duel/cover.jpg": "0c9c49e8c03f09c9",
  "games/elemental-duel/game.json": "87635a8ba8942ec8",
  "games/elemental-duel/": "f222a3af32c76be1",
@@ -68,10 +82,10 @@ const FILES = {
  "games/titan-towers/game.json": "b3dc6bdd97f89e5e",
  "games/titan-towers/": "fe08b33cf5280eb3",
  "icon.png": "ed3491eb9d0fac0a",
- "./": "32d88bdd98ed517c",
+ "./": "241dcbb898446109",
  "manifest.webmanifest": "980ade8d6c0e943b",
  "offline.js": "3eaa28ea876c2efd",
- "build.json": "plane-games-veb0a396e91"
+ "build.json": "plane-games-v95f14c05ca"
 };
 const url = f => new URL(f, self.registration.scope).href;
 
