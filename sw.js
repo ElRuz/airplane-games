@@ -1,17 +1,18 @@
 // CACHE and FILES are filled in by build.mjs. FILES maps each path to a hash of its contents.
-const CACHE = 'plane-games-v0eb35b929d';
+const CACHE = 'plane-games-v0715607d06';
 const FILES = {
  "check/": "fe3880ffedf70bb5",
- "games/arena-zero/art.js": "3eb0a1ed46dba84d",
- "games/arena-zero/audio.js": "f05926428612eb3f",
- "games/arena-zero/cover.png": "056adf3e69bf91a2",
+ "games/arena-zero/art.js": "7b6105a33b241516",
+ "games/arena-zero/audio.js": "da55d413f39e8b96",
+ "games/arena-zero/cover.png": "45461323cb3a1991",
  "games/arena-zero/game.json": "c9ebe0101fb0fe2d",
- "games/arena-zero/": "258e201e67369cb2",
+ "games/arena-zero/": "55575f1aae581ac7",
  "games/arena-zero/lib/three-LICENSE.txt": "bfe119ea4fd413f5",
  "games/arena-zero/lib/three.min.js": "7175e388a30c1ad6",
- "games/arena-zero/main.js": "dd1f10e338ed9090",
- "games/arena-zero/maps.js": "c6991776e5b8b4f9",
- "games/arena-zero/sim.js": "4ee605725aa3087b",
+ "games/arena-zero/main.js": "2f3e7a3390672178",
+ "games/arena-zero/maps.js": "741bc8d3c53222fb",
+ "games/arena-zero/modes.js": "7e09853ccd791b86",
+ "games/arena-zero/sim.js": "d036ce91521ae0aa",
  "games/arena-zero/topdown/audio.js": "8234d158793f3ab2",
  "games/arena-zero/topdown/game.js": "e73295f499c23f10",
  "games/arena-zero/topdown/": "47e297a7728822ff",
@@ -127,7 +128,7 @@ const FILES = {
  "./": "ff681217b11702e8",
  "manifest.webmanifest": "980ade8d6c0e943b",
  "offline.js": "3eaa28ea876c2efd",
- "build.json": "plane-games-v0eb35b929d"
+ "build.json": "plane-games-v0715607d06"
 };
 const url = f => new URL(f, self.registration.scope).href;
 

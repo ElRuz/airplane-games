@@ -95,6 +95,35 @@ function frostline() {
   M.lamps.push([-6, 5.9, 0], [6, 5.9, 0]);
   M.spawnsA = [[-21, 0], [-20.6, 5.6], [-20.6, -5], [-14.6, -8.6]]; M.spawnsB = [[21, 0], [20.6, -5.6], [20.6, 5], [14.6, 8.6]]; M.flags = [[-16.6, 3], [0, 0], [16.6, -3]]; M.stations = [['ammo', -22.2, -2], ['forge', 22.2, 2], ['armor', 0, 17.2], ['box', 0, -17.2]]; return M;
 }
-root.MAPS = { drydock, qasr, frostline };
+
+/* ---------- 4. Citadel: a roofless fort at sunset. In Nightfall its gates are shut until someone pays ---------- */
+function citadel() {
+  const M = new Build({ id: 'citadel', name: 'Citadel', w: 46, d: 34, ground: 'sand', sun: [-.72, .5, -.38], sky: ['#3b4a7a', '#d98a5e', '#ffd9a0'], sunCol: '#ffbe85', amb: '#b7a3b8', fog: ['#d9a37c', 30, 150], out: 'town', doors: [] }), H = 3.6, G = 2.7;
+  M.bounds('plaster', 5, 1); const gate = (ax, a, b, c, cost, name) => M.doors.push({ cost, name, box: ax === 'z' ? [c - .12, 0, a, c + .12, G, b, 'metal', 0] : [a, 0, c - .12, b, G, c + .12, 'metal', 0] });
+  for (const s of [1, -1]) { const f = (a, b, lo, hi) => s > 0 ? [a, b, lo, hi] : [-b, -a, lo, hi];
+    /* long walls between the wings and the middle: three gaps each */
+    M.wall('z', -17, 17, -8 * s, 0, H, .6, 'plaster', [f(-12, -9.4, 0, G), f(1, 3.6, 0, G), f(8, 10.6, 0, G), f(-4.6, -2.4, 1.1, 2.3)], 2);
+    /* wings are split, with a wide gap that never closes */
+    M.wall('x', s > 0 ? -23 : 8.3, s > 0 ? -8.3 : 23, -1.5 * s, 0, H, .5, 'plaster', [f(-18, -14.6, 0, G)], 0);
+    /* court walls */
+    M.wall('x', -7.7, 7.7, -5.4 * s, 0, H, .5, 'plaster', [f(-5.4, -2.8, 0, G), f(1.4, 4.4, 1.1, 2.3)], 3);
+    /* rampart you can climb, over the wing's outer corner */
+    M.raw(-23 * s, 0, -17 * s, -16.4 * s, 1.36, -12.6 * s, 'concrete', 1); M.stairs(-16.4 * s + 4 * .34 * s, -14.8 * s, s > 0 ? '-x' : '+x', 2.4, 1.36, 4, 'concrete'); M.crate(-20.6 * s, -14 * s, 1.1, 1.36); M.sandbags(-13.4 * s, -6 * s, 'x', 2.4);
+    M.crate(-20.8 * s, -5.6 * s, 1.25); M.crate(-20.6 * s, -5.4 * s, .9, 1.25); M.barrel(-10 * s, -14.6 * s, 1); M.barrel(-9.4 * s, -13.9 * s, 0); M.crate(-11 * s, -4.6 * s, 1.1);
+    /* second yard of the wing */
+    M.truck(-13.6 * s, 7.4 * s, 'z', s > 0 ? 1 : 3); M.sandbags(-18.6 * s, 6.4 * s, 'z', 2.6); M.crate(-20.4 * s, 12.6 * s, 1.25); M.crate(-19.1 * s, 13 * s, 1); M.barrier(-11 * s, 13.6 * s, 'x'); M.barrel(-9.5 * s, 5.6 * s, 2);
+    /* halls north and south: half roofed */
+    M.raw(-7.7 * s, H - .25, -16.8 * s, -.6 * s, H, -5.65 * s, 'planks'); M.box(-.8 * s, 0, -11 * s, .5, H - .25, .5, 'wood'); M.crate(-6.2 * s, -14.8 * s, 1.2); M.box(2.4 * s, 0, -12.6 * s, 2.6, .95, .9, 'wood'); M.crate(5.8 * s, -8 * s, 1.25); M.sandbags(-3.4 * s, -11.4 * s, 'x', 2); M.barrel(6.9 * s, -15.6 * s, 0);
+    /* court */
+    M.crate(-5.8 * s, -3.6 * s, 1.1); M.sandbags(3.6 * s, 2.4 * s, 'x', 2); M.barrier(-4 * s, 1.6 * s, 'z'); M.lamps.push([-12 * s, 3.4, -9 * s]);
+    const q = M.box(-22 * s, 0, 15.6 * s, .4, 5, .4, 'none'); q.hide = 1; M.props.push(['palm', -22 * s, 0, 15.6 * s]);
+  }
+  M.box(0, 0, 0, 2.6, .8, 2.6, 'plaster', 1); M.box(0, .8, 0, .9, 2.6, .9, 'plaster', 3);
+  gate('z', 1, 3.6, -8, 750, 'court gate'); gate('z', -12, -9.4, -8, 750, 'north hall'); gate('z', 8, 10.6, -8, 1000, 'south hall');
+  gate('z', -10.6, -8, 8, 1250, 'east yard'); gate('z', -3.6, -1, 8, 1250, 'east yard'); gate('z', 9.4, 12, 8, 1250, 'east wing');
+  M.spawnsA = [[-21, 4], [-21, 1], [-16, 11], [-21.4, -8.4]]; M.spawnsB = [[21, -4], [21, -1], [16, -11], [21.4, 8.4]]; M.flags = [[-15, 3], [0, 3.4], [15, -3]];
+  M.stations = [['ammo', -22.4, 9.6], ['wind', -22.4, -10.6], ['box', 3.2, -4.7], ['vigor', -3, -16.4], ['hands', 3, 16.4], ['armor', 6.2, 16.4], ['forge', 22.4, -9.6], ['hot', 22.4, 11]]; return M;
+}
+root.MAPS = { drydock, qasr, frostline, citadel };
 if (typeof module !== 'undefined') module.exports = root.MAPS;
 })(typeof window !== 'undefined' ? window : globalThis);
