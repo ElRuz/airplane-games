@@ -156,4 +156,4 @@ window.G = G; window.UI = UI; window.Input = Input; UI.el = $('#ui'); R3.init();
 addEventListener('resize', () => { R.size(); UI.measure(); if (G.p) G.camSnap(); }); addEventListener('orientationchange', () => setTimeout(() => { R.size(); UI.measure(); if (G.p) G.camSnap(); }, 300));
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (G.p) G.save(); Input.resetAll(); UI.pause(); if (Snd.ctx) Snd.ctx.suspend(); } else if (Snd.ctx) Snd.ctx.resume(); }); addEventListener('pagehide', () => { if (G.p) G.save(); });
 document.addEventListener('touchmove', e => { if (e.target === $('#cv')) e.preventDefault(); }, { passive: false }); document.addEventListener('gesturestart', e => e.preventDefault()); document.addEventListener('contextmenu', e => e.preventDefault());
-{ const s = Store.get(SAVE_KEY); if (s && s.v === 1) G.story = Object.assign(newSave(), s); } UI.title(); requestAnimationFrame(frame);
+{ const s = Store.get(SAVE_KEY); if (s && s.v === 1) G.story = Object.assign(newSave(), { map: 1 }, s); } UI.title(); requestAnimationFrame(frame);

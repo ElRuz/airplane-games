@@ -1,5 +1,5 @@
 // CACHE and FILES are filled in by build.mjs. FILES maps each path to a hash of its contents.
-const CACHE = 'plane-games-v6ccba21c9d';
+const CACHE = 'plane-games-ve7b3b886b7';
 const FILES = {
  "check/": "fe3880ffedf70bb5",
  "games/arena-zero/art.js": "7b6105a33b241516",
@@ -36,20 +36,21 @@ const FILES = {
  "games/elemental-duel/game.json": "87635a8ba8942ec8",
  "games/elemental-duel/": "12ff2ffe44d80816",
  "games/first-spark/body.js": "b90d1c7e8523f2a6",
- "games/first-spark/c3.js": "642ed38e38b320c9",
+ "games/first-spark/c3.js": "4b9aeee9e41fa634",
  "games/first-spark/core.js": "0135b7ef9116a13a",
  "games/first-spark/cover.jpg": "4d1beb45357d5783",
- "games/first-spark/game.js": "adefb9a64fe2c45b",
- "games/first-spark/game.json": "a89d7dec4d1a177e",
- "games/first-spark/": "fa5871d69fd96231",
+ "games/first-spark/game.js": "f686ad10ea0218ff",
+ "games/first-spark/game.json": "71aacb59c7d2f21d",
+ "games/first-spark/": "e3de016b6f01ec5a",
  "games/first-spark/life.js": "e12f37ca73dcb1ec",
  "games/first-spark/mini.js": "56b7b5c8adb3822b",
- "games/first-spark/r3.js": "db30da21dfc9c5bb",
+ "games/first-spark/r3.js": "9ea1fc7070b2be6c",
  "games/first-spark/r4.js": "f0402c26ab90e3e7",
  "games/first-spark/render.js": "7ddc4a9c65e11721",
- "games/first-spark/style.css": "78ddea27f8baf290",
+ "games/first-spark/style.css": "3bf7ac0aa1fed8e3",
  "games/first-spark/three.min.js": "a7540aa0b0b550e2",
- "games/first-spark/ui.js": "4a2ec7c9721cea22",
+ "games/first-spark/ui.js": "16737b2770b49160",
+ "games/first-spark/wild.js": "e9acce72fa885959",
  "games/first-spark/world.js": "9d86c3cb66e07eb2",
  "games/night-float/art.js": "c3fab06486834244",
  "games/night-float/cases.js": "566c23d664eea928",
@@ -125,10 +126,10 @@ const FILES = {
  "games/twinlock/story.js": "750c8d1f510613fe",
  "games/twinlock/style.css": "2e222eb772e42146",
  "icon.png": "ed3491eb9d0fac0a",
- "./": "38d934fd7fee6b62",
+ "./": "e605fc4fe3ca1672",
  "manifest.webmanifest": "980ade8d6c0e943b",
  "offline.js": "3eaa28ea876c2efd",
- "build.json": "plane-games-v6ccba21c9d"
+ "build.json": "plane-games-ve7b3b886b7"
 };
 const url = f => new URL(f, self.registration.scope).href;
 

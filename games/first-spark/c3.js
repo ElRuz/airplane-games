@@ -237,7 +237,7 @@ function growSkin(F, cell = .0135) {
   for (const s of N) { y0 = Math.min(y0, s[1] - s[2] - .02); y1 = Math.max(y1, s[1] + s[2] + .02); }
   const axis = (a, b, f) => { const o = [a]; while (o[o.length - 1] < b) o.push(o[o.length - 1] + cell * f(o[o.length - 1])); return o; }, near = (c, r) => v => hum ? lerp(.52, 1, sm(r, r + .05, Math.abs(v - c))) : 1; if (hum) y1 = Math.max(y1, K[2] + K[4] + .03);
   const XA = axis(x0, x1, near(K[1] + .03, .07)), YA = axis(y0, y1, near(K[2] - .03, .07)), ZH = axis(cell * (hum ? .28 : .5), z1 + cell, v => hum ? lerp(.56, 1, sm(.05, .09, v)) : 1), nx = XA.length, ny = YA.length, hz = ZH.length, nz = hz * 2, G = new Float32Array(nx * ny * nz), id = (i, j, k) => i + nx * (j + ny * k), zz = k => k >= hz ? ZH[k - hz] : -ZH[hz - 1 - k];
-  for (let k = hz; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const v = field(XA[i], YA[j], zz(k)); G[id(i, j, k)] = v; G[id(i, j, nz - 1 - k)] = v; if (v > cell * 4) { const skip = Math.min(nx - 1 - i, Math.floor(v / cell / 1.6) - 1); for (let q = 1; q <= skip; q++) { G[id(i + q, j, k)] = v; G[id(i + q, j, nz - 1 - k)] = v; } i += Math.max(0, skip); } }
+  for (let k = hz; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const v = field(XA[i], YA[j], zz(k)); G[id(i, j, k)] = v; G[id(i, j, nz - 1 - k)] = v; if (v > cell * 4) { const skip = Math.min(nx - 1 - i, Math.floor(Math.min(v, .07) / cell / 1.6) - 1); for (let q = 1; q <= skip; q++) { G[id(i + q, j, k)] = v; G[id(i + q, j, nz - 1 - k)] = v; } i += Math.max(0, skip); } }
   const vi = new Int32Array(nx * ny * nz).fill(-1), P = [], I = [];
   for (let k = 0; k < nz - 1; k++) for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
     let m = 0, c = 0, sx = 0, sy = 0, sz = 0; const g = [G[id(i, j, k)], G[id(i + 1, j, k)], G[id(i, j + 1, k)], G[id(i + 1, j + 1, k)], G[id(i, j, k + 1)], G[id(i + 1, j, k + 1)], G[id(i, j + 1, k + 1)], G[id(i + 1, j + 1, k + 1)]]; for (let q = 0; q < 8; q++) if (g[q] < 0) m |= 1 << q; if (!m || m === 255) continue;
@@ -342,7 +342,7 @@ class Creature {
       s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uK;varying vec3 vR;varying float vF;float h3(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}').replace('#include <color_fragment>', '#include <color_fragment>\nif(vF<.04)discard;vec3 q=vec3(vR.x*70.+vR.y*60.,vR.y*260.,vR.z*260.);vec3 c=floor(q);float hh=h3(c);vec3 f=fract(q)-.5;if(hh*1.02<uK||dot(f.yz,f.yz)>.3*(1.2-uK))discard;diffuseColor.rgb*=mix(.5,1.35,uK)*(.8+.4*h3(floor(vR*24.)+7.));'); };
     return m;
   }
-  static grow(F, cell) { return [growSkin(F, cell || (F.trunk.st < .115 || F.leg.hang > .5 ? .0112 : .0135)), growParts(F)]; }
+  static grow(F, cell) { return [growSkin(F, cell || F.cell || (F.trunk.st < .115 || F.leg.hang > .5 ? .0112 : .0135)), growParts(F)]; }
   seg(i, a, b, A, B, up0, up1) { // rest a>b carried onto posed A>B
     const M = this.M[i], x0 = _a.subVectors(b, a).normalize(), z0 = _b.crossVectors(x0, up0).normalize(), y0 = _c.crossVectors(z0, x0); _m1.makeBasis(x0, y0, z0).transpose(); const x1 = _a.subVectors(B, A).normalize(), z1 = _b.crossVectors(x1, up1).normalize(), y1 = _c.crossVectors(z1, x1); _m2.makeBasis(x1, y1, z1); M.multiplyMatrices(_m2, _m1); _a.copy(a).applyMatrix4(M); M.setPosition(A.x - _a.x, A.y - _a.y, A.z - _a.z);
   }

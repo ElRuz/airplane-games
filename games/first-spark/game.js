@@ -15,7 +15,7 @@ const PERKS = [
   { id: 'speed', n: 'Wind in the leaves', d: 'Move 5% faster', c: 12 }, { id: 'sight', n: 'Kind stars', d: 'Embers you have missed glow through walls when you call', c: 8 }, { id: 'born', n: 'Born gifted', d: 'New lineages and journeys start with a random gift', c: 16 }, { id: 'heart3', n: 'Deepest roots', d: '+1 more heart', c: 22 }
 ];
 const freshBody = era => { const tr = {}; for (const k of TKEYS) { const v = Math.max(k === 'hands' || k === 'voice' ? 0 : .5, FLOORS[era][k] || 0); tr[k] = { cur: v, inh: v }; } return tr; };
-const newSave = () => ({ v: 1, era: 0, maxEra: 0, tr: freshBody(0), muts: [], gen: 1, births: {}, done: {}, feats: {}, nest: {}, pos: null, gate: {}, embers: 0, spent: 0, perks: [], marks: [], trials: {}, clan: 0, sec: 0, deaths: 0, foods: {}, fat: {}, wear: 0, finished: 0, lineage: 1, seen: {}, tools: {}, best: 0, segs: {}, rid: {}, form: 0, prs: {}, focus: null, tries: {} });
+const newSave = () => ({ v: 1, era: 0, maxEra: 0, tr: freshBody(0), muts: [], gen: 1, births: {}, done: {}, feats: {}, nest: {}, pos: null, gate: {}, embers: 0, spent: 0, perks: [], marks: [], trials: {}, clan: 0, sec: 0, deaths: 0, foods: {}, fat: {}, wear: 0, finished: 0, lineage: 1, seen: {}, tools: {}, best: 0, segs: {}, rid: {}, form: 0, prs: {}, focus: null, tries: {}, kin: {}, map: 2 });
 
 const G = {
   S: null, story: null, w: null, p: null, mode: 'title', t: 0, cam: { x: 0, y: 0, s: 50, vh: 8 }, paused: true, shake: 0, hurtT: 0, expo: 0, wind: 0, danger: 0, mini: null, msgs: [], pops: [], mods: modsOf([]), shape: null, spk: null, pulse: null, timer: 0, slow: 0, fps: 60,
@@ -24,7 +24,7 @@ const G = {
   maxHp() { const pk = this.story ? this.story.perks : []; if (this.mode === 'trial') return 3; return Math.max(2, 3 + (this.S.era === 1 && Life.has('body') ? 1 : 0) + Life.fx('hp') + Math.floor(this.S.tr.gut.cur / 3) + this.mods.hearts + (pk.includes('heart') ? 1 : 0) + (pk.includes('heart2') ? 1 : 0) + (pk.includes('heart3') ? 1 : 0) + Math.min(2, Math.floor((this.S.clan || 0) / 4)) + [2, 0, -1][Settings.diff]); },
   // ---- start things
   startStory(fresh) {
-    if (fresh) { const o = this.story, n = newSave(); if (o) for (const k of ['embers', 'spent', 'perks', 'marks', 'trials', 'finished', 'best', 'maxEra', 'sec', 'rid', 'run', 'seen', 'album']) if (o[k] !== undefined) n[k] = o[k]; if (o && o.finished) n.lineage = o.lineage + 1; if (n.perks.includes('born')) n.muts.push(MUTS[Math.floor(Math.random() * MUTS.length)].id); this.story = n; }
+    if (fresh) { const o = this.story, n = newSave(); if (o) for (const k of ['embers', 'spent', 'perks', 'marks', 'trials', 'finished', 'best', 'maxEra', 'sec', 'rid', 'run', 'seen', 'album', 'kin']) if (o[k] !== undefined) n[k] = o[k]; if (o && o.finished) n.lineage = o.lineage + 1; if (n.perks.includes('born')) n.muts.push(MUTS[Math.floor(Math.random() * MUTS.length)].id); this.story = n; }
     this.S = this.story; this.mode = 'story'; this.enterEra();
   },
   enterEra() {
