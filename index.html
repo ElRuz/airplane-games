@@ -21,12 +21,14 @@ h1{font-size:38px;line-height:1;margin:0;letter-spacing:-.02em}
 .stub{display:flex;justify-content:space-between;padding:10px 18px 13px;border-top:2px dashed #fff8;background:#0003;font-weight:700;font-size:15px}
 .pass::before,.pass::after{content:"";position:absolute;bottom:33px;width:20px;height:20px;border-radius:50%;background:#101a3a;z-index:1}
 .pass::before{left:-10px}.pass::after{right:-10px}
+#version{margin:16px 0 0;text-align:center;font-size:15px}
 .check{display:block;margin-top:22px;padding:15px;border:2px solid #fff5;border-radius:14px;color:#fff;text-align:center;text-decoration:none;font-weight:700}
 </style></head><body>
 <header><h1>Plane Games</h1><div id="status" role="status">Checking…</div></header>
 <button id="update">Update the games</button>
 <div id="list"></div>
 <a class="check" href="check/">Phone and controller check</a>
+<p id="version"></p>
 <script src="offline.js"></script>
 <script>
 const GAMES = [{"id":"elemental-duel","order":1,"title":"Elemental Duel","tagline":"Shadow fighters bend water, earth, fire and air","players":"1-2","length":"2-5 min","color":"#0f3345","ready":true,"cover":"cover.jpg"},{"id":"first-spark","order":2,"title":"First Spark","tagline":"Your body becomes what you do. Grow from fish to human.","players":"1","length":"2-3 h story","color":"#ff9a3c","ready":true,"cover":"cover.jpg"},{"id":"titan-towers","order":3,"title":"Titan Towers","tagline":"Capture towers with armies of myth","players":"1-2","length":"15-30 min","color":"#2d6cdf","ready":true,"cover":"cover.jpg"},{"id":"shadow-courier","order":4,"title":"Shadow Courier","tagline":"Rooftop escape from a falling underworld","players":"1","length":"2-5 min","color":"#e2703a","ready":true,"cover":"cover.jpg"},{"id":"spell-draw","order":5,"title":"Spell Draw","tagline":"Draw runes with your finger. Outduel ten wizards, or each other.","players":"1-2","length":"2-5 min","color":"#ff6b5e","cover":"cover.jpg","ready":true},{"id":"arena-zero","order":6,"title":"Arena Zero","tagline":"First person shooter: gunfights, killstreaks, waves","players":"1-2","length":"3-20 min","color":"#1f56e0","ready":true,"cover":"cover.png"},{"id":"night-float","order":8,"title":"Night Float","tagline":"Run a hospital night shift. Real ECGs, Step 2 level decisions.","players":"1","length":"3-25 min","color":"#0f6b66","cover":"cover.jpg","ready":true},{"id":"oathbound","order":9,"title":"Oathbound","tagline":"Two detectives, one secret oath","players":"2","length":"15-30 min","color":"#5b4a86","ready":true,"cover":"cover.jpg"},{"id":"bunker","order":10,"title":"The Last Door","tagline":"One guards the bunker. One may be lying. Then you swap.","players":"2","length":"15-25 min","color":"#c8402b","cover":"cover.jpg","ready":true}];
@@ -41,6 +43,8 @@ for (const g of GAMES) {
 }
 if (!GAMES.length) list.append(el('p', '', 'The games are still being built. Run the phone check below in the meantime.'));
 const status = document.getElementById('status'), update = document.getElementById('update');
+// Two-phone games need the same version on both phones, so show a short code to compare.
+fetch('build.json').then(r => r.json()).then(b => { document.getElementById('version').textContent = `Version ${b.cache.slice(-4).toUpperCase()}. Both phones should match.`; }).catch(() => {});
 let applying = false;
 navigator.serviceWorker?.addEventListener('controllerchange', () => { if (applying) location.reload(); });
 offlineStatus((state, have, total, waiting) => {
