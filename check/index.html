@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Phone check</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<style>
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#101a3a;color:#fff;font:600 16px/1.35 -apple-system,system-ui,sans-serif}
+body{display:flex;flex-direction:column;gap:10px;padding:calc(12px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom))}
+nav{display:flex;justify-content:space-between;align-items:center}
+nav a{color:#fff;padding:10px 0;font-weight:700}h1{font-size:22px;margin:0}
+p.row{margin:0;display:flex;justify-content:space-between;gap:12px}p.row b{text-align:right}
+.ok{color:#8ff0b0}.no{color:#ffd166}
+.pads{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:1;min-height:150px;touch-action:none}
+.pad{display:grid;place-items:center;text-align:center;border-radius:16px;background:#1557b0;font-size:17px}
+.pad:nth-child(n+3){background:#b3261e}.pad.on{background:#fff;color:#101a3a}
+.ctl{border-radius:16px;padding:12px;background:#b3261e}.ctl+.ctl{background:#1557b0}
+.ctl h2{margin:0 0 8px;font-size:17px;display:flex;justify-content:space-between;gap:8px}
+.body{display:grid;grid-template-columns:1fr 62px 62px;gap:10px;align-items:center}
+.btns{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.btns span{font-size:13px;text-align:center;padding:4px 0;border-radius:6px;background:#0004}
+.btns .seen{background:#8ff0b0;color:#101a3a}.btns .down{background:#fff;color:#101a3a}
+canvas{width:62px;height:62px;display:block}
+</style></head><body>
+<nav><a href="../index.html">Back to games</a><h1>Phone check</h1></nav>
+<p class="row"><span>1. Opened from Home Screen</span><b id="home"></b></p>
+<p class="row"><span>2. Saved for offline</span><b id="cache">Checking…</b></p>
+<p class="row"><span>3. Times opened (must go up)</span><b id="opens"></b></p>
+<p class="row"><span>4. Hold all four boxes together</span><b id="most" class="no">0 of 4</b></p>
+<div class="pads"><div class="pad">Player 2 left</div><div class="pad">Player 2 right</div><div class="pad">Player 1 left</div><div class="pad">Player 1 right</div></div>
+<p class="row"><span>5. Controllers: press every button</span><b id="count" class="no">0 of 2</b></p>
+<div id="ctls"></div>
+<script src="../offline.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const set = (id, text, ok) => { $(id).textContent = text; $(id).className = ok ? 'ok' : 'no'; };
+const standalone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+set('home', standalone ? 'Yes' : 'No, this is Safari', standalone);
+offlineStatus((state, have, total) => {
+  if (state === 'update') return;
+  set('cache', state === 'ready' ? 'Ready' : state === 'saving' ? `Saving ${have} of ${total}` : 'Not ready', state === 'ready');
+});
+try {
+  const n = Number(localStorage.getItem('check.opens') || 0) + 1;
+  localStorage.setItem('check.opens', n); set('opens', n, n > 1);
+} catch (e) { set('opens', 'Cannot save', false); }
+
+// Four fingers at once
+const held = new Map(); let most = 0;
+document.querySelectorAll('.pad').forEach(pad => pad.addEventListener('pointerdown', e => {
+  e.preventDefault(); held.set(e.pointerId, pad); pad.classList.add('on');
+  most = Math.max(most, new Set(held.values()).size);
+  set('most', most >= 4 ? 'Passed' : `${most} of 4`, most >= 4);
+}));
+const release = e => {
+  const pad = held.get(e.pointerId); held.delete(e.pointerId);
+  if (pad && ![...held.values()].includes(pad)) pad.classList.remove('on');
+};
+addEventListener('pointerup', release); addEventListener('pointercancel', release);
+document.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
+
+// Two controllers, each shown on its own panel
+const NAMES = ['Cross','Circle','Square','Triangle','L1','R1','L2','R2','Create','Options','L3','R3','Up','Down','Left','Right'];
+const panels = [0, 1].map(i => {
+  const box = document.createElement('div'); box.className = 'ctl'; box.style.marginBottom = '8px';
+  box.innerHTML = `<h2><span>Player ${i + 1}</span><span class="msg">Press any button</span></h2><div class="body"><div class="btns">${NAMES.map(n => `<span>${n}</span>`).join('')}</div><canvas width="186" height="186"></canvas><canvas width="186" height="186"></canvas></div>`;
+  $('ctls').append(box);
+  return { index: null, seen: new Set(), sticks: [new Set(), new Set()], msg: box.querySelector('.msg'),
+    spans: [...box.querySelectorAll('.btns span')], cv: [...box.querySelectorAll('canvas')].map(c => c.getContext('2d')) };
+});
+const drawStick = (g, x, y, done) => {
+  g.clearRect(0, 0, 186, 186); g.fillStyle = '#0006'; g.beginPath(); g.arc(93, 93, 90, 0, 7); g.fill();
+  g.fillStyle = done ? '#8ff0b0' : '#fff'; g.beginPath(); g.arc(93 + x * 58, 93 + y * 58, 28, 0, 7); g.fill();
+};
+const frame = () => {
+  const pads = [...(navigator.getGamepads?.() || [])].filter(p => p && p.connected);
+  for (const s of panels) if (s.index !== null && !pads.some(p => p.index === s.index)) { s.index = null; s.msg.textContent = 'Disconnected'; }
+  for (const p of pads) {
+    if (panels.some(s => s.index === p.index) || !p.buttons.some(b => b.pressed)) continue;
+    const free = panels.find(s => s.index === null); if (free) free.index = p.index;
+  }
+  for (const s of panels) {
+    const p = pads.find(q => q.index === s.index);
+    if (p) {
+      s.spans.forEach((el, i) => {
+        const down = !!p.buttons[i]?.pressed; if (down) s.seen.add(i);
+        el.className = down ? 'down' : s.seen.has(i) ? 'seen' : '';
+      });
+    }
+    s.cv.forEach((g, k) => {
+      const x = p?.axes[k * 2] || 0, y = p?.axes[k * 2 + 1] || 0;
+      if (x > .7) s.sticks[k].add('r'); if (x < -.7) s.sticks[k].add('l'); if (y > .7) s.sticks[k].add('d'); if (y < -.7) s.sticks[k].add('u');
+      drawStick(g, x, y, s.sticks[k].size === 4);
+    });
+    if (p) {
+      const sticks = s.sticks.filter(k => k.size === 4).length;
+      s.msg.textContent = p.mapping !== 'standard' ? 'Unknown button layout'
+        : s.seen.size === 16 && sticks === 2 ? 'Passed' : `${s.seen.size} of 16 buttons, ${sticks} of 2 sticks`;
+    }
+  }
+  const n = panels.filter(s => s.index !== null).length; set('count', `${n} of 2`, n === 2);
+  requestAnimationFrame(frame);
+};
+frame();
+</script></body></html>

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Plane Games</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-title" content="Plane Games">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:#101a3a}
+body{margin:0;min-height:100vh;color:#fff;font:500 16px/1.4 -apple-system,system-ui,sans-serif;padding:calc(20px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom))}
+header{margin:0 4px 18px}
+h1{font-size:38px;line-height:1;margin:0;letter-spacing:-.02em}
+#status{font-size:16px;margin-top:6px;color:#ffd166}
+#status.ready{color:#8ff0b0}
+#update{display:none;width:100%;min-height:48px;margin-bottom:16px;border:0;border-radius:12px;background:#8ff0b0;color:#101a3a;font:700 16px -apple-system,system-ui,sans-serif}
+.pass{position:relative;display:block;margin-bottom:14px;border-radius:18px;overflow:hidden;color:#fff;text-decoration:none;background:var(--c)}
+.pass:active{transform:scale(.98)}
+.art{height:150px;background:center/cover}
+.text{padding:16px 18px 12px;background:linear-gradient(#0000,#0003)}
+.pass h2{margin:0 0 2px;font-size:25px;line-height:1.1}
+.pass p{margin:0}
+.stub{display:flex;justify-content:space-between;padding:10px 18px 13px;border-top:2px dashed #fff8;background:#0003;font-weight:700;font-size:15px}
+.pass::before,.pass::after{content:"";position:absolute;bottom:33px;width:20px;height:20px;border-radius:50%;background:#101a3a;z-index:1}
+.pass::before{left:-10px}.pass::after{right:-10px}
+.check{display:block;margin-top:22px;padding:15px;border:2px solid #fff5;border-radius:14px;color:#fff;text-align:center;text-decoration:none;font-weight:700}
+</style></head><body>
+<header><h1>Plane Games</h1><div id="status" role="status">Checking…</div></header>
+<button id="update">Update the games</button>
+<div id="list"></div>
+<a class="check" href="check/">Phone and controller check</a>
+<script src="offline.js"></script>
+<script>
+const GAMES = [{"id":"elemental-duel","order":1,"title":"Elemental Duel","tagline":"Shadow fighters bend water, earth, fire and air","players":"1-2","length":"2-5 min","color":"#0f3345","ready":true,"cover":"cover.jpg"},{"id":"first-spark","order":2,"title":"First Spark","tagline":"Your body becomes what you do. Grow from fish to human.","players":"1","length":"2-3 h story","color":"#ff9a3c","ready":true,"cover":"cover.jpg"},{"id":"titan-towers","order":3,"title":"Titan Towers","tagline":"Capture towers with armies of myth","players":"1-2","length":"15-30 min","color":"#2d6cdf","ready":true,"cover":"cover.jpg"},{"id":"shadow-courier","order":4,"title":"Shadow Courier","tagline":"Rooftop escape from a falling underworld","players":"1","length":"2-5 min","color":"#e2703a","ready":true,"cover":"cover.jpg"},{"id":"spell-draw","order":5,"title":"Spell Draw","tagline":"Draw runes with your finger. Outduel ten wizards, or each other.","players":"1-2","length":"2-5 min","color":"#ff6b5e","cover":"cover.jpg","ready":true},{"id":"arena-zero","order":6,"title":"Arena Zero","tagline":"Fast top-down gunfights. Solo, duel or side by side.","players":"1-2","length":"2-5 min","color":"#1f56e0","ready":true,"cover":"cover.png"}];
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+const list = document.getElementById('list');
+for (const g of GAMES) {
+  const a = el('a', 'pass'); a.href = `games/${g.id}/`; a.style.setProperty('--c', g.color);
+  if (g.cover) { const art = el('div', 'art'); art.style.backgroundImage = `url("games/${g.id}/${g.cover}")`; a.append(art); }
+  const t = el('div', 'text'); t.append(el('h2', '', g.title), el('p', '', g.tagline));
+  const s = el('div', 'stub'); s.append(el('span', '', g.players === '1' ? '1 player' : g.players === '2' ? '2 players' : '1 or 2 players'), el('span', '', g.length));
+  a.append(t, s); list.append(a);
+}
+if (!GAMES.length) list.append(el('p', '', 'The games are still being built. Run the phone check below in the meantime.'));
+const status = document.getElementById('status'), update = document.getElementById('update');
+let applying = false;
+navigator.serviceWorker?.addEventListener('controllerchange', () => { if (applying) location.reload(); });
+offlineStatus((state, have, total, waiting) => {
+  if (state === 'update') {
+    update.style.display = 'block';
+    update.onclick = () => { applying = true; waiting.postMessage('update'); };
+    return;
+  }
+  status.className = state;
+  status.textContent = { ready: 'Ready for airplane mode', saving: `Saving ${have} of ${total}. Stay online.`,
+    failed: 'Not saved yet. Go online and reopen.', unsupported: 'This browser cannot save games.' }[state];
+});
+</script></body></html>

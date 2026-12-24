@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Titan Towers</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+:root{--ink:#1d2738;--mute:#5a6679;--bg:#dcebe2;--card:#fff;--p1:#2d6cdf;--p2:#e2543a;--p4:#0f957c;--gold:#b9831a;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:var(--bg);color:var(--ink);font:500 16px/1.4 ui-rounded,-apple-system,system-ui,sans-serif;transition:background .4s}
+#stage,#stage canvas{position:fixed;inset:0;touch-action:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--p1);outline-offset:2px}
+.screen{position:fixed;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(var(--st) + 14px) 20px calc(var(--sb) + 20px);background:var(--bg);display:flex;flex-direction:column;gap:14px}
+.screen>*{flex-shrink:0}
+h1{font-size:46px;line-height:1;font-weight:800;margin:0;letter-spacing:-.02em}h2{font-size:27px;line-height:1.1;font-weight:800;margin:0;letter-spacing:-.01em}h3{font-size:18px;margin:0;font-weight:750}
+p{margin:0;color:var(--mute)}
+.top{display:flex;align-items:center;gap:12px;min-height:44px}.top h2{flex:1}
+.back{width:44px;height:44px;border-radius:22px;background:#fff9;display:grid;place-items:center;font-size:22px;font-weight:700}
+.btn{min-height:54px;border-radius:16px;padding:10px 18px;font-weight:700;font-size:18px;background:var(--card);text-align:center;width:100%}
+.btn.primary{background:var(--ink);color:#fff}.btn:active,.back:active{transform:scale(.97)}.btn:disabled{opacity:.4}
+.row{display:flex;gap:10px;align-items:center}.row>.btn{flex:1}
+.link{display:flex;align-items:center;gap:14px;text-align:left;padding:13px 16px}.link small{display:block;font-weight:500;font-size:14px;color:var(--mute)}.link>span:nth-child(2){flex:1}
+.stars{color:var(--gold);letter-spacing:1px;font-weight:800;white-space:nowrap}
+.nodes{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.node{aspect-ratio:.82;border-radius:14px;background:#fff;font-weight:800;font-size:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.node small{font-size:12px;letter-spacing:0;color:var(--gold);height:16px}.node:disabled{background:#fff6;color:#1d273866}.node.now{background:var(--ink);color:#fff}
+.realm{border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.sheet{position:fixed;inset:0;background:#1d273877;display:flex;align-items:flex-end;justify-content:center;z-index:5}
+.sheet>div{background:#f8f9fb;border-radius:28px 28px 0 0;width:100%;max-width:520px;max-height:92%;overflow-y:auto;padding:24px 20px calc(var(--sb) + 20px);display:flex;flex-direction:column;gap:14px;animation:up .22s ease-out}
+.sheet .btn:not(.primary){background:#e6eaf0}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.card{background:#fff;border-radius:16px;padding:12px 14px;display:flex;gap:12px;align-items:center}.card>div{flex:1}.card p{font-size:15px;line-height:1.3}
+.seg{display:flex;background:#1d273814;border-radius:14px;padding:3px}.seg button{flex:1;min-height:44px;border-radius:11px;font-weight:700;padding:0 6px}.seg .on{background:#fff}
+.titans{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.titans button{border-radius:14px;padding:4px;border:3px solid transparent;background:#fff;min-height:52px}.titans svg{width:100%;height:auto;display:block}.titans .on{border-color:var(--ink)}.titans :disabled{opacity:.25;filter:grayscale(1)}
+.pips{display:flex;gap:4px;margin-top:6px}.pips i{height:7px;flex:1;border-radius:4px;background:#1d27381a}.pips .on{background:var(--gold)}
+.hud{position:fixed;left:0;right:0;z-index:2;display:none;align-items:center;gap:10px;pointer-events:none}.hud>*{pointer-events:auto}.hud *{touch-action:none}
+#top{top:0;padding:calc(var(--st) + 4px) 14px 0}#bot{bottom:0;padding:0 14px calc(var(--sb) + 8px);height:calc(var(--sb) + 84px)}
+#rival{top:0;padding:0 14px calc(var(--st) + 4px);height:calc(var(--st) + 80px)}#rival.flip{transform:rotate(180deg)}#rival:not(.flip){padding:calc(var(--st) + 4px) 14px 0}
+.ic{min-width:44px;height:44px;border-radius:22px;background:#ffffffb3;display:grid;place-items:center;font-weight:800;padding:0 10px}
+.bar{flex:1;height:12px;border-radius:6px;background:#959dac;display:flex;overflow:hidden}.bar i{height:100%}
+.ctl{display:flex;flex:1;gap:10px;align-items:center;min-width:0}.ctl .seg{flex:1;background:#ffffff80}.ctl .seg button{font-size:16px;min-height:50px;padding:0}.ctl .seg .on{color:#fff;background:var(--c)}
+.pw{width:66px;height:66px;border-radius:33px;display:grid;place-items:center;flex-shrink:0;background:conic-gradient(var(--c) var(--e,0%),#ffffff90 0);position:relative}
+.pw span{width:54px;height:54px;border-radius:27px;background:#f3f5f8;display:grid;place-items:center;overflow:hidden;filter:grayscale(1);opacity:.6}.pw.full span{filter:none;opacity:1}
+.pw.full{animation:beat 1s infinite alternate}.pw.arm{outline:4px solid var(--ink)}@keyframes beat{to{transform:scale(1.07)}}
+#tip{position:fixed;left:20px;right:20px;top:calc(var(--st) + 56px);z-index:3;text-align:center;pointer-events:none;font-weight:700;opacity:0;transition:opacity .3s}#tip span{background:var(--ink);color:#fff;border-radius:14px;padding:9px 16px;display:inline-block}
+.big{text-align:center;font-size:54px;letter-spacing:6px;line-height:1;color:#1d273822}.big b{color:var(--gold)}
+@media (max-height:760px){h1{font-size:38px}#home .art{height:170px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div id="stage"><canvas id="bgc"></canvas><canvas id="cv"></canvas></div>
+<div class="hud" id="top"></div><div class="hud" id="rival"></div><div class="hud" id="bot"></div><div id="tip" role="status"></div><div id="ui"></div>
+<script>
+// Titan Towers rules. No drawing here, so the same code runs the game and the balance tests.
+const W = 400, H = 640, SPEED = 34;
+const TYPES = {
+  f: { place: 'Grove', unit: 'Faun', grow: 1, speed: 1, pow: 1, def: 1, cap: 1, info: 'Breeds fastest. Your backbone.' },
+  g: { place: 'Aerie', unit: 'Griffin', grow: .65, speed: 1.8, pow: 1, def: 1, cap: .9, fly: true, info: 'Nearly twice as fast and flies over mountains.' },
+  m: { place: 'Quarry', unit: 'Golem', grow: .5, speed: .62, pow: 2, def: 1, cap: .75, info: 'Slow, but each one hits like two.' },
+  p: { place: 'Pyre', unit: 'Phoenix', grow: .7, speed: 1.15, pow: 1, def: 1, cap: .9, rebirth: .45, info: 'Nearly half of the fallen are reborn and fly home.' },
+  s: { place: 'Watch', unit: 'Gorgon', grow: .3, speed: .85, pow: 1, def: 1.5, cap: .75, range: 92, info: 'Turns passing enemies to stone. Hard to storm.' },
+  h: { place: 'Titan Heart', unit: 'Spirit', grow: .4, speed: 1, pow: 1, def: 1.2, cap: .75, info: 'All your towers breed 30% faster while you hold it.' },
+};
+const TITANS = {
+  tide: { name: 'Thalor', of: 'the Tide', power: 'Undertow', info: 'Drowns a third of all marching enemies and slows the rest for 5 seconds.' },
+  mountain: { name: 'Borrun', of: 'the Mountain', power: 'Bulwark', info: 'One of your towers gains 6 troops and triple defense for 7 seconds.', target: 'own' },
+  gale: { name: 'Zephra', of: 'the Gale', power: 'Tailwind', info: 'Your armies move twice as fast and hit 25% harder for 8 seconds.' },
+  ember: { name: 'Ignara', of: 'the Ember', power: 'Meteor', info: 'Burns away nearly half of the troops in one enemy tower.', target: 'foe' },
+  night: { name: 'Nyxa', of: 'the Night', power: 'Whisper', info: 'A third of one enemy tower deserts and joins you.', target: 'foe' },
+  dawn: { name: 'Aeonis', of: 'the First', power: 'Daybreak', info: 'Every tower you hold gains 5 troops at once.' },
+};
+const CAPS = [0, 20, 38, 60], GROW = [0, .8, 1.2, 1.7], COST = [0, 10, 20], SHOTS = [0, 1.5, 2.3, 3.2];
+const WALL = [1, 1.3, 1.5, 1.75]; // held towers defend better the taller they are
+const RESTLESS = 240; // after four minutes attacks slowly get stronger, so no battle stalls
+
+function rngFrom(seed) {
+  let a = seed >>> 0;
+  return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+function segDist(p, a, b) {
+  const dx = b.x - a.x, dy = b.y - a.y, l = dx * dx + dy * dy || 1;
+  const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / l));
+  return Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy);
+}
+const baseMods = () => ({ grow: 1, speed: 1, pow: 1, def: 1, charge: 1, unit: {}, rebirth: 0 });
+
+class Battle {
+  // opts: towers, rocks, mods{owner}, team{owner}, titan{owner}, still (riddle), seed
+  constructor(o) {
+    this.t = 0; this.units = []; this.fx = []; this.rocks = o.rocks || [];
+    this.rng = rngFrom(o.seed || 1); this.still = !!o.still;
+    this.towers = o.towers.map((t, id) => ({ id, x: t.x, y: t.y, type: t.type, owner: t.owner, n: t.n, lvl: t.lvl || 1, shield: 0, cd: 0, pop: 0 }));
+    this.owners = [...new Set(this.towers.map(t => t.owner))].filter(Boolean).sort();
+    this.team = {}; this.mods = {}; this.titan = {}; this.energy = {}; this.slow = {}; this.gale = {}; this.stats = {};
+    for (const p of this.owners) {
+      this.team[p] = o.team?.[p] ?? p; this.mods[p] = { ...baseMods(), ...(o.mods?.[p] || {}) };
+      this.titan[p] = o.titan?.[p] || null; this.energy[p] = 0; this.slow[p] = 0; this.gale[p] = 0;
+      this.stats[p] = { sent: 0, taken: 0, lost: 0, slain: 0, marches: 0 };
+    }
+    this.winner = null;
+  }
+  friends(a, b) { return a === b || (a && b && this.team[a] === this.team[b]); }
+  cap(t) { return Math.round(CAPS[t.lvl] * TYPES[t.type].cap); }
+  hearts(o) { let k = 0; for (const t of this.towers) if (t.type === 'h' && t.owner === o) k++; return k; }
+  growth(t, o = t.owner, hearts = this.hearts(o)) {
+    if (!o || this.still) return 0;
+    const m = this.mods[o]; return GROW[t.lvl] * TYPES[t.type].grow * m.grow * (m.unit[t.type] || 1) * (1 + .3 * hearts);
+  }
+  def(t) { return TYPES[t.type].def * (t.owner ? WALL[t.lvl] : 1) * (t.owner ? this.mods[t.owner].def : 1) * (t.shield > this.t ? 3 : 1); }
+  pow(o, type) { return TYPES[type].pow * this.mods[o].pow * (this.gale[o] > this.t ? 1.25 : 1) * (this.still ? 1 : 1 + Math.max(0, this.t - RESTLESS) / 300); }
+  speed(o, type) { return SPEED * TYPES[type].speed * this.mods[o].speed * (this.gale[o] > this.t ? 2 : 1) * (this.slow[o] > this.t ? .3 : 1); }
+  blocked(a, b) { return !TYPES[a.type].fly && this.rocks.some(r => segDist(r, a, b) < r.r); }
+  send(from, to, frac) {
+    const a = this.towers[from], b = this.towers[to];
+    if (!a.owner || a === b || this.winner !== null || this.blocked(a, b)) return 0;
+    const k = Math.floor(a.n * frac + 1e-6); if (k < 1) return 0;
+    a.n -= k; const len = dist(a, b), st = this.stats[a.owner]; st.sent += k; st.marches++;
+    const row = Math.min(6, 3 + Math.floor(k / 12));
+    for (let i = 0; i < k; i++) {
+      const inRow = Math.min(row, k - Math.floor(i / row) * row);
+      this.units.push({ o: a.owner, type: a.type, from, to, len, d: -Math.floor(i / row) * 9, side: (i % row - (inRow - 1) / 2) * 7, x: a.x, y: a.y, ph: this.rng() * 6 });
+    }
+    this.fx.push({ k: 'send', o: a.owner, x: a.x, y: a.y, n: k });
+    return k;
+  }
+  upgradeCost(t) { return t.lvl < 3 ? COST[t.lvl] : 0; }
+  canUpgrade(t) { return !this.still && t.owner && t.lvl < 3 && t.n >= COST[t.lvl]; }
+  upgrade(id) {
+    const t = this.towers[id]; if (!this.canUpgrade(t)) return false;
+    t.n -= COST[t.lvl]; t.lvl++; t.pop = 1; this.fx.push({ k: 'up', o: t.owner, x: t.x, y: t.y }); return true;
+  }
+  addEnergy(o, v) { if (o && this.titan[o]) this.energy[o] = Math.min(100, this.energy[o] + v * this.mods[o].charge); }
+  castOK(o, id, titan = this.titan[o]) {
+    const T = TITANS[titan]; if (!T || this.energy[o] < 100 || this.winner !== null) return false;
+    if (!T.target) return true; const t = this.towers[id]; if (!t) return false;
+    return T.target === 'own' ? this.friends(t.owner, o) : !this.friends(t.owner, o);
+  }
+  cast(o, id, as) {
+    const titan = as || this.titan[o]; if (!this.castOK(o, id, titan)) return false;
+    this.energy[o] = 0; const t = this.towers[id];
+    if (titan === 'tide') {
+      this.units = this.units.filter(u => { if (this.friends(u.o, o) || this.rng() > .34) return true; this.fx.push({ k: 'die', x: u.x, y: u.y, o: u.o }); return false; });
+      for (const p of this.owners) if (!this.friends(p, o)) this.slow[p] = this.t + 5;
+    } else if (titan === 'mountain') { t.n += 6; t.shield = this.t + 7; }
+    else if (titan === 'gale') this.gale[o] = this.t + 8;
+    else if (titan === 'ember') t.n = Math.max(0, t.n * .6 - 4);
+    else if (titan === 'dawn') { for (const q of this.towers) if (q.owner === o) { q.n += 5; q.pop = 1; } }
+    else if (titan === 'night') {
+      const k = Math.floor(t.n * .35), home = this.towers.filter(q => q.owner === o).sort((a, b) => dist(a, t) - dist(b, t))[0];
+      if (home) { t.n -= k; for (let i = 0; i < k; i++) this.units.push({ o, type: 'g', from: t.id, to: home.id, len: dist(t, home), d: -Math.floor(i / 4) * 9, side: (i % 4 - 1.5) * 7, x: t.x, y: t.y, ph: i }); }
+    }
+    this.fx.push({ k: 'cast', titan, o, x: t ? t.x : W / 2, y: t ? t.y : H / 2 });
+    return true;
+  }
+  arrive(u) {
+    const t = this.towers[u.to];
+    if (this.friends(t.owner, u.o)) { t.n += 1; return; }
+    const d = this.pow(u.o, u.type) / this.def(t), was = t.owner;
+    if (t.n - d < -1e-9) {
+      t.owner = u.o; t.n = 1; if (was) t.lvl = Math.max(1, t.lvl - 1); t.shield = 0; t.pop = 1;
+      this.stats[u.o].taken++; if (was) this.stats[was].lost++;
+      this.addEnergy(u.o, 5); this.fx.push({ k: 'take', o: u.o, was, x: t.x, y: t.y });
+    } else {
+      t.n -= d; this.stats[u.o].slain += d; if (was) { this.addEnergy(was, .3); this.addEnergy(u.o, .3); }
+      this.fx.push({ k: 'hit', x: u.x, y: u.y, o: was });
+      const T = TYPES[u.type];
+      if (T.rebirth && !this.still && this.rng() < T.rebirth + this.mods[u.o].rebirth) {
+        const home = this.towers[u.from];
+        if (this.friends(home.owner, u.o)) this.units.push({ o: u.o, type: 'p', from: t.id, to: home.id, len: u.len, d: 14, side: u.side, x: t.x, y: t.y, ph: u.ph, reborn: true });
+      }
+    }
+  }
+  step(dt) {
+    if (this.winner !== null) return; this.t += dt;
+    const hearts = {}; for (const o of this.owners) { hearts[o] = this.hearts(o); this.addEnergy(o, 1.1 * dt); }
+    for (const t of this.towers) {
+      if (t.pop > 0) t.pop = Math.max(0, t.pop - dt * 2.5);
+      if (!t.owner || this.still) continue; const cap = this.cap(t);
+      if (t.n < cap) t.n = Math.min(cap, t.n + this.growth(t, t.owner, hearts[t.owner]) * dt);
+      else if (t.n > cap) t.n = Math.max(cap, t.n - (t.n - cap) * .02 * dt);
+      if (t.type === 's') {
+        t.cd -= dt;
+        if (t.cd <= 0) {
+          let best = null, bd = TYPES.s.range;
+          for (const u of this.units) if (u.d > 0 && !this.friends(u.o, t.owner)) { const q = Math.hypot(u.x - t.x, u.y - t.y); if (q < bd) { bd = q; best = u; } }
+          if (best) {
+            t.cd = 1 / SHOTS[t.lvl]; const kill = this.rng() < (best.type === 'm' ? .5 : best.type === 'g' ? .7 : 1);
+            this.fx.push({ k: 'ray', x: t.x, y: t.y, x2: best.x, y2: best.y, o: t.owner });
+            if (kill) { best.dead = true; this.addEnergy(t.owner, .3); this.fx.push({ k: 'stone', x: best.x, y: best.y, o: best.o }); }
+          } else t.cd = .1;
+        }
+      }
+    }
+    const list = this.units; this.units = [];
+    for (const u of list) {
+      if (u.dead) continue; u.d += this.speed(u.o, u.type) * dt;
+      if (u.d >= u.len - 12) { this.arrive(u); continue; }
+      const a = this.towers[u.from], b = this.towers[u.to], f = Math.max(0, u.d) / u.len, s = u.side * Math.min(1, Math.max(0, u.d) / 25, (u.len - u.d) / 25);
+      const nx = -(b.y - a.y) / u.len, ny = (b.x - a.x) / u.len;
+      u.x = a.x + (b.x - a.x) * f + nx * s; u.y = a.y + (b.y - a.y) * f + ny * s; this.units.push(u);
+    }
+    const alive = new Set(); for (const t of this.towers) if (t.owner) alive.add(this.team[t.owner]);
+    for (const u of this.units) alive.add(this.team[u.o]);
+    if (this.still ? this.towers.every(t => t.owner) : alive.size <= 1) this.winner = [...alive][0] ?? 0;
+  }
+  strength(o) { let s = 0; for (const t of this.towers) if (t.owner === o) s += t.n; for (const u of this.units) if (u.o === o) s++; return s; }
+}
+
+// Computer commander. It projects every tower into the future, keeps what it needs for defense,
+// then spends the surplus on the target that pays back best.
+class Commander {
+  constructor(o, skill, seed) { this.o = o; this.skill = skill; this.rng = rngFrom(seed || o * 77); this.next = 1 + this.rng() * 1.5; }
+  tick(B) { if (B.t < this.next || B.winner !== null) return; const s = this.skill; this.next = B.t + (4.2 - 3.5 * s) * (.75 + this.rng() * .5); this.think(B); }
+  project(B, t, until = 1e9) {
+    let o = t.owner, n = t.n, last = 0, min = n, lost = null; const g = B.growth(t), cap = B.cap(t), def = B.def(t);
+    const grow = dt => { if (o === t.owner && o && n < cap) n = Math.min(cap, n + g * dt); };
+    for (const e of this.inc[t.id]) {
+      if (e.eta > until) break; grow(e.eta - last); last = e.eta;
+      if (B.friends(o, e.o)) n++; else if (n - e.p / def < 0) { if (lost === null && B.friends(t.owner, this.o)) lost = e.eta; o = e.o; n = 1; } else n -= e.p / def;
+      if (o === t.owner) min = Math.min(min, n); else min = 0;
+    }
+    if (until < 1e9) grow(until - last);
+    return { o, n, min, lost };
+  }
+  think(B) {
+    const me = this.o, s = this.skill; this.inc = B.towers.map(() => []);
+    for (const u of B.units) this.inc[u.to].push({ eta: Math.max(0, (u.len - u.d) / B.speed(u.o, u.type)), o: u.o, p: B.pow(u.o, u.type) });
+    for (const l of this.inc) l.sort((a, b) => a.eta - b.eta);
+    this.usePower(B);
+    const mine = B.towers.filter(t => t.owner === me); if (!mine.length) return;
+    const foes = B.towers.filter(t => t.owner && !B.friends(t.owner, me));
+    const near = t => foes.reduce((m, f) => Math.min(m, dist(t, f)), 1e9);
+    const spare = {}, P = {};
+    for (const t of mine) {
+      P[t.id] = this.project(B, t); let keep = 1;
+      if (s > .25) for (const f of foes) { const d = dist(f, t); if (d < 170) keep = Math.max(keep, f.n * .35 * s * (1 - d / 240)); }
+      spare[t.id] = P[t.id].lost !== null ? 0 : Math.max(0, Math.floor(Math.min(t.n, P[t.id].min) - keep));
+    }
+    const eta = (a, b) => dist(a, b) / B.speed(me, a.type);
+    const go = (a, b, k) => { if (k < 1) return; const f = Math.min(1, k / a.n + 1e-4); B.send(a.id, b.id, f); spare[a.id] = Math.max(0, spare[a.id] - k); };
+    let acts = s < .3 ? 1 : s < .7 ? 2 : 4;
+    // 1. save towers that are about to fall
+    if (this.rng() < .25 + s) for (const t of mine) {
+      const pr = P[t.id]; if (pr.lost === null || acts <= 0) continue;
+      let need = this.inc[t.id].filter(e => !B.friends(e.o, me)).reduce((q, e) => q + e.p / B.def(t), 0) - t.n + 3;
+      for (const a of mine.filter(a => a !== t && spare[a.id] > 2 && !B.blocked(a, t) && eta(a, t) < pr.lost + 1).sort((a, b) => eta(a, t) - eta(b, t))) { if (need <= 0) break; const k = Math.min(spare[a.id], Math.ceil(need)); go(a, t, k); need -= k; acts--; }
+    }
+    // 2. attack whatever pays back best
+    const hearts = B.hearts(me), total = mine.reduce((q, t) => q + B.growth(t, me, hearts), 0);
+    const maxSrc = s < .25 ? 1 : s < .5 ? 2 : s < .8 ? 3 : 5, slack = 1.12 + (1 - s) * .35 * this.rng();
+    while (acts-- > 0) {
+      let best = null;
+      for (const t of B.towers) {
+        if (B.friends(t.owner, me) || B.friends(this.project(B, t).o, me)) continue;
+        const src = mine.filter(a => spare[a.id] >= 3 && !B.blocked(a, t)).sort((a, b) => eta(a, t) - eta(b, t)).slice(0, maxSrc);
+        let sum = 0; const use = [];
+        for (const a of src) {
+          use.push(a); const T = eta(a, t) + 1; let toll = 0;
+          for (const w of B.towers) if (w.type === 's' && w.owner && !B.friends(w.owner, me) && segDist(w, a, t) < 80) toll += SHOTS[w.lvl] * 90 / B.speed(me, a.type);
+          sum += Math.max(0, spare[a.id] - toll) * B.pow(me, a.type);
+          const need = (this.project(B, t, T).n + 1) * B.def(t) * slack + 1;
+          if (sum >= need) {
+            const g = GROW[t.lvl] * TYPES[t.type].grow; let v = g * 60 + (t.type === 'h' ? total * 25 : t.type === 'm' ? 14 : t.type === 's' ? 10 : 0);
+            if (t.owner) v = v * 1.5 + 10;
+            const score = v / (need * (t.owner ? .7 : 1) + 5) * Math.exp(-T / 22) * (1 + (1 - s) * .8 * (this.rng() - .5));
+            if (!best || score > best.score) best = { score, t, use: use.slice(), sum, need }; break;
+          }
+        }
+      }
+      if (!best || best.score < .35) break;
+      const r = Math.min(1, Math.max(best.need / best.sum, best.t.owner ? .85 : 0));
+      for (const a of best.use) go(a, best.t, Math.ceil(spare[a.id] * r));
+      this.inc[best.t.id].push(...Array(Math.ceil(best.need)).fill({ eta: 30, o: me, p: 1 }));
+    }
+    // 3. raise safe towers
+    if (s > .12) for (const t of mine) {
+      if (!B.canUpgrade(t) || t.type === 'h' && t.lvl > 1) continue; const c = B.upgradeCost(t);
+      if (spare[t.id] >= c && (t.n > B.cap(t) * .8 || near(t) > 220) && this.rng() < .3 + s) { B.upgrade(t.id); spare[t.id] -= c; break; }
+    }
+    // 4. move full rear towers toward the front
+    if (s > .3 && foes.length) for (const a of mine) {
+      if (spare[a.id] < B.cap(a) * .6) continue; const da = near(a);
+      const b = mine.filter(b => b !== a && near(b) < da - 40 && b.n < B.cap(b) * 1.4 && !B.blocked(a, b)).sort((p, q) => dist(a, p) - dist(a, q))[0];
+      if (b) { go(a, b, Math.floor(spare[a.id] * .8)); break; }
+    }
+  }
+  usePower(B) {
+    const o = this.o; if (!B.titan[o] || B.energy[o] < 100 || this.rng() > .3 + this.skill * .7) return;
+    let kind = B.titan[o]; if (this.all) kind = this.all[Math.floor(this.rng() * this.all.length)];
+    const foes = B.towers.filter(t => t.owner && !B.friends(t.owner, o)).sort((a, b) => b.n - a.n), march = f => B.units.filter(f).length;
+    if (kind === 'tide') { if (march(u => !B.friends(u.o, o)) > 14) B.cast(o, 0, kind); }
+    else if (kind === 'gale') { if (march(u => u.o === o) > 16) B.cast(o, 0, kind); }
+    else if (kind === 'mountain') { const t = B.towers.filter(t => t.owner === o).find(t => this.project(B, t).lost !== null); if (t) B.cast(o, t.id, kind); }
+    else if (kind === 'dawn') B.cast(o, 0, kind);
+    else if (foes[0] && foes[0].n > 14) B.cast(o, foes[0].id, kind);
+  }
+}
+
+// Every tower must be reachable on foot from every other one.
+function connected(towers, rocks) {
+  const seen = new Set([0]), q = [0]; let i;
+  while ((i = q.pop()) !== undefined) towers.forEach((t, j) => { if (!seen.has(j) && !rocks.some(r => segDist(r, towers[i], t) < r.r)) { seen.add(j); q.push(j); } });
+  return seen.size === towers.length;
+}
+// Fair random maps: the lower half is mirrored through the center, so both sides get the same land.
+function makeMap({ seed, size = 9, types = 'ffgmps', rocks = 0, coop = false, foeStart = 1, heart = false }) {
+  for (let tries = 0; ; tries++) {
+    const r = rngFrom(seed * 131 + tries), R = (a, b) => a + r() * (b - a), T = [], K = [], ok = p => T.every(q => dist(p, q) > 84) && K.every(k => dist(p, k) > k.r + 34);
+    const add = p => { const m = { ...p, x: W - p.x, y: H - p.y, owner: p.owner ? 2 : 0 }; if (dist(p, m) < 88 || !ok(p) || !ok(m)) return false; T.push(p, m); return true; };
+    if (heart || size % 2) T.push({ x: W / 2, y: H / 2, type: heart ? 'h' : types[Math.floor(r() * types.length)], owner: 0, n: heart ? 22 : 14 });
+    if (coop) { T.push({ x: 90, y: 560, type: 'f', owner: 1, n: 20 }, { x: 310, y: 560, type: 'f', owner: 4, n: 20 }, { x: 90, y: 80, type: 'f', owner: 2, n: 20 }, { x: 310, y: 80, type: 'f', owner: 2, n: 20 }); }
+    else if (!add({ x: R(110, 290), y: R(530, 575), type: 'f', owner: 1, n: 20 })) continue;
+    for (let i = 0; i < rocks; i++) { const k = { x: R(70, 330), y: R(340, 480), r: R(20, 32) }; if (ok({ x: k.x, y: k.y })) K.push(k, { x: W - k.x, y: H - k.y, r: k.r }); }
+    for (let i = 0; i < 400 && T.length < size; i++) add({ x: R(40, 360), y: R(H / 2, 590), type: types[Math.floor(r() * types.length)], owner: 0, n: Math.round(R(5, 16)) });
+    if (T.length < size - 1 || !connected(T, K)) { if (tries < 300) continue; K.length = 0; }
+    return { towers: T, rocks: K };
+  }
+}
+
+</script><script>
+// Campaign. Tower code: type+owner x y troops [level]. Grid is 11 by 17. Rocks: # x y radius.
+const REALMS = [
+  { name: 'The Green Shore', bg: '#dcebe2', line: '#c5dccf', boss: 'mountain', story: 'The Titans have woken and turned the towers against each other. Only Thalor, the Tide, still answers you.' },
+  { name: 'The High Cliffs', bg: '#dbe7f1', line: '#c3d5e4', boss: 'gale', story: 'Zephra rules the wind here. Mountains stop marching armies, but not wings.' },
+  { name: 'The Ember Fields', bg: '#f5e2d6', line: '#e8cdbd', boss: 'ember', story: 'In Ignara’s fire, the fallen do not always stay fallen.' },
+  { name: 'The Stone Deep', bg: '#dedee8', line: '#c9c9d8', boss: 'night', story: 'Nyxa keeps golems and gorgons in the dark. March with care.' },
+  { name: 'The Sleeping Sky', bg: '#eae2f2', line: '#d8cce5', boss: 'dawn', story: 'Aeonis, the First Titan, commands every power you have learned.' },
+];
+const LEVELS = [
+  // Green Shore
+  { n: 'First Light', ai: [.05, .5], m: 'f1 5 14 15;f0 2 10 5;f0 8 10 5;f0 5 7 8;f2 5 2 10', tip: 'Drag from your blue tower to a gray one.' },
+  { n: 'Two Shores', ai: [.12, .6], m: 'f1 3 14 15;f1 8 13 10;f0 5 10 6;f0 1 8 8;f0 9 8 8;f0 5 5 8;f2 3 2 12;f0 8 2 10', tip: 'Drag through several of your towers to send them all at once.' },
+  { n: 'High Walls', ai: [.18, .7], m: 'f1 5 15 25;f0 1 13 10;f0 9 13 10;f0 3 9 12;f0 7 9 12;f0 5 5 14;f2 2 2 15;f0 8 2 12', tip: 'Tap your tower, then the arrow, to raise it. Tall towers breed faster.' },
+  { n: 'The Causeway', ai: [.26, .8], m: 'f1 5 15 18;f0 5 11 6;f0 1 12 9;f0 9 12 9;f0 5 7 14;f0 1 5 9;f0 9 5 9;f2 5 2 18', tip: 'Fill Thalor’s meter by fighting, then tap him to drown marching enemies.' },
+  { n: 'Three Banners', ai: [.3, .8], m: 'f1 5 15 20;f0 2 12 7;f0 8 12 7;f0 5 9 12;f2 1 3 14;f3 9 3 14;f0 1 7 8;f0 9 7 8;f0 5 4 12', tip: 'Two rivals who also hate each other. Let them bleed first.' },
+  { n: 'Borrun Wakes', ai: [.38, .95], m: 'f1 5 15 22;f0 1 13 8;f0 9 13 8;f0 3 10 9;f0 7 10 9;f0 5 7 14;f0 1 5 9;f0 9 5 9;f2 5 2 25 2' },
+  // High Cliffs
+  { n: 'Over the Ridge', ai: [.32, .85], m: 'f1 2 15 15;g1 8 14 12;f0 5 11 7;g0 1 10 8;f0 9 10 8;g0 5 5 10;f2 2 2 18;f0 8 2 9;# 5 8 26;# 3 8 22;# 7 8 22', tip: 'Griffins fly over mountains. Everyone else has to go around.' },
+  { n: 'The Eyrie', ai: [.38, .85], m: 'f1 5 15 20;g0 5 9 14;f0 1 12 7;f0 9 12 7;f0 1 6 8;f0 9 6 8;g2 3 2 12;f2 7 2 12;# 5 12 22;# 5 6 22' },
+  { n: 'Changing Shape', ai: [.42, .9], m: 'f1 3 15 18;g0 7 14 8;f0 1 11 8;f0 5 10 10;g0 9 10 8;f0 2 6 9;g0 6 6 10;f2 7 2 18;g0 3 2 8;# 9 7 26;# 3 8 20', tip: 'Troops take the shape of the tower they rest in. March fauns into an Aerie and they leave as griffins.' },
+  { n: 'Split Valley', ai: [.46, .9], m: 'f1 1 15 15;f1 9 15 15;g0 5 13 10;f0 1 10 8;f0 9 10 8;g0 5 7 12;f0 2 5 8;f0 8 5 8;f2 1 1 15;f2 9 1 15;# 5 10 30;# 5 4 26' },
+  { n: 'Crosswind', ai: [.48, .9], m: 'g1 5 15 18;f0 2 13 7;f0 8 13 7;g0 1 8 9;g0 9 8 9;f0 5 8 12;f2 1 3 16;g3 9 3 16;f0 5 3 10;# 3 6 20;# 7 6 20;# 5 11 20' },
+  { n: 'Zephra Descends', ai: [.54, 1], m: 'f1 5 15 22;g0 1 13 8;f0 9 13 8;f0 3 10 9;g0 7 10 9;f0 5 7 13;g0 1 5 9;f0 9 5 9;g2 5 2 24 2;f2 2 2 12;# 5 12 18;# 5 4 16' },
+  // Ember Fields
+  { n: 'Ash and Wing', ai: [.48, .9], m: 'f1 3 15 16;p1 7 15 14;f0 1 11 8;p0 5 11 10;f0 9 11 8;p0 3 7 10;f0 7 7 10;f2 3 2 18;p0 7 3 10', tip: 'Phoenixes that fall in an attack often fly home. Spend them boldly.' },
+  { n: 'Slow Burn', ai: [.52, .9], m: 'p1 5 15 20;f0 2 13 9;f0 8 13 9;p0 5 10 12;f0 1 8 9;f0 9 8 9;p0 5 5 12;p2 2 2 14;f2 8 2 14' },
+  { n: 'Cinder Pass', ai: [.55, .95], m: 'f1 5 15 22;p0 1 13 8;g0 9 13 8;f0 5 11 11;p0 2 8 10;g0 8 8 10;f0 5 5 11;p0 1 4 8;f2 9 2 20;f0 4 2 9;# 5 8 26;# 3 11 16' },
+  { n: 'Triple Flame', ai: [.55, .9], m: 'f1 5 15 20;p0 2 13 8;p0 8 13 8;f0 5 11 10;p2 1 4 16;p3 9 4 16;f0 1 9 9;f0 9 9 9;g0 5 6 12;f0 5 2 10' },
+  { n: 'The Furnace', ai: [.6, 1], m: 'f1 1 15 16;p1 9 15 14;f0 5 13 8;p0 2 11 9;g0 8 11 9;p0 5 8 16;f0 2 5 9;p0 8 5 9;f2 1 1 16;p2 9 1 14;f0 5 3 8;# 5 10 16;# 5 6 16' },
+  { n: 'Ignara Burns', ai: [.65, 1.05], m: 'f1 5 15 24;p0 1 13 8;f0 9 13 8;g0 3 10 9;p0 7 10 9;f0 5 7 13;p0 1 5 9;f0 9 5 9;p2 5 2 26 2;f2 8 2 12' },
+  // Stone Deep
+  { n: 'Heavy Steps', ai: [.55, .95], m: 'f1 3 15 18;m1 7 15 10;f0 1 11 8;m0 5 11 12;f0 9 11 8;f0 3 7 10;m0 7 7 12;f2 5 2 22;f0 1 3 9;f0 9 3 9', tip: 'Golems hit twice as hard. Send fauns through a Quarry to turn them into golems.' },
+  { n: 'Stone Gaze', ai: [.58, .95], m: 'f1 5 15 22;f0 1 13 8;f0 9 13 8;s0 5 10 12;m0 2 9 10;g0 8 9 10;f0 5 6 11;s0 5 2 10;f2 1 2 16;f2 9 2 14', tip: 'A gorgon Watch petrifies enemies who walk past. Go around, or take it.' },
+  { n: 'The Long Dark', ai: [.62, 1], m: 'f1 1 15 18;m0 5 15 9;f0 9 14 9;s0 3 12 9;f0 7 11 9;p0 1 8 10;m0 5 8 13;f0 9 8 9;f0 3 5 9;s0 7 5 9;m0 5 2 9;f2 9 2 20;# 1 11 16;# 9 5 16' },
+  { n: 'Quarry Lords', ai: [.63, .95], m: 'm1 5 15 16;f0 2 13 8;f0 8 13 8;m0 5 10 13;s0 1 9 9;s0 9 9 9;f0 3 6 9;f0 7 6 9;m2 1 3 14;m3 9 3 14;f0 5 3 10' },
+  { n: 'No Safe Road', ai: [.7, 1.05], m: 'f1 5 15 24;m0 1 14 9;g0 9 14 9;s0 5 12 12;f0 2 11 9;f0 8 11 9;p0 5 8 14;f0 2 5 9;f0 8 5 9;s2 5 4 14;f2 3 1 16;f2 7 1 16' },
+  { n: 'Nyxa Whispers', ai: [.75, 1.08], m: 'f1 5 15 25;m0 1 13 9;f0 9 13 8;s0 3 10 10;f0 7 10 9;m0 5 7 14;f0 1 5 9;s0 9 5 10;f2 5 2 28 2;m2 2 2 12;f0 8 2 8' },
+  // Sleeping Sky
+  { n: 'The First Heart', ai: [.68, 1], m: 'f1 2 15 18;f1 8 15 14;g0 5 13 8;f0 1 11 9;m0 9 11 10;h0 5 8 22;m0 1 5 10;f0 9 5 9;g0 5 3 8;f2 2 1 16;f2 8 1 16', tip: 'Hold the Titan Heart and every tower you own breeds 30% faster.' },
+  { n: 'Skybridge', ai: [.72, 1.02], m: 'f1 1 15 20;p0 5 15 9;g0 9 14 9;f0 3 12 9;m0 7 11 10;h0 5 8 20;m0 3 5 10;f0 7 4 9;g0 1 2 9;p0 5 1 9;f2 9 1 20;# 1 9 28;# 9 7 28' },
+  { n: 'Four Winds', ai: [.72, 1], m: 'f1 5 15 24;f0 1 14 8;f0 9 14 8;m0 3 11 10;p0 7 11 10;h0 5 8 24;s0 1 8 10;s0 9 8 10;f2 1 3 18;f3 9 3 18;g0 5 4 11;f0 5 1 9' },
+  { n: 'Broken Stair', ai: [.8, 1.06], m: 'f1 3 15 22;f0 7 15 8;s0 5 12 11;m0 1 12 10;g0 9 12 9;f0 3 9 10;h0 7 9 20;p0 1 6 10;f0 5 6 10;s0 9 6 11;f2 3 3 16;m2 7 2 14;# 5 9 15' },
+  { n: 'The Last Gate', ai: [.86, 1.1], m: 'f1 5 15 26;g0 1 14 9;p0 9 14 9;f0 3 12 9;f0 7 12 9;m0 1 9 11;m0 9 9 11;h0 5 9 24;s2 3 5 14;s2 7 5 14;f2 5 2 20;f2 1 2 14;g2 9 2 14' },
+  { n: 'Aeonis Rises', ai: [.95, 1.15], m: 'f1 5 15 28;f1 1 14 12;m0 9 14 9;g0 3 11 9;p0 7 11 9;s0 1 9 11;h0 5 8 26;s0 9 7 11;p0 3 5 9;g0 7 5 9;m2 1 2 14;f2 9 2 14;f2 5 1 30 2' },
+];
+function parseMap(m) {
+  const towers = [], rocks = [];
+  for (const s of m.split(';')) { const p = s.split(' '); if (p[0] === '#') rocks.push({ x: 35 + p[1] * 33, y: 40 + p[2] * 35, r: +p[3] }); else towers.push({ type: p[0][0], owner: +p[0][1], x: 35 + p[1] * 33, y: 40 + p[2] * 35, n: +p[3], lvl: +(p[4] || 1) }); }
+  return { towers, rocks };
+}
+const UPGRADES = [
+  { k: 'grow', name: 'Fertile Halls', info: 'Troops breed 5% faster', v: .05 },
+  { k: 'pow', name: 'Keen Horns', info: 'Attacks hit 4% harder', v: .04 },
+  { k: 'def', name: 'Old Stone', info: 'Towers defend 5% better', v: .05 },
+  { k: 'speed', name: 'Swift Roads', info: 'Armies march 5% faster', v: .05 },
+  { k: 'start', name: 'Muster', info: 'Start battles with 3 more troops', v: 3 },
+  { k: 'charge', name: 'Titan Bond', info: 'Titan power fills 10% faster', v: .1 },
+];
+const BOONS = [
+  { k: 'grow', v: .12, name: 'Harvest', info: 'Breed 12% faster' }, { k: 'pow', v: .1, name: 'War Horn', info: 'Hit 10% harder' },
+  { k: 'def', v: .12, name: 'Bedrock', info: 'Defend 12% better' }, { k: 'speed', v: .12, name: 'Trade Wind', info: 'March 12% faster' },
+  { k: 'charge', v: .25, name: 'Titan Song', info: 'Titan power fills 25% faster' }, { k: 'start', v: 8, name: 'Banner Call', info: 'Start with 8 more troops' },
+  { k: 'u:f', v: .25, name: 'Wild Feast', info: 'Groves breed 25% faster' }, { k: 'u:g', v: .35, name: 'High Nests', info: 'Aeries breed 35% faster' },
+  { k: 'u:m', v: .35, name: 'Deep Veins', info: 'Quarries breed 35% faster' }, { k: 'rebirth', v: .15, name: 'Second Flame', info: '15% more phoenixes are reborn' },
+];
+/*GENERATED*/
+const TUNE = [4,12,12,10,9,1,29,2,9,9,6,-1,34,8,14,12,12,-1,20,9,14,19,0,0,12,14,25,8,0,0];
+const PARS = [105,90,165,115,100,115,140,100,100,125,95,90,120,95,115,110,150,115,105,125,120,140,135,150,135,120,165,95,90,90];
+const RIDDLES = [{"k":3,"m":[["f",1,341,498,17],["m",0,206,446,9],["m",0,64,421,10],["f",0,305,208,3]],"r":[[114,185,25]],"s":[[0,1,1],[1,2,1],[2,3,1]]},{"k":3,"m":[["f",1,229,467,12],["m",0,211,363,3],["m",0,53,259,7],["f",0,146,185,9]],"r":[[299,253,30]],"s":[[0,1,1],[1,2,1],[2,3,1]]},{"k":3,"m":[["f",1,249,404,23],["f",0,150,360,7],["f",0,307,193,6],["g",0,123,99,6]],"r":[[124,199,29],[88,456,22],[190,290,27]],"s":[[0,2,1],[2,3,1],[3,1,1]]},{"k":4,"m":[["g",1,113,457,14],["f",0,122,297,3],["m",0,245,246,7],["f",0,98,92,10]],"r":[[305,434,31]],"s":[[0,2,1],[2,1,1],[1,2,1],[2,3,1]]},{"k":4,"m":[["g",1,107,513,17],["f",0,227,496,4],["m",0,233,329,10],["f",0,75,302,9]],"r":[[310,231,30],[163,216,29]],"s":[[0,2,1],[2,1,1],[1,2,1],[2,3,1]]},{"k":4,"m":[["g",1,221,546,14],["g",0,347,481,5],["f",0,262,393,9],["m",0,339,294,4],["f",0,112,181,3]],"r":[[287,220,32],[120,385,27],[106,298,25]],"s":[[0,3,1],[3,2,0.5],[3,4,0.5],[3,1,1]]},{"k":4,"m":[["f",1,104,496,15],["f",0,256,372,5],["g",0,74,310,9],["m",0,184,214,7],["m",0,154,101,4]],"r":[[168,438,29]],"s":[[0,4,1],[4,2,0.5],[4,3,1],[3,1,1]]},{"k":4,"m":[["g",1,314,515,13],["f",0,177,465,4],["f",0,260,389,3],["m",0,116,350,4],["f",0,340,275,7]],"r":[[259,473,30]],"s":[[0,3,1],[3,4,0.5],[3,2,0.5],[3,1,1]]},{"k":4,"m":[["m",1,298,557,19],["g",0,130,540,3],["f",0,336,384,11],["f",0,235,276,9],["f",0,340,251,7]],"r":[[130,176,30],[111,412,24],[111,231,30]],"s":[[0,2,0.5],[0,3,0.5],[0,4,1],[2,1,1]]},{"k":5,"m":[["f",1,133,451,25],["f",0,65,332,10],["m",0,201,331,7],["f",0,218,196,11],["g",0,329,181,10]],"r":[[291,363,30],[76,220,24]],"s":[[0,2,1],[2,1,1],[1,2,1],[2,3,0.5],[2,4,1]]},{"k":5,"m":[["f",1,263,549,22],["g",0,90,506,11],["g",0,247,376,10],["m",0,258,263,6],["f",0,184,186,6]],"r":[[305,184,33]],"s":[[0,3,1],[3,1,1],[1,3,1],[3,4,0.5],[3,2,1]]},{"k":5,"m":[["f",1,312,417,17],["m",0,104,354,3],["g",0,208,296,10],["f",0,96,141,6],["f",0,212,119,9]],"r":[[227,422,23],[85,492,26]],"s":[[0,1,1],[1,2,1],[2,1,1],[1,3,0.5],[1,4,1]]},{"k":5,"m":[["g",1,331,454,19],["f",0,112,385,7],["f",0,235,224,8],["m",0,58,220,4],["m",0,109,105,5],["g",0,318,101,3]],"r":[[293,313,31],[117,259,29]],"s":[[0,3,1],[3,1,0.5],[1,5,1],[3,4,1],[4,2,1]]},{"k":5,"m":[["f",1,249,555,20],["g",0,245,433,9],["m",0,130,367,7],["g",0,78,271,7],["m",0,270,196,4],["g",0,148,161,5]],"r":[[159,451,34],[137,448,32]],"s":[[0,4,1],[4,2,1],[2,1,0.5],[2,5,0.5],[2,3,1]]},{"k":5,"m":[["f",1,330,511,28],["f",0,198,432,14],["g",0,63,297,4],["m",0,221,202,10],["m",0,315,126,4],["f",0,208,97,11]],"r":[[243,373,33],[146,315,32]],"s":[[0,2,1],[2,4,1],[4,3,1],[3,5,0.5],[3,1,1]]},{"k":5,"m":[["f",1,342,543,28],["g",0,110,538,14],["f",0,338,411,7],["m",0,159,393,5],["g",0,61,122,4],["g",0,196,108,8]],"r":[[223,493,24],[293,216,31]],"s":[[0,4,1],[4,3,1],[3,1,0.5],[3,2,0.5],[3,5,1]]},{"k":6,"m":[["f",1,138,557,29],["f",0,256,524,8],["m",0,88,451,8],["f",0,69,345,13],["g",0,297,257,10],["f",0,101,209,7]],"r":[[244,392,30]],"s":[[0,2,1],[2,3,0.5],[2,1,0.5],[2,4,1],[3,2,1],[2,5,1]]},{"k":6,"m":[["m",1,243,461,27],["g",0,99,400,13],["f",0,93,267,11],["f",0,320,201,4],["g",0,156,156,12],["f",0,53,123,6]],"r":[[291,349,22],[216,252,29]],"s":[[0,2,0.5],[0,1,0.5],[0,4,1],[2,0,1],[0,5,1],[5,3,1]]},{"k":6,"m":[["f",1,66,511,26],["g",0,304,484,7],["f",0,253,306,15],["m",0,54,255,5],["g",0,282,135,9],["f",0,158,129,8]],"r":[[290,405,27],[153,481,23],[148,496,30]],"s":[[0,3,1],[3,4,1],[4,3,1],[3,2,0.5],[3,1,0.5],[3,5,1]]},{"k":6,"m":[["m",1,220,527,27],["f",0,113,460,3],["m",0,340,442,15],["g",0,250,315,3],["f",0,116,313,8],["m",0,293,168,6],["f",0,125,162,7]],"r":[[196,405,24]],"s":[[0,1,1],[1,5,1],[5,2,1],[2,4,0.5],[2,6,1],[6,3,1]]},{"k":6,"m":[["m",1,89,475,29],["g",0,254,459,4],["f",0,192,334,9],["m",0,83,319,10],["f",0,260,251,12],["m",0,127,142,8],["m",0,235,138,11]],"r":[[102,253,29],[155,455,27]],"s":[[0,6,0.5],[0,4,0.5],[0,3,1],[3,1,1],[6,5,1],[5,2,1]]},{"k":6,"m":[["f",1,143,560,26],["m",0,100,464,6],["g",0,328,377,6],["m",0,185,304,5],["m",0,276,239,5],["f",0,70,198,15],["f",0,227,139,4]],"r":[[203,375,33]],"s":[[0,1,1],[1,3,1],[3,4,1],[4,2,0.5],[2,6,1],[4,5,1]]},{"k":7,"m":[["g",1,166,536,29],["f",0,173,419,4],["g",0,101,342,6],["f",0,205,291,8],["f",0,83,228,4],["m",0,194,98,7],["g",0,69,90,15]],"r":[[283,399,25],[211,363,25]],"s":[[0,5,1],[5,2,0.5],[5,3,0.5],[5,1,0.5],[5,4,1],[2,5,1],[5,6,1]]},{"k":7,"m":[["f",1,346,540,28],["f",0,170,507,4],["f",0,70,463,13],["f",0,147,355,3],["g",0,180,216,7],["f",0,295,158,14],["m",0,148,97,4]],"r":[[330,453,27],[267,404,25]],"s":[[0,3,1],[3,6,1],[6,5,1],[5,6,1],[6,2,0.5],[6,1,0.5],[6,4,1]]}];
+
+</script><script>
+// All art is drawn from these shapes.
+const ICON = {
+  f: 'M12 8c3 0 5.2 2.4 5.2 5.5S15 21.500 12 21.500 6.800 16.600 6.800 13.500 9 8 12 8ZM8.800 9.200C5 8.800 3 5.500 4.600 1.800 5.400 4.700 7 6 10.400 7ZM15.200 9.200C19 8.800 21 5.500 19.400 1.800 18.600 4.700 17 6 13.600 7ZM6.500 12 2.500 11 5.800 14.500ZM17.500 12 21.500 11 18.200 14.500Z',
+  g: 'M12 22 9.300 14.500C5.500 14.300 2 11 1 3.500 4.500 6.800 7.500 8 9.800 8.300L12 4.500 14.200 8.300C16.500 8 19.500 6.800 23 3.500 22 11 18.500 14.300 14.700 14.500Z',
+  m: 'M7 2.500h10v6h4.500v9H18v4h-4.500v-4h-3v4H6v-4H2.500v-9H7ZM9 5v2h2V5ZM13 5v2h2V5Z',
+  p: 'M12 1c1 3.300 4.500 5.200 4.500 9.200 1.200-.7 2-2.200 2-4.200 2.700 3 3.300 6.300 2.200 9.500-1.300 3.700-4.700 6.300-8.700 6.300s-7.400-2.600-8.700-6.300C2.200 12.300 2.800 9 5.500 6c0 2 .8 3.500 2 4.200C7.500 6.200 11 4.300 12 1ZM12 12c-2 2-2.600 3.300-2.600 4.700a2.600 2.600 0 0 0 5.200 0C14.600 15.300 14 14 12 12Z',
+  s: 'M1 12C4.500 6.500 8.300 4.300 12 4.300S19.500 6.500 23 12C19.500 17.500 15.700 19.700 12 19.700S4.500 17.500 1 12ZM12 7a5 5 0 1 0 .01 0ZM12 8.500 13.500 12 12 15.500 10.500 12Z',
+  h: 'M12 1 19.500 9 12 23 4.500 9ZM12 5 8.500 9 12 16.500Z',
+};
+const TITAN_ART = { // [tone, path] on a 100 by 100 field. Tones: 0 main, 1 dark, 2 light
+  tide: ['#1f7fa8', [[1, 'M12 58C8 30 26 8 52 8c22 0 38 14 38 34-6-10-14-13-20-10 8 6 10 18 4 30L30 66Z'], [0, 'M30 36C42 26 60 26 72 36L68 70 50 94 32 70Z'], [1, 'M32 66c6 6 10 2 12-2 3 5 9 5 12 0 2 4 6 8 12 2L62 84 50 98 38 84Z'], [2, 'M37 49l10 3-9 3ZM65 49l-10 3 9 3Z']]],
+  mountain: ['#7b6b57', [[1, 'M8 60 22 24 34 36 50 6 66 36 78 24 92 60 74 74H26Z'], [0, 'M26 40H74L78 66 64 92H36L22 66Z'], [1, 'M26 40H74V47H26ZM40 74H60V79H40Z'], [2, 'M34 53H45V58H34ZM55 53H66V58H55Z']]],
+  gale: ['#3f8f86', [[1, 'M50 30C36 10 18 8 4 14 14 20 18 26 20 34 12 34 8 38 6 44 18 44 26 50 32 60L50 50 68 60C74 50 82 44 94 44 92 38 88 34 80 34 82 26 86 20 96 14 82 8 64 10 50 30Z'], [0, 'M30 42C40 30 60 30 70 42L62 68 50 96 38 68Z'], [2, 'M35 50 47 55 37 58ZM65 50 53 55 63 58Z'], [1, 'M50 60 55 72 50 90 45 72Z']]],
+  ember: ['#c9472a', [[1, 'M50 4C54 16 66 20 66 32 72 28 74 22 72 14 88 28 90 48 76 62H24C10 48 12 28 28 14 26 22 28 28 34 32 34 20 46 16 50 4Z'], [0, 'M28 42 50 34 72 42 68 70 50 92 32 70Z'], [2, 'M34 51 47 56 36 59ZM66 51 53 56 64 59Z'], [1, 'M40 72 50 68 60 72 50 78Z']]],
+  night: ['#5a4a8c', [[1, 'M50 6C76 10 86 36 84 66L74 92H26L16 66C14 36 24 10 50 6Z'], [0, 'M50 26C64 30 70 44 68 60L50 92 32 60C30 44 36 30 50 26Z'], [2, 'M37 54C41 50 45 52 47 57 43 58 40 57 37 54ZM63 54C59 50 55 52 53 57 57 58 60 57 63 54ZM50 30A7 7 0 1 0 56 40 6 6 0 0 1 50 30Z']]],
+  dawn: ['#b9831a', [[1, 'M50 2 56 20 70 8 69 26 86 20 78 36 98 40 80 50 94 62 74 62H26L6 62 20 50 2 40 22 36 14 20 31 26 30 8 44 20Z'], [0, 'M50 22C68 22 76 36 74 54L66 78 50 94 34 78 26 54C24 36 32 22 50 22Z'], [2, 'M34 50H46V54H34ZM54 50H66V54H54ZM50 28 54 36 50 44 46 36Z'], [1, 'M41 72H59V76H41Z']]],
+};
+const PCOL = { 0: ['#959dac', '#737b8b'], 1: ['#2d6cdf', '#1c4aa3'], 2: ['#e2543a', '#a93621'], 3: ['#8a4fc7', '#63339a'], 4: ['#0f957c', '#086653'] };
+const shade = (hex, k) => '#' + [1, 3, 5].map(i => Math.max(0, Math.min(255, Math.round(parseInt(hex.slice(i, i + 2), 16) * k + (k > 1 ? 255 * (k - 1) * .5 : 0)))).toString(16).padStart(2, '0')).join('');
+const icon = (k, c = 'currentColor', s = 24) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true"><path fill="${c}" fill-rule="evenodd" d="${ICON[k]}"/></svg>`;
+const titanSvg = (k, s = 64) => { const [c, P] = TITAN_ART[k], t = [c, shade(c, .62), '#fff6dc']; return `<svg width="${s}" height="${s}" viewBox="0 0 100 100" aria-hidden="true">${P.map(([i, d]) => `<path fill="${t[i]}" d="${d}"/>`).join('')}</svg>`; };
+</script><script>
+'use strict';
+const $ = s => document.querySelector(s), KEY = 'titan-towers.save';
+let S = { stars: {}, crowns: {}, rid: {}, up: {}, titan: 'tide', best: 0, run: null, score: [0, 0], snd: true, face: true, vs: { a: 'tide', b: 'gale', size: 9, hand: 0 }, co: { a: 'tide', b: 'mountain', hard: 0 }, hold: null };
+try { S = { ...S, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+const FR = [.25, .5, .75, 1], TITAN_KEYS = Object.keys(TITANS);
+
+// ---------- progress ----------
+const bits = n => (n & 1) + (n >> 1 & 1) + (n >> 2 & 1);
+const earned = () => Object.values(S.stars).reduce((a, b) => a + bits(b), 0) + Object.keys(S.rid).length;
+const rankCost = r => r * (r + 1) / 2;
+const purse = () => earned() - UPGRADES.reduce((a, u) => a + rankCost(S.up[u.k] || 0), 0);
+const unlocked = i => i === 0 || !!S.stars[i - 1];
+const nextLevel = () => { const i = LEVELS.findIndex((_, i) => !S.stars[i]); return i < 0 ? 29 : i; };
+const hasTitan = k => k === 'tide' || REALMS.some((r, i) => r.boss === k && S.stars[i * 6 + 5]);
+const myMods = () => { const m = baseMods(); for (const u of UPGRADES) if (u.k !== 'start') m[u.k] = 1 + u.v * (S.up[u.k] || 0); return m; };
+const boonMods = list => { const m = baseMods(); m.start = 0; for (const i of list) { const b = BOONS[i]; if (b.k.startsWith('u:')) m.unit[b.k[2]] = (m.unit[b.k[2]] || 1) + b.v; else m[b.k] += b.v; } return m; };
+
+// ---------- sound ----------
+let ac = null;
+function wake() { if (!S.snd) return; try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running') ac.resume(); } catch {} }
+function tone(f, d = .12, type = 'sine', v = .08, to = f, at = 0) {
+  if (!S.snd || !ac || ac.state !== 'running') return; const t = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(to, t + d); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .008); g.gain.exponentialRampToValueAtTime(.0005, t + d); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d + .02);
+}
+const sfx = {
+  pick: () => tone(520, .06, 'sine', .05), send: () => tone(260, .16, 'triangle', .08, 420), up: () => [392, 523, 659].forEach((f, i) => tone(f, .14, 'triangle', .07, f, i * .06)),
+  take: () => { tone(330, .12, 'triangle', .1, 495); tone(660, .2, 'sine', .06, 660, .08); }, lose: () => tone(240, .3, 'sawtooth', .05, 110), hit: () => tone(150 + Math.random() * 50, .04, 'square', .015, 90),
+  cast: () => { tone(90, .7, 'sawtooth', .09, 45); tone(880, .5, 'sine', .05, 220); }, no: () => tone(150, .12, 'square', .04, 120),
+  win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, .3, 'triangle', .1, f, i * .12)), fail: () => [330, 277, 220].forEach((f, i) => tone(f, .35, 'triangle', .09, f, i * .16)),
+};
+
+// ---------- battle setup ----------
+let B = null, cfg = null, ai = [], paused = true, speedUp = 1, fx = [], K = 1, ox = 0, oy = 0, dpr = 1, history = [], marches = 0, endT = 0, sinceHit = 0, clock = 0;
+const P = {}; // per human player: selection, share to send, armed power, controller cursor
+const cv = $('#cv'), bgc = $('#bgc'), c = cv.getContext('2d'), bg = bgc.getContext('2d');
+const human = o => !!P[o], twoUp = () => cfg && (cfg.kind === 'versus' || cfg.kind === 'coop'), flipped = () => cfg?.kind === 'versus' && S.face;
+
+function buildBattle(g) {
+  let M, o = { seed: g.seed || (Date.now() & 0xffffff) }; ai = []; for (const k in P) delete P[k]; const add = (k, f = 3) => P[k] = { sel: new Set(), fr: f, arm: false, cur: -1 };
+  if (g.kind === 'camp') {
+    const L = LEVELS[g.i], boss = g.i % 6 === 5, k = TUNE[g.i], hard = g.brutal; M = parseMap(L.m);
+    M.towers.forEach(t => { if (t.owner === 1) t.n += 3 * (S.up.start || 0); else if (t.owner) t.n = Math.max(8, t.n + k * 1.5); });
+    const gr = L.ai[1] * (hard ? 1.1 : 1) * (1 + .02 * k), sk = Math.min(1, L.ai[0] + (hard ? .2 : 0));
+    o.mods = { 1: myMods(), 2: { grow: gr }, 3: { grow: gr } }; o.titan = { 1: g.i >= 3 ? S.titan : null, 2: boss ? REALMS[g.i / 6 | 0].boss : null };
+    [...new Set(M.towers.map(t => t.owner))].filter(p => p > 1).forEach(p => { const m = new Commander(p, sk, o.seed + p); if (g.i === 29) m.all = ['tide', 'gale', 'ember', 'night', 'dawn']; ai.push(m); }); add(1);
+  } else if (g.kind === 'riddle') {
+    const r = RIDDLES[g.i]; M = { towers: r.m.map(a => ({ type: a[0], owner: a[1], x: a[2], y: a[3], n: a[4] })), rocks: r.r.map(a => ({ x: a[0], y: a[1], r: a[2] })) }; o.still = true; add(1);
+  } else if (g.kind === 'ascent') {
+    const r = S.run, f = r.floor, boss = f % 5 === 0, m = boonMods(r.boons);
+    M = makeMap({ seed: r.seed + f * 17, size: Math.min(13, 8 + (f >> 1)), types: f < 3 ? 'ffg' : f < 6 ? 'ffgp' : 'ffgmps', rocks: f > 2 ? 1 + f % 2 : 0, heart: f > 4 && f % 3 === 0 });
+    M.towers.forEach(t => { if (t.owner === 1) t.n += m.start; if (t.owner === 2) { t.n += f * 1.5; if (f > 6) t.lvl = 2; } });
+    o.mods = { 1: m, 2: { grow: .7 + .06 * f, pow: 1 + Math.max(0, f - 8) * .04 } }; o.titan = { 1: S.titan, 2: boss ? TITAN_KEYS[1 + (f / 5 - 1) % 5] : null };
+    ai.push(new Commander(2, Math.min(1, .2 + .07 * f), o.seed)); add(1);
+  } else if (g.kind === 'versus') {
+    M = makeMap({ seed: o.seed, size: S.vs.size, rocks: o.seed % 3, heart: o.seed % 2 === 0 });
+    const h = S.vs.hand / 100; o.mods = { 1: { grow: 1 + Math.max(0, -h) }, 2: { grow: 1 + Math.max(0, h) } }; o.titan = { 1: S.vs.a, 2: S.vs.b }; add(1); add(2);
+  } else {
+    M = makeMap({ seed: o.seed, size: 12, rocks: o.seed % 2, coop: true, heart: true }); const h = S.co.hard;
+    M.towers.forEach(t => { if (t.owner === 2) t.n += [0, 0, 3][h]; });
+    o.team = { 1: 1, 4: 1, 2: 2 }; o.mods = { 2: { grow: [.75, .93, 1.05][h] } }; o.titan = { 1: S.co.a, 4: S.co.b, 2: h ? TITAN_KEYS[1 + o.seed % 5] : null };
+    ai.push(new Commander(2, [.4, .7, 1][h], o.seed)); add(1); add(4);
+  }
+  return new Battle({ ...M, ...o });
+}
+function start(g, snap) {
+  cfg = g; B = buildBattle(g); if (snap) { for (const k of ['t', 'towers', 'units', 'energy', 'slow', 'gale', 'stats']) B[k] = snap[k]; ai.forEach(a => a.next = B.t + 1); }
+  fx = []; history = []; marches = snap?.marches || 0; if (snap?.history) history = snap.history; endT = 0; speedUp = 1; S.hold = null; save();
+  const realm = g.kind === 'camp' ? REALMS[g.i / 6 | 0] : g.kind === 'riddle' ? { bg: '#e9e6dc', line: '#d8d3c4' } : g.kind === 'ascent' ? REALMS[S.run.floor % 5] : REALMS[g.seed % 5]; cfg.look = realm;
+  document.documentElement.style.setProperty('--bg', realm.bg); $('#ui').innerHTML = ''; hud(); layout(); paused = !!snap;
+  if (snap) sheetPause(); else if (g.kind === 'camp' && g.i < 3) tip(LEVELS[g.i].tip, 9000); else if (g.kind === 'ascent') tip('Floor ' + S.run.floor); else if (g.kind === 'riddle') tip(`Take every tower in ${RIDDLES[g.i].k} marches`, 4000);
+}
+let tipT; function tip(t, ms = 2500) { $('#tip').innerHTML = `<span>${t}</span>`; $('#tip').style.opacity = 1; clearTimeout(tipT); tipT = setTimeout(() => $('#tip').style.opacity = 0, ms); }
+function hold() { // iOS may close the app at any time, so an unfinished battle is kept
+  if (B && cfg && B.winner === null && !endT) { const { look, ...g } = cfg; S.hold = { g, t: B.t, towers: B.towers, units: B.units, energy: B.energy, slow: B.slow, gale: B.gale, stats: B.stats, marches, history }; } save();
+}
+function leave() { B = null; cfg = null; paused = true; for (const k of ['#top', '#rival', '#bot']) $(k).style.display = 'none'; $('#tip').style.opacity = 0; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); document.documentElement.style.setProperty('--bg', REALMS[0].bg); }
+
+// ---------- battle controls ----------
+const colorOf = o => PCOL[o][0];
+function ctl(o) {
+  const f = P[o].fr, opts = cfg.kind === 'riddle' || cfg.kind === 'coop' ? [1, 3] : [0, 1, 2, 3];
+  return `<div class="ctl" style="--c:${colorOf(o)}"><div class="seg" role="group" aria-label="Share of troops to send">${opts.map(i => `<button data-fr="${o},${i}" class="${i === f ? 'on' : ''}">${FR[i] * 100}${cfg.kind === 'coop' ? '' : '%'}</button>`).join('')}</div>${B.titan[o] ? `<button class="pw" data-pw="${o}" aria-label="${TITANS[B.titan[o]].power}"><span>${titanSvg(B.titan[o], 50)}</span></button>` : ''}</div>`;
+}
+function hud() {
+  const k = cfg.kind, vs = k === 'versus', r = k === 'riddle';
+  $('#top').style.display = vs ? 'none' : 'flex'; $('#rival').style.display = vs ? 'flex' : 'none'; $('#bot').style.display = 'flex';
+  $('#rival').innerHTML = ''; aim.clear(); ptr.clear();
+  $('#top').innerHTML = `<button class="ic" data-act="pause" aria-label="Pause">II</button>` + (r ? `<b id="left" style="flex:1;text-align:center;font-size:19px"></b><button class="ic" data-act="undo">Undo</button>` : `<div class="bar" id="bar"></div><b id="clock" style="min-width:44px;text-align:right;font-variant-numeric:tabular-nums"></b><button class="ic" data-act="speed" aria-label="Game speed">${speedUp}x</button>`);
+  if (vs) { $('#rival').innerHTML = ctl(2); $('#rival').classList.toggle('flip', S.face); $('#bot').innerHTML = `<button class="ic" data-act="pause" aria-label="Pause">II</button>` + ctl(1); }
+  else $('#bot').innerHTML = k === 'coop' ? ctl(1) + ctl(4) : ctl(1);
+}
+let hudT = 0;
+function hudTick() {
+  for (const e of document.querySelectorAll('.pw')) { const o = +e.dataset.pw; if (!P[o]) continue; const v = B.energy[o]; e.style.setProperty('--e', v + '%'); e.classList.toggle('full', v >= 100); e.classList.toggle('arm', P[o].arm); }
+  const l = $('#left'); if (l) { const k = RIDDLES[cfg.i].k - marches; l.textContent = `${k} march${k === 1 ? '' : 'es'} left`; }
+  const b = $('#bar'); if (b) { b.innerHTML = B.owners.map(o => `<i style="flex:${B.strength(o)};background:${colorOf(o)}"></i>`).join(''); $('#clock').textContent = `${B.t / 60 | 0}:${String(B.t % 60 | 0).padStart(2, '0')}`; $('#clock').style.color = B.t > RESTLESS ? '#a93621' : ''; }
+}
+function order(o, ids, to) {
+  let sent = 0;
+  if (cfg.kind === 'riddle') { if (B.units.length || marches >= RIDDLES[cfg.i].k) return sfx.no(); ids = [...ids].slice(-1); history.push({ t: JSON.parse(JSON.stringify(B.towers)), m: marches }); }
+  for (const i of ids) if (i !== to && B.friendsOwn(i, o)) sent += B.send(i, to, FR[P[o].fr]);
+  if (sent) { if (cfg.kind === 'riddle') marches++; sfx.send(); $('#tip').style.opacity = 0; } else { if (cfg.kind === 'riddle') history.pop(); sfx.no(); const a = [...ids].map(i => B.towers[i]).find(a => B.blocked(a, B.towers[to])); if (a) tip('Mountains block that road. Only griffins can cross.'); }
+}
+Battle.prototype.friendsOwn = function (i, o) { return this.towers[i].owner === o; };
+function undo() { const h = history.pop(); if (!h) return sfx.no(); B.towers.forEach((t, i) => Object.assign(t, h.t[i])); B.units = []; B.winner = null; marches = h.m; endT = 0; P[1].sel.clear(); sfx.pick(); }
+function power(o, id) {
+  const p = P[o], T = TITANS[B.titan[o]]; if (!T) return; if (B.energy[o] < 100) { sfx.no(); return; }
+  if (T.target && id === undefined) { p.arm = !p.arm; if (p.arm) { sfx.pick(); if (!twoUp()) tip(T.target === 'own' ? 'Tap one of your towers' : 'Tap an enemy tower'); } return; }
+  if (T.target === 'foe' && !B.towers[id].owner) return sfx.no();
+  if (B.cast(o, id)) p.arm = false; else sfx.no();
+}
+
+// ---------- touch ----------
+const ptr = new Map(), CR = 26;
+const toMap = e => ({ x: (e.clientX - ox) / K, y: (e.clientY - oy) / K });
+const hitTower = (p, r = 38) => { let b = null, d = r; for (const t of B.towers) { const q = Math.min(Math.hypot(p.x - t.x, p.y - t.y), Math.hypot(p.x - t.x, p.y - t.y + 24)); if (q < d) { d = q; b = t; } } return b; };
+const chipOf = o => { const s = P[o].sel; if (s.size !== 1) return null; const t = B.towers[[...s][0]]; if (!t || t.owner !== o || !B.canUpgrade(t)) return null; return { t, x: t.x + (t.x > W - 80 ? -50 : 50), y: t.y - 16 }; };
+cv.addEventListener('pointerdown', e => {
+  e.preventDefault(); wake(); if (!B || paused || endT) return; try { cv.setPointerCapture(e.pointerId); } catch {}
+  const p = toMap(e), t = hitTower(p);
+  for (const o in P) { const k = chipOf(+o); if (k && Math.hypot(p.x - k.x, p.y - k.y) < CR && !(t && t !== k.t && Math.hypot(p.x - t.x, p.y - t.y) < 24)) { B.upgrade(k.t.id); return; } }
+  if (t) for (const o in P) if (P[o].arm && !(cfg.kind === 'versus' && TITANS[B.titan[o]].target === 'foe') && (TITANS[B.titan[o]].target === 'own') === B.friends(t.owner, +o)) { power(+o, t.id); return; }
+  let o = t && human(t.owner) ? t.owner : 0, fresh = false;
+  if (!o) o = +(Object.keys(P).filter(k => P[k].sel.size).sort((a, b) => P[b].last - P[a].last)[0] || 0);
+  if (!o) return; const s = P[o]; if (t && t.owner === o && !s.sel.size) { s.sel.add(t.id); fresh = true; sfx.pick(); }
+  s.last = clock; ptr.set(e.pointerId, { o, t, fresh, p, x: p.x, y: p.y, drag: false, src: new Set(t && t.owner === o ? (s.sel.has(t.id) ? s.sel : [t.id]) : []) });
+});
+cv.addEventListener('pointermove', e => {
+  const q = ptr.get(e.pointerId); if (!q || !B) return; const p = toMap(e); q.x = p.x; q.y = p.y;
+  if (!q.drag && Math.hypot(p.x - q.p.x, p.y - q.p.y) > 16 && q.src.size) q.drag = true;
+  if (q.drag) { const t = hitTower(p, 24); if (t && t.owner === q.o && !q.src.has(t.id) && cfg.kind !== 'riddle') { q.src.add(t.id); q.last = t.id; sfx.pick(); } }
+});
+const up = e => {
+  const q = ptr.get(e.pointerId); if (!q) return; ptr.delete(e.pointerId); if (!B || paused || endT || e.type === 'pointercancel') return; const s = P[q.o], p = toMap(e), t = hitTower(p, 44); s.last = clock;
+  if (q.drag) { if (t && !(q.src.size === 1 && q.src.has(t.id))) { const ids = [...q.src].filter(i => i !== t.id); if (ids.length) order(q.o, ids, t.id); } s.sel.clear(); return; }
+  if (!t) { s.sel.clear(); return; }
+  if (q.fresh) { if (s.tapT === t.id && clock - s.tapAt < .4 && cfg.kind !== 'riddle') { B.towers.forEach(k => k.owner === q.o && s.sel.add(k.id)); sfx.pick(); } s.tapT = t.id; s.tapAt = clock; return; }
+  if (s.sel.has(t.id)) { const quick = s.tapT === t.id && clock - s.tapAt < .4; if (quick && cfg.kind !== 'riddle') { B.towers.forEach(k => k.owner === q.o && s.sel.add(k.id)); sfx.pick(); s.tapT = null; } else s.sel.clear(); return; }
+  if (s.sel.size) { order(q.o, s.sel, t.id); s.sel.clear(); }
+};
+cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+for (const n of ['touchmove', 'gesturestart', 'dblclick', 'contextmenu']) document.addEventListener(n, e => { if (n !== 'touchmove' || e.target === cv) e.preventDefault(); }, { passive: false });
+document.addEventListener('pointerdown', e => {
+  wake(); if (!B || paused || endT) return; const f = e.target.closest('[data-fr]'), w = e.target.closest('[data-pw]');
+  if (f) { const [o, i] = f.dataset.fr.split(',').map(Number); setShare(o, i); } if (w) { const o = +w.dataset.pw, was = P[o].arm; power(o); if (P[o].arm || was) aim.set(e.pointerId, { o, was, x: e.clientX, y: e.clientY }); }
+});
+const aim = new Map();
+document.addEventListener('pointermove', e => { const a = aim.get(e.pointerId); if (!a) return; if (Math.hypot(e.clientX - a.x, e.clientY - a.y) > 24) a.drag = true; a.now = toMap(e); });
+for (const n of ['pointerup', 'pointercancel']) document.addEventListener(n, e => {
+  const a = aim.get(e.pointerId); aim.delete(e.pointerId); if (!a || !a.drag || !B || paused || endT || n !== 'pointerup') return;
+  const t = hitTower(toMap(e), 46); if (t) power(a.o, t.id); P[a.o].arm = false;
+});
+function setShare(o, i) { P[o].fr = i; document.querySelectorAll(`[data-fr^="${o},"]`).forEach(b => b.classList.toggle('on', +b.dataset.fr.split(',')[1] === i)); sfx.pick(); }
+
+// ---------- controllers ----------
+const half = () => cfg.kind === 'riddle' || cfg.kind === 'coop';
+const seats = [], held = {};
+function padPlayer(i) { const s = seats.indexOf(i); return s < 0 ? 0 : cfg?.kind === 'coop' ? [1, 4][s] : cfg?.kind === 'versus' ? s + 1 : 1; }
+function pollPads() {
+  if (!navigator.getGamepads) return;
+  for (const g of navigator.getGamepads()) {
+    if (!g) continue; const was = held[g.index] || {}, now = {}; g.buttons.forEach((b, i) => now[i] = b.pressed);
+    const ax = g.axes[0] || 0, ay = g.axes[1] || 0, m = Math.hypot(ax, ay);
+    now.dir = m > .55 ? [ax / m, ay / m] : now[12] ? [0, -1] : now[13] ? [0, 1] : now[14] ? [-1, 0] : now[15] ? [1, 0] : null;
+    const hit = i => now[i] && !was[i]; if (seats.indexOf(g.index) < 0 && seats.length < 2 && Object.values(now).some(v => v === true)) { seats.push(g.index); if (cfg?.kind === 'versus' && S.face) { S.face = false; save(); hud(); } held[g.index] = now; continue; }
+    const press = !!now.dir && (!was.dir || clock - (was.at || 0) > .26); now.at = press ? clock : was.at; held[g.index] = now; const o = padPlayer(g.index);
+    if (!B || paused || endT || !P[o]) { if (hit(0)) { const b = [...document.querySelectorAll('.primary')].pop(); b?.click(); } else if (hit(9) && B && !endT) $('[data-act="resume"]')?.click(); continue; }
+    const s = P[o]; if (hit(9)) { sheetPause(); continue; }
+    if (s.cur < 0 && (press || hit(0))) { s.cur = (B.towers.find(t => t.owner === o) || B.towers[0]).id; continue; } if (s.cur < 0) continue;
+    if (press) { const a = B.towers[s.cur]; let best = null, bs = 1e9; for (const t of B.towers) { if (t === a) continue; const dx = t.x - a.x, dy = t.y - a.y, d = Math.hypot(dx, dy), cs = (dx * now.dir[0] + dy * now.dir[1]) / d; if (cs < .5) continue; const v = d * (2.2 - cs); if (v < bs) { bs = v; best = t; } } if (best) { s.cur = best.id; sfx.pick(); } }
+    const t = B.towers[s.cur];
+    if (hit(0)) { if (s.sel.size && !(s.sel.size === 1 && s.sel.has(t.id))) { order(o, [...s.sel].filter(i => i !== t.id), t.id); s.sel.clear(); } else if (s.sel.size) s.sel.clear(); else if (t.owner === o) { s.sel.add(t.id); sfx.pick(); } else sfx.no(); }
+    if (hit(1)) s.sel.clear(); if (hit(2) && t.owner === o && !B.upgrade(t.id)) sfx.no(); if (hit(3)) power(o, t.id);
+    if (hit(4) && s.fr > 0) setShare(o, half() ? 1 : s.fr - 1); if (hit(5) && s.fr < 3) setShare(o, half() ? 3 : s.fr + 1);
+    if (hit(7) && cfg.kind !== 'riddle') { B.towers.forEach(k => k.owner === o && s.sel.add(k.id)); sfx.pick(); }
+  }
+}
+addEventListener('gamepaddisconnected', e => { const i = seats.indexOf(e.gamepad.index); if (i >= 0) { seats.splice(i, 1); if (B && !paused && !endT) sheetPause(); } });
+
+// ---------- drawing ----------
+const PATH = {}; for (const k in ICON) PATH[k] = new Path2D(ICON[k]); const TPATH = {}; for (const k in TITAN_ART) TPATH[k] = TITAN_ART[k][1].map(([i, d]) => [i, new Path2D(d)]);
+const probe = document.createElement('div'); probe.style.cssText = 'position:fixed;visibility:hidden;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)'; document.body.append(probe);
+function layout() {
+  const w = innerWidth, h = innerHeight; dpr = Math.min(3, devicePixelRatio || 1);
+  for (const k of [cv, bgc]) { k.width = w * dpr; k.height = h * dpr; k.style.width = w + 'px'; k.style.height = h + 'px'; } if (!B) return;
+  const cs = getComputedStyle(probe), st = parseFloat(cs.paddingTop) || 0, sb = parseFloat(cs.paddingBottom) || 0, vs = cfg.kind === 'versus', t = st + (vs ? 84 : 52), b = sb + 88;
+  K = Math.min(w / W, (h - t - b) / (H + 6)); ox = (w - W * K) / 2; oy = t + (h - t - b - H * K) / 2 + 3; ground();
+}
+addEventListener('resize', layout);
+function ground() {
+  const L = cfg.look, w = innerWidth, h = innerHeight; bg.setTransform(dpr, 0, 0, dpr, 0, 0); bg.fillStyle = L.bg; bg.fillRect(0, 0, w, h);
+  const r = rngFrom((cfg.i || 0) * 7 + 5); bg.strokeStyle = L.line; bg.lineWidth = 1.5;
+  for (let j = 0; j < 4; j++) { const x = r() * w, y = h * (j + .3) / 4, a = r() * 6; for (let i = 1; i < 7; i++) { bg.beginPath(); for (let q = 0; q <= 60; q++) { const u = q / 60 * Math.PI * 2, R = i * 24 * (1 + .22 * Math.sin(u * 2 + a) + .13 * Math.sin(u * 3 - a * 2)); bg.lineTo(x + Math.cos(u) * R * 1.3, y + Math.sin(u) * R); } bg.stroke(); } }
+  const boss = B.titan[2] && !human(2) ? B.titan[2] : null; if (boss) { bg.save(); bg.translate(w / 2 - 150, oy + 10); bg.scale(3, 3); for (const [i, d] of TPATH[boss]) { bg.fillStyle = i === 1 ? L.line : i ? L.line : L.bg; bg.globalAlpha = i ? 1 : .85; bg.fill(d); } bg.restore(); }
+  bg.translate(ox, oy); bg.scale(K, K);
+  for (const k of B.rocks) { const q = rngFrom(k.x * 9 + k.y | 0); for (const [dx, s] of [[-.5, .75], [.5, .7], [0, 1.1]]) { const x = k.x + dx * k.r, y = k.y + k.r * (.55 + q() * .15), a = k.r * s, t = y - a * 1.7, m = x + (q() - .5) * a * .3; bg.beginPath(); bg.moveTo(x - a * .8, y); bg.lineTo(m, t); bg.lineTo(x + a * .8, y); bg.fillStyle = shade(L.line, .82); bg.fill(); bg.beginPath(); bg.moveTo(m, t); bg.lineTo(x + a * .8, y); bg.lineTo(m + a * .12, y); bg.fillStyle = shade(L.line, .66); bg.fill(); } }
+}
+const FONT = 'ui-rounded,-apple-system,system-ui,sans-serif';
+function text(s, x, y, size, col, rot) { c.save(); c.translate(x, y); if (rot) c.rotate(Math.PI); c.font = `800 ${size}px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = col; c.fillText(s, 0, 1); c.restore(); }
+function tower(t) {
+  const [m, d] = PCOL[t.owner], h = 24 + 9 * (t.lvl - 1), rw = 21 + t.lvl, y0 = t.y + 14, top = y0 - h, bump = 1 + .16 * Math.sin(Math.min(1, t.pop) * Math.PI), over = flipped();
+  c.save(); c.translate(t.x, y0); c.scale(bump, bump); c.translate(-t.x, -y0);
+  c.fillStyle = '#1d273822'; c.beginPath(); c.ellipse(t.x + 4, y0 + 3, rw + 5, 9, 0, 0, 7); c.fill();
+  c.fillStyle = m; c.beginPath(); c.ellipse(t.x, y0, rw, 7.5, 0, 0, Math.PI); c.lineTo(t.x - rw, top); c.lineTo(t.x + rw, top); c.closePath(); c.fill();
+  c.fillStyle = d; c.beginPath(); c.moveTo(t.x + rw * .55, y0 + 6); c.quadraticCurveTo(t.x + rw, y0 + 4, t.x + rw, y0); c.lineTo(t.x + rw, top); c.lineTo(t.x + rw * .55, top); c.fill();
+  c.fillStyle = m; for (let i = 0; i < 5; i++) c.fillRect(t.x - rw + i * (rw * 2 - 7) / 4, top - 6, 7, 7);
+  c.fillStyle = d; c.beginPath(); c.ellipse(t.x, top + .5, rw, 5, 0, 0, 7); c.fill();
+  c.save(); c.translate(t.x - 13, top - 25); c.scale(1.08, 1.08); c.fillStyle = t.owner ? d : '#4f5767'; c.fill(PATH[t.type], 'evenodd'); c.restore();
+  const n = Math.floor(t.n + 1e-6); text(n, t.x - 1, y0 - h / 2 + 4, n > 99 ? 15 : 18, '#fff'); if (over) text(n, t.x, top - 36, 15, t.owner ? d : '#4f5767', true);
+  for (let i = 1; i < t.lvl; i++) { c.fillStyle = '#fff'; c.beginPath(); c.arc(t.x - 4 * (t.lvl - 2) + (i - 1) * 8, y0 + 3.5, 2, 0, 7); c.fill(); }
+  c.restore();
+  if (t.shield > B.t) { c.strokeStyle = '#7b6b57'; c.lineWidth = 4; c.setLineDash([14, 6]); c.lineDashOffset = clock * 20; c.beginPath(); c.arc(t.x, t.y - 6, 38, 0, 7); c.stroke(); c.setLineDash([]); }
+}
+function unit(u) {
+  const s = u.reborn ? .8 : 1, x = u.x, y = u.y; c.beginPath();
+  if (u.type === 'g') { const f = Math.sin(clock * 14 + u.ph) * 3; c.moveTo(x - 6, y - f); c.lineTo(x, y - 2); c.lineTo(x + 6, y - f); c.lineTo(x, y + 4); }
+  else if (u.type === 'm') c.rect(x - 4.5, y - 5, 9, 10);
+  else if (u.type === 'p') { c.moveTo(x, y - 7 * s); c.quadraticCurveTo(x + 6 * s, y + 1, x, y + 5 * s); c.quadraticCurveTo(x - 6 * s, y + 1, x, y - 7 * s); }
+  else { const b = Math.abs(Math.sin(clock * 9 + u.ph)) * 2; c.arc(x, y - b, 3.7, 0, 7); if (u.type === 'f') { c.moveTo(x - 4, y - 3 - b); c.lineTo(x - 4.5, y - 7.500 - b); c.lineTo(x - 1, y - 4 - b); c.moveTo(x + 4, y - 3 - b); c.lineTo(x + 4.5, y - 7.500 - b); c.lineTo(x + 1, y - 4 - b); } }
+  c.fill();
+}
+function arrow(a, x, y, col, bad) {
+  const d = Math.hypot(x - a.x, y - a.y); if (d < 24) return; const ux = (x - a.x) / d, uy = (y - a.y) / d; c.strokeStyle = c.fillStyle = bad ? '#a93621' : col; c.globalAlpha = .75; c.lineWidth = 5; c.lineCap = 'round'; if (bad) c.setLineDash([3, 11]);
+  c.beginPath(); c.moveTo(a.x + ux * 24, a.y + uy * 24); c.lineTo(x - ux * 14, y - uy * 14); c.stroke(); c.setLineDash([]); c.beginPath(); c.moveTo(x, y); c.lineTo(x - ux * 15 - uy * 9, y - uy * 15 + ux * 9); c.lineTo(x - ux * 15 + uy * 9, y - uy * 15 - ux * 9); c.fill(); c.globalAlpha = 1;
+}
+function draw() {
+  c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); c.setTransform(dpr * K, 0, 0, dpr * K, dpr * ox, dpr * oy);
+  for (const t of B.towers) if (t.type === 's' && t.owner) { c.strokeStyle = PCOL[t.owner][0]; c.globalAlpha = .35; c.lineWidth = 1.5; c.setLineDash([4, 6]); c.beginPath(); c.arc(t.x, t.y, TYPES.s.range, 0, 7); c.stroke(); c.setLineDash([]); c.globalAlpha = 1; }
+  for (const o in P) { for (const i of P[o].sel) { const t = B.towers[i]; if (t.owner !== +o) { P[o].sel.delete(i); continue; } ring(t, PCOL[o][0], 34); } if (P[o].cur >= 0) { const t = B.towers[P[o].cur]; ring(t, PCOL[o][1], 40 + Math.sin(clock * 6) * 2, true); for (const i of P[o].sel) if (i !== t.id) arrow(B.towers[i], t.x, t.y, PCOL[o][0], B.blocked(B.towers[i], t)); } if (P[o].arm) for (const t of B.towers) if (t.owner && (TITANS[B.titan[o]].target === 'own') === B.friends(t.owner, +o)) ring(t, PCOL[o][1], 40 + Math.sin(clock * 8) * 3, true); }
+  for (const a of aim.values()) if (a.drag && a.now && P[a.o]) { const t = hitTower(a.now, 46), x = t ? t.x : a.now.x, y = t ? t.y - 5 : a.now.y; c.fillStyle = PCOL[a.o][0]; c.globalAlpha = .35; c.beginPath(); c.arc(x, y, t ? 42 : 24, 0, 7); c.fill(); c.globalAlpha = 1; }
+  for (const q of ptr.values()) if (q.drag) { const t = hitTower(q, 44); for (const i of q.src) { const a = B.towers[i]; if (a.owner !== q.o) { q.src.delete(i); continue; } ring(a, PCOL[q.o][0], 34); if (t && t.id === i) continue; arrow(a, t ? t.x : q.x, t ? t.y : q.y, PCOL[q.o][0], t && B.blocked(a, t)); } }
+  for (const o of B.owners) { c.fillStyle = PCOL[o][1]; const slow = B.slow[o] > B.t; if (slow) c.globalAlpha = .55; for (const u of B.units) if (u.o === o && u.d > 0) unit(u); c.globalAlpha = 1; }
+  for (const t of [...B.towers].sort((a, b) => a.y - b.y)) tower(t);
+  for (const o in P) { const k = chipOf(+o); if (!k || [...ptr.values()].some(q => q.drag)) continue; c.fillStyle = '#fff'; c.beginPath(); c.arc(k.x, k.y, 21, 0, 7); c.fill(); c.lineWidth = 3; c.strokeStyle = PCOL[o][0]; c.stroke(); const rot = flipped() && +o === 2; c.save(); c.translate(k.x, k.y); if (rot) c.rotate(Math.PI); c.fillStyle = PCOL[o][1]; c.beginPath(); c.moveTo(0, -14); c.lineTo(8, -5); c.lineTo(3, -5); c.lineTo(3, 0); c.lineTo(-3, 0); c.lineTo(-3, -5); c.lineTo(-8, -5); c.fill(); text('-' + B.upgradeCost(k.t), 0, 8, 13, PCOL[o][1]); c.restore(); }
+  for (const f of fx) { const a = f.life / f.max; c.globalAlpha = a; if (f.k === 'ring') { c.strokeStyle = f.col; c.lineWidth = 5 * a; c.beginPath(); c.arc(f.x, f.y, f.r * (1 - a) + 14, 0, 7); c.stroke(); } else if (f.k === 'dot') { c.fillStyle = f.col; c.beginPath(); c.arc(f.x + f.vx * (1 - a), f.y + f.vy * (1 - a), 3 * a + .5, 0, 7); c.fill(); } else if (f.k === 'ray') { c.strokeStyle = f.col; c.lineWidth = 2.5; c.beginPath(); c.moveTo(f.x, f.y - 24); c.lineTo(f.x2, f.y2); c.stroke(); } else if (f.k === 'titan') { c.save(); c.globalAlpha = Math.min(1, a * 1.6) * .55; const s = 2.6 + (1 - a) * .5; c.translate(f.x - 50 * s, f.y - 50 * s); c.scale(s, s); const [m, L] = [TITAN_ART[f.t][0], TPATH[f.t]], T = [m, shade(m, .62), '#fff6dc']; for (const [i, d] of L) { c.fillStyle = T[i]; c.fill(d); } c.restore(); } }
+  c.globalAlpha = 1;
+  if (cfg.kind === 'camp' && cfg.i === 0 && !B.stats[1].marches && !ptr.size) { const a = B.towers[0], b = B.towers[1], f = (clock % 1.8) / 1.4, k = Math.min(1, f), x = a.x + (b.x - a.x) * k, y = a.y + (b.y - a.y) * k; ring(a, PCOL[1][0], 34); arrow(a, x, y, PCOL[1][0]); c.fillStyle = '#1d2738cc'; c.beginPath(); c.arc(x, y + 6, 13, 0, 7); c.fill(); }
+}
+function ring(t, col, r, dash) { c.strokeStyle = col; c.lineWidth = 4; if (dash) c.setLineDash([10, 7]); c.beginPath(); c.arc(t.x, t.y - 5, r, 0, 7); c.stroke(); c.setLineDash([]); }
+function effects() {
+  for (const e of B.fx) {
+    const col = PCOL[e.o]?.[0]; const R = (r, m, cl = col) => fx.push({ k: 'ring', x: e.x, y: e.y, r, life: m, max: m, col: cl }), D = (n, cl = col) => { for (let i = 0; i < n; i++) { const a = Math.random() * 7, v = 14 + Math.random() * 26; fx.push({ k: 'dot', x: e.x, y: e.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: .45, max: .45, col: cl }); } };
+    if (e.k === 'take') { R(46, .5); D(12); if (human(e.o)) sfx.take(); else if (human(e.was)) sfx.lose(); } else if (e.k === 'hit') { if (fx.length < 160) D(1, PCOL[e.o || 0][0]); if (clock - sinceHit > .07) { sinceHit = clock; sfx.hit(); } } else if (e.k === 'up') { R(40, .5); if (human(e.o)) sfx.up(); }
+    else if (e.k === 'ray') fx.push({ ...e, col, life: .18, max: .18 }); else if (e.k === 'stone' || e.k === 'die') D(3, '#737b8b'); else if (e.k === 'cast') { const g = TITANS[e.titan].target; fx.push({ k: 'titan', t: e.titan, x: g ? e.x : W / 2, y: g ? e.y - 20 : H / 2, life: 1.3, max: 1.3 }); sfx.cast(); if (!g || true) R(120, .8, TITAN_ART[e.titan][0]); }
+  } B.fx.length = 0;
+}
+let lastT = 0, acc = 0;
+function frame(now) {
+  requestAnimationFrame(frame); const dt = Math.min(.1, (now - lastT) / 1000 || 0); lastT = now; clock += dt; pollPads(); if (!B) return;
+  if (!paused) {
+    acc += dt * speedUp * (cfg.kind === 'riddle' ? 3 : 1); const st = 1 / 40; while (acc >= st) { acc -= st; B.step(st); for (const a of ai) a.tick(B); } effects();
+    if (!endT) { const lost = cfg.kind === 'riddle' ? marches >= RIDDLES[cfg.i].k && !B.units.length && B.winner === null : B.winner === null && Object.keys(P).every(o => !B.towers.some(t => t.owner === +o) && !B.units.some(u => u.o === +o)); if (B.winner !== null || lost) { endT = clock; S.hold = null; } }
+    if (endT && clock - endT > .9) { finish(); }
+  }
+  for (const f of fx) f.life -= dt; fx = fx.filter(f => f.life > 0); if ((hudT -= dt) < 0) { hudT = .12; hudTick(); } draw();
+}
+
+// ---------- screens ----------
+const ui = h => { $('#ui').innerHTML = h; }, sheet = h => { const d = document.createElement('div'); d.className = 'sheet'; d.innerHTML = `<div>${h}</div>`; $('#ui').append(d); };
+const head = (t, back = 'home', extra = '') => `<div class="top"><button class="back" data-act="${back}" aria-label="Back">‹</button><h2>${t}</h2>${extra}</div>`;
+const starRow = n => [0, 1, 2].map(i => i < n ? '★' : '☆').join('');
+const link = (act, ic, t, d, extra = '') => `<button class="btn link" data-act="${act}"><span>${ic}</span><span>${t}<small>${d}</small></span>${extra}</button>`;
+function skyline() {
+  const T = (x, y, h, w, col, dk, k) => `<g><path fill="${col}" d="M${x - w} ${y}V${y - h}h${w * 2}V${y}Z"/><path fill="${dk}" d="M${x + w * .5} ${y}V${y - h}h${w * .5}V${y}Z"/>${[0, 1, 2].map(i => `<rect x="${x - w + i * (w * 2 - 8) / 2}" y="${y - h - 7}" width="8" height="8" fill="${col}"/>`).join('')}<g transform="translate(${x - 15} ${y - h - 38}) scale(1.25)"><path fill="${dk}" fill-rule="evenodd" d="${ICON[k]}"/></g></g>`;
+  return `<svg class="art" viewBox="0 0 400 250" height="215" width="100%" aria-hidden="true"><g transform="translate(90 0) scale(2.2)" opacity=".5">${TITAN_ART.dawn[1].map(([i, d]) => `<path fill="${['#dcebe2', '#c0d9cb', '#fff'][i]}" d="${d}"/>`).join('')}</g><ellipse cx="200" cy="236" rx="200" ry="14" fill="#c5dccf"/>${T(60, 236, 62, 24, ...PCOL[1], 'f')}${T(135, 238, 96, 26, ...PCOL[1], 'g')}${T(212, 236, 48, 24, ...PCOL[0], 'h')}${T(282, 238, 110, 27, ...PCOL[2], 'm')}${T(352, 236, 70, 24, ...PCOL[2], 'p')}</svg>`;
+}
+const SC = {
+  home() {
+    if (B) leave(); const i = nextLevel(), done = Object.keys(S.stars).length >= 30;
+    ui(`<div class="screen" id="home"><div class="top"><button class="back" data-act="menu" aria-label="All games">‹</button><b style="flex:1">All games</b><button class="ic" data-act="snd">${S.snd ? 'Sound on' : 'Sound off'}</button></div>
+      <h1>Titan Towers</h1>${skyline()}
+      ${S.hold ? `<button class="btn primary" data-act="resumeHold">Resume your battle</button>` : `<button class="btn primary" data-act="level:${i}">${done ? 'Replay the final battle' : `${i ? 'Continue' : 'Start'}: ${LEVELS[i].n}`}</button>`}
+      ${link('campaign', icon('f', PCOL[1][1], 28), 'Campaign', '30 battles, 5 Titans to defeat', `<span class="stars">★ ${earned()}</span>`)}
+      ${link('two', icon('g', PCOL[4][1], 28), 'Two players', 'Duel or team up on this phone')}
+      ${link('ascent', icon('p', PCOL[2][1], 28), 'Ascent', S.run ? `Climbing: floor ${S.run.floor}` : 'Endless climb. How high can you get?', S.best ? `<b>Best ${S.best}</b>` : '')}
+      ${link('riddles', icon('s', PCOL[3][1], 28), 'Riddles', 'Take every tower in a set number of marches', `<b>${Object.keys(S.rid).length}/${RIDDLES.length}</b>`)}
+      ${link('guide', icon('m', PCOL[0][1], 28), 'How to play', 'Creatures, Titans and controls')}</div>`);
+  },
+  campaign() {
+    const now = nextLevel();
+    ui(`<div class="screen">${head('Campaign', 'home', `<button class="ic stars" data-act="upgrades">★ ${purse()} to spend</button>`)}${REALMS.map((r, a) => `<div class="realm" style="background:${shade(r.bg, .95)}"><div class="row"><div style="flex:1"><h3>${r.name}</h3><p style="font-size:15px">${r.story}</p></div>${S.stars[a * 6 + 5] ? titanSvg(r.boss, 62) : ''}</div><div class="nodes">${[0, 1, 2, 3, 4, 5].map(j => { const i = a * 6 + j; return `<button class="node ${i === now ? 'now' : ''}" data-act="level:${i}" ${unlocked(i) ? '' : 'disabled'} aria-label="${LEVELS[i].n}">${j === 5 ? titanSvg(r.boss, 34) : i + 1}<small>${S.crowns[i] ? '♛' : ''}${S.stars[i] ? '★'.repeat(bits(S.stars[i])) : ''}</small></button>`; }).join('')}</div></div>`).join('')}</div>`);
+    document.querySelector('.node.now')?.scrollIntoView({ block: 'center' });
+  },
+  level(i) {
+    i = +i; if (!document.querySelector('.screen')) SC.campaign(); const L = LEVELS[i], T = [...new Set(parseMap(L.m).towers.map(t => t.type))], old = new Set(LEVELS.slice(0, i).flatMap(l => parseMap(l.m).towers.map(t => t.type))), fresh = T.filter(k => !old.has(k)), b = S.stars[i] || 0, boss = i % 6 === 5 ? TITANS[REALMS[i / 6 | 0].boss] : null, m = PARS[i];
+    document.querySelectorAll('.sheet').forEach(e => e.remove());
+    sheet(`<div class="row"><h2 style="flex:1">${L.n}</h2><button class="back" style="background:#e6eaf0" data-act="close" aria-label="Close">✕</button></div>${boss ? `<div class="card">${titanSvg(REALMS[i / 6 | 0].boss, 60)}<div><h3>${boss.name}, ${boss.of}</h3><p>Uses ${boss.power}. Win to make this power yours.</p></div></div>` : ''}${L.tip ? `<p>${L.tip}</p>` : ''}
+      ${fresh.map(k => `<div class="card">${icon(k, PCOL[1][1], 34)}<div><h3>${TYPES[k].place}: ${TYPES[k].unit}s</h3><p>${TYPES[k].info}</p></div></div>`).join('')}
+      <div><p><span class="stars">${b & 1 ? '★' : '☆'}</span> Win the battle</p><p><span class="stars">${b & 2 ? '★' : '☆'}</span> Win within ${m / 60 | 0}:${String(m % 60).padStart(2, '0')}</p><p><span class="stars">${b & 4 ? '★' : '☆'}</span> Never lose a tower</p></div>
+      ${i >= 3 ? titanPick('titan', S.titan, true) : ''}
+      <button class="btn primary" data-act="fight:${i}">Fight</button><button class="btn" data-act="brutal:${i}">Brutal${S.crowns[i] ? ' ♛ won' : ': tougher enemy, wins a crown'}</button>`);
+  },
+  upgrades() {
+    ui(`<div class="screen">${head('Upgrades', 'campaign', `<b class="stars">★ ${purse()}</b>`)}<p>Stars from battles and riddles make you stronger in the campaign. Resetting is free.</p>${UPGRADES.map(u => { const r = S.up[u.k] || 0; return `<div class="card"><div><h3>${u.name}</h3><p>${u.info} per rank</p><div class="pips">${[0, 1, 2, 3, 4].map(i => `<i class="${i < r ? 'on' : ''}"></i>`).join('')}</div></div><button class="btn ${r < 5 && purse() > r ? 'primary' : ''}" style="width:84px" data-act="buy:${u.k}" ${r >= 5 || purse() < r + 1 ? 'disabled' : ''}>${r >= 5 ? 'Max' : '★ ' + (r + 1)}</button></div>`; }).join('')}<button class="btn" data-act="respec">Reset upgrades</button></div>`);
+  },
+  riddles() {
+    ui(`<div class="screen">${head('Riddles')}<p>Nothing grows and nobody fights back. Take every tower before you run out of marches. Each riddle is worth a star.</p><div class="nodes">${RIDDLES.map((r, i) => `<button class="node" data-act="riddle:${i}" ${i < Object.keys(S.rid).length + 3 || S.rid[i] ? '' : 'disabled'}>${i + 1}<small>${S.rid[i] ? '★' : ''}</small></button>`).join('')}</div></div>`);
+  },
+  ascent() {
+    const r = S.run;
+    ui(`<div class="screen">${head('Ascent')}<p>Every floor is a new battlefield and a stronger rival. Choose a blessing after each win. You may lose once. The second loss ends the climb. Campaign upgrades do not count here.</p>${titanPick('titan', S.titan, true)}${r ? `<div class="card"><div><h3>Floor ${r.floor}</h3><p>${r.lives === 2 ? 'You can still lose once' : 'One loss ends the climb'}${r.boons.length ? '. ' + r.boons.map(i => BOONS[i].name).join(', ') : ''}</p></div></div>` : ''}<button class="btn primary" data-act="climb">${r ? 'Continue climbing' : 'Start climbing'}</button>${r ? '<button class="btn" data-act="newrun">Start over from floor 1</button>' : ''}${S.best ? `<p style="text-align:center">Best floor: <b>${S.best}</b></p>` : ''}</div>`);
+  },
+  two(tab = SC.tab || 'vs') {
+    SC.tab = tab; const v = S.vs, k = S.co, seg = (key, list, cur) => `<div class="seg">${list.map(([a, t]) => `<button class="${a === cur ? 'on' : ''}" data-act="${key}:${a}">${t}</button>`).join('')}</div>`, pads = seats.length;
+    ui(`<div class="screen">${head('Two players')}${seg('two', [['vs', 'Duel'], ['co', 'Team up']], tab)}${tab === 'vs' ? `<p>The phone lies flat between you. Blue plays from the bottom, red from the top. The map is a perfect mirror. Drag to march. When your Titan glows, tap it, or drag it onto a tower if its power needs a target.</p><h3 style="color:var(--p1)">Blue’s Titan</h3>${titanPick('vsa', v.a)}<h3 style="color:var(--p2)">Red’s Titan</h3>${titanPick('vsb', v.b)}<h3>Battlefield</h3>${seg('size', [[7, 'Small'], [9, 'Medium'], [13, 'Large']], v.size)}<h3>Head start (faster breeding)</h3>${seg('hand', [[-30, 'Blue +30%'], [0, 'Even'], [30, 'Red +30%']], v.hand)}<h3>Seats</h3>${seg('face', [[1, 'Face to face'], [0, 'Side by side']], S.face ? 1 : 0)}<p style="text-align:center">Blue ${S.score[0]} : ${S.score[1]} Red</p>` : `<p>Blue and green share one army of allies against red. Send troops to your partner’s towers to help.</p><h3 style="color:var(--p1)">Blue’s Titan</h3>${titanPick('coa', k.a)}<h3 style="color:var(--p4)">Green’s Titan</h3>${titanPick('cob', k.b)}<h3>Enemy</h3>${seg('hard', [[0, 'Fair'], [1, 'Hard'], [2, 'Brutal']], k.hard)}`}<button class="btn primary" data-act="${tab === 'vs' ? 'duel' : 'team'}">Play</button><p style="text-align:center">${pads ? `${pads} controller${pads > 1 ? 's' : ''} ready` : 'Touch works on its own. To use PS5 controllers, pair them and press any button.'}</p></div>`);
+  },
+  guide() {
+    ui(`<div class="screen">${head('How to play')}<div class="card"><div><h3>Touch</h3><p>Drag from your tower to a target. Drag through several of your towers to send them together. Or tap your tower, then the target (in a duel, always drag to attack). Double tap your tower to select them all.</p></div></div><div class="card"><div><h3>Raise towers</h3><p>Tap your tower, then the arrow. It costs troops, but taller towers breed faster, hold more and defend better.</p></div></div><div class="card"><div><h3>Changing shape</h3><p>Troops become the creature of the tower they enter. Fauns marched into a Quarry leave as golems.</p></div></div>${Object.entries(TYPES).map(([k, t]) => `<div class="card">${icon(k, PCOL[1][1], 34)}<div><h3>${t.place}: ${t.unit}s</h3><p>${t.info}</p></div></div>`).join('')}<h2>Titans</h2><p>Fighting fills your Titan’s ring. When it glows, tap it. If the power needs a target, tap a tower next, or drag the Titan onto one.</p>${TITAN_KEYS.map(k => `<div class="card">${titanSvg(k, 54)}<div><h3>${TITANS[k].name}: ${TITANS[k].power}</h3><p>${TITANS[k].info}</p></div></div>`).join('')}<div class="card"><div><h3>PS5 controller in battle</h3><p>Stick: move. Cross: select, then send. Circle: cancel. Square: raise tower. Triangle: Titan power. L1 and R1: how many to send. R2: select all. Options: pause.</p></div></div><p>After four minutes every attack slowly gets stronger, so battles always end.</p></div>`);
+  },
+};
+function titanPick(key, cur, locked) { return `<div><div class="titans">${TITAN_KEYS.map(k => `<button class="${k === cur ? 'on' : ''}" data-act="${key}:${k}" ${locked && !hasTitan(k) ? 'disabled' : ''} aria-label="${TITANS[k].name}">${titanSvg(k)}</button>`).join('')}</div><p style="font-size:15px;margin-top:6px"><b>${TITANS[cur].name}, ${TITANS[cur].power}.</b> ${TITANS[cur].info}</p></div>`; }
+function sheetPause() { if (!B || endT) return; paused = true; ptr.clear(); document.querySelectorAll('.sheet').forEach(e => e.remove()); sheet(`<h2>Paused</h2><button class="btn primary" data-act="resume">Resume</button><button class="btn" data-act="again">Restart</button><button class="btn" data-act="snd">${S.snd ? 'Sound on' : 'Sound off'}</button><button class="btn" data-act="quit">Leave battle</button>`); }
+function finish() {
+  paused = true; const g = cfg, k = g.kind, me = B.winner === 1; let h = '';
+  if (k === 'versus') { const w = B.winner; S.score[w - 1]++; sfx.win(); const s = `<h2 style="color:${colorOf(w)};text-align:center;font-size:34px">${w === 1 ? 'Blue' : 'Red'} wins</h2><p style="text-align:center">Blue ${S.score[0]} : ${S.score[1]} Red</p>`; h = (S.face ? `<div style="transform:rotate(180deg)">${s}</div>` : '') + s + `<button class="btn primary" data-act="duel">New battlefield</button><button class="btn" data-act="again">Same battlefield</button><button class="btn" data-act="two">Change setup</button>`; }
+  else if (k === 'coop') { h = `<h2>${me ? 'You won together' : 'Red holds the land'}</h2><p>Blue took ${B.stats[1].taken} towers. Green took ${B.stats[4].taken}.</p><button class="btn primary" data-act="${me ? 'team' : 'again'}">${me ? 'New battlefield' : 'Try again'}</button><button class="btn" data-act="two">Change setup</button>`; me ? sfx.win() : sfx.fail(); }
+  else if (k === 'riddle') { if (me) { S.rid[g.i] = 1; sfx.win(); h = `<div class="big"><b>★</b></div><h2 style="text-align:center">Solved</h2>${g.i < RIDDLES.length - 1 ? `<button class="btn primary" data-act="riddle:${g.i + 1}">Next riddle</button>` : ''}<button class="btn" data-act="riddles">All riddles</button>`; } else { sfx.fail(); h = `<h2>Out of marches</h2><button class="btn primary" data-act="undoEnd">Undo last march</button><button class="btn" data-act="again">Start over</button><button class="btn" data-act="riddles">All riddles</button>`; } }
+  else if (k === 'ascent') {
+    const r = S.run; if (me) { sfx.win(); S.best = Math.max(S.best, r.floor); if (!r.offer) { const pool = BOONS.map((_, i) => i).sort(() => Math.random() - .5); r.offer = pool.slice(0, 3); } h = boonSheet(); }
+    else { sfx.fail(); if (--r.lives > 0) h = `<h2>Floor ${r.floor} pushed you back</h2><p>That was your spare loss. The next one ends the climb.</p><button class="btn primary" data-act="climb">Try this floor again</button><button class="btn" data-act="home">Home</button>`; else { h = `<h2>The climb ends on floor ${r.floor}</h2><p>Best floor cleared: ${S.best}</p><button class="btn primary" data-act="newrun">Climb again</button><button class="btn" data-act="home">Home</button>`; S.run = null; } }
+  } else if (me) {
+    const i = g.i, first = !S.stars[i], b = 1 | (B.t <= PARS[i] ? 2 : 0) | (B.stats[1].lost ? 0 : 4); S.stars[i] = (S.stars[i] || 0) | b; if (g.brutal) S.crowns[i] = 1; sfx.win(); const boss = i % 6 === 5 && first ? REALMS[i / 6 | 0].boss : null; if (boss) S.titan = boss;
+    h = `<div class="big">${[1, 2, 4].map(x => b & x ? '<b>★</b>' : '★').join('')}</div><h2 style="text-align:center">${g.brutal ? 'Brutal victory ♛' : 'Victory'}</h2><p style="text-align:center">${B.t / 60 | 0}:${String(B.t % 60 | 0).padStart(2, '0')}, towers taken: ${B.stats[1].taken}, lost: ${B.stats[1].lost}</p>${boss ? `<div class="card">${titanSvg(boss, 64)}<div><h3>${TITANS[boss].name} joins you</h3><p>${TITANS[boss].power}: ${TITANS[boss].info}</p></div></div>` : ''}${i === 29 && first ? '<p>The Titans sleep again. Brutal battles, the Ascent and the riddles are still waiting.</p>' : ''}${i < 29 ? `<button class="btn primary" data-act="nextl:${i + 1}">Next: ${LEVELS[i + 1].n}</button>` : ''}${purse() > 0 ? `<button class="btn" data-act="upgrades">Upgrade (★ ${purse()})</button>` : ''}<div class="row"><button class="btn" data-act="again">Replay</button><button class="btn" data-act="campaign">Map</button></div>`;
+  } else { sfx.fail(); h = `<h2>Your towers have fallen</h2><p>${['Raise a rear tower early. It pays for itself.', 'Strike a tower right after its army marches out.', 'Send from several towers at once, so the attack lands together.', 'Take cheap towers first, then crowd the front.'][Math.random() * 4 | 0]}</p><button class="btn primary" data-act="again">Try again</button>${purse() > 0 ? `<button class="btn" data-act="upgrades">Upgrade (★ ${purse()})</button>` : ''}<button class="btn" data-act="campaign">Map</button>`; }
+  save(); sheet(h);
+}
+const boonSheet = () => `<h2>Floor ${S.run.floor} cleared</h2><p>Choose a blessing for the climb.</p>${S.run.offer.map(i => `<button class="btn link" data-act="boon:${i}"><span class="stars">★</span><span>${BOONS[i].name}<small>${BOONS[i].info}</small></span></button>`).join('')}`;
+const seed = () => (Math.random() * 1e6 | 0) + 1;
+const ACT = {
+  menu() { save(); location.href = '../../index.html'; }, close() { document.querySelector('.sheet')?.remove(); },
+  snd(_, el) { S.snd = !S.snd; save(); wake(); el.textContent = S.snd ? 'Sound on' : 'Sound off'; },
+  'fight': i => start({ kind: 'camp', i: +i, seed: seed() }), brutal: i => start({ kind: 'camp', i: +i, brutal: true, seed: seed() }), riddle: i => start({ kind: 'riddle', i: +i }),
+  nextl(i) { leave(); SC.campaign(); SC.level(i); },
+  duel: () => start({ kind: 'versus', seed: seed() }), team: () => start({ kind: 'coop', seed: seed() }),
+  climb() { if (S.run?.offer) { if (B) leave(); ui('<div class="screen"></div>'); sheet(boonSheet()); return; } if (!S.run) S.run = { floor: 1, lives: 2, boons: [], seed: seed() }; start({ kind: 'ascent', seed: seed() }); },
+  newrun() { S.run = null; ACT.climb(); }, boon(i) { const r = S.run; if (!r?.offer) return; r.boons.push(+i); r.offer = null; r.floor++; save(); ACT.climb(); },
+  pause: sheetPause, resume() { document.querySelector('.sheet')?.remove(); paused = false; }, again() { const { look, ...g } = cfg; start(g); }, quit() { const k = cfg.kind; S.hold = null; save(); leave(); SC[k === 'camp' ? 'campaign' : k === 'riddle' ? 'riddles' : k === 'ascent' ? 'ascent' : 'two'](); },
+  resumeHold() { const h = S.hold; try { start(h.g, h); } catch { S.hold = null; SC.home(); } },
+  speed(_, el) { speedUp = speedUp === 1 ? 2 : 1; el.textContent = speedUp + 'x'; }, undo, undoEnd() { document.querySelector('.sheet')?.remove(); paused = false; undo(); },
+  buy(k) { const r = S.up[k] || 0; if (r < 5 && purse() >= r + 1) { S.up[k] = r + 1; sfx.up(); save(); keep(SC.upgrades); } }, respec() { S.up = {}; save(); keep(SC.upgrades); },
+  titan(k, el) { S.titan = k; save(); const box = el.closest('.titans').parentNode; box.outerHTML = titanPick('titan', k, true); },
+  vsa(k) { S.vs.a = k; save(); keep(SC.two); }, vsb(k) { S.vs.b = k; save(); keep(SC.two); }, coa(k) { S.co.a = k; save(); keep(SC.two); }, cob(k) { S.co.b = k; save(); keep(SC.two); },
+  size(v) { S.vs.size = +v; save(); keep(SC.two); }, hand(v) { S.vs.hand = +v; save(); keep(SC.two); }, face(v) { S.face = v === '1'; save(); keep(SC.two); }, hard(v) { S.co.hard = +v; save(); keep(SC.two); },
+};
+function keep(f) { const y = $('.screen')?.scrollTop || 0; f(); const s = $('.screen'); if (s) s.scrollTop = y; }
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]'); if (!el || el.disabled) return; const [a, v] = el.dataset.act.split(':'); wake(); if (el.closest('.hud') && paused) return; sfx.pick();
+  if (ACT[a]) ACT[a](v, el); else if (SC[a]) { if (B) leave(); SC[a](v); }
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if (B && !paused) sheetPause(); hold(); } else lastT = performance.now(); });
+addEventListener('pagehide', hold); setInterval(() => { if (B && !paused) hold(); }, 5000);
+layout(); SC.home(); requestAnimationFrame(frame);
+</script>
+</body></html>

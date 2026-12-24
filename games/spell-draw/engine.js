@@ -1,0 +1,216 @@
+/* Duel rules and rival brains. No drawing or sound in here, so it can be simulated. */
+(function (root) {
+  'use strict';
+  // dmg = damage and also how strong the shot is when two shots collide. fly = seconds to cross the arena.
+  const SPELLS = {
+    spark:   { name: 'Spark',    cost: 1, dmg: 3,  fly: 1.0, draw: 0.3,  color: '#ffd23f', tip: 'Quick poke. Swipe a straight line.' },
+    ember:   { name: 'Ember',    cost: 2, dmg: 7,  fly: 1.7, draw: 0.5,  color: '#ff6b35', tip: 'Fireball that keeps burning. Melts Frost.' },
+    ward:    { name: 'Ward',     cost: 2, dmg: 0,  fly: 0,   draw: 0.65, color: '#2ec4b6', tip: 'Bubble that stops one spell. Big spells push half through.' },
+    frost:   { name: 'Frost',    cost: 2, dmg: 6,  fly: 1.9, draw: 0.5,  color: '#4cc9f0', tip: 'Slows your rival’s mana. Cracks Boulder.' },
+    boulder: { name: 'Boulder',  cost: 4, dmg: 24, fly: 3.0, draw: 0.85, color: '#c98b5a', tip: 'Slow and heavy. Grounds Thunder.' },
+    thunder: { name: 'Thunder',  cost: 3, dmg: 12, fly: 1.1, draw: 0.75, color: '#ffe95c', tip: 'Very fast. Scatters Ember.' },
+    mirror:  { name: 'Mirror',   cost: 3, dmg: 0,  fly: 0,   draw: 0.8,  color: '#f78fd0', tip: 'For a moment, any spell bounces back harder.' },
+    mend:    { name: 'Mend',     cost: 3, dmg: 0,  fly: 0,   draw: 0.9,  color: '#7bd850', tip: 'Heals over 3 seconds. A solid hit stops it.' },
+    pilfer:  { name: 'Pilfer',   cost: 2, dmg: 1,  fly: 1.6, draw: 0.75, color: '#b8c4ff', tip: 'A thieving bird steals 3 mana.' },
+    star:    { name: 'Starfall', cost: 7, dmg: 32, fly: 2.8, draw: 1.4,  color: '#fff3b0', tip: 'The biggest spell there is.' },
+    gale:    { name: 'Gale',     cost: 2, dmg: 0,  fly: 0,   draw: 0.7,  color: '#a8f0c6', tip: 'Blows their spells back and speeds yours up.' },
+    serpent: { name: 'Serpent',  cost: 3, dmg: 11, fly: 2.1, draw: 0.7,  color: '#7ee081', tip: 'Slips straight through a Ward.' },
+    familiar:{ name: 'Familiar', cost: 4, dmg: 0,  fly: 0,   draw: 0.8,  color: '#ffb35c', tip: 'A cat that keeps throwing sparks until it is hit hard.' },
+    tide:    { name: 'Tide',     cost: 3, dmg: 11, fly: 2.4, draw: 0.8,  color: '#5aa9ff', tip: 'A wave that sweeps small spells out of the air.' },
+    tangle:  { name: 'Tangle',   cost: 2, dmg: 6,  fly: 1.8, draw: 0.9,  color: '#c79bff', tip: 'Ties up their wand for a moment.' }
+  };
+  const ORDER = ['spark', 'ember', 'ward', 'frost', 'boulder', 'thunder', 'mirror', 'mend', 'pilfer', 'star', 'gale', 'serpent', 'familiar', 'tide', 'tangle'];
+  const BEATS = { ember: 'frost', frost: 'boulder', boulder: 'thunder', thunder: 'ember' };
+  const COUNTER = { frost: 'ember', boulder: 'frost', thunder: 'boulder', ember: 'thunder' };
+  // cast the first rune, then the second within CHAIN seconds. Same mana, better second spell.
+  const CHAIN = 4, COMBOS = [
+    { a: 'spark', b: 'ember', name: 'Fireworks', tip: 'Three extra sparks fly behind the Ember.' },
+    { a: 'ward', b: 'ember', name: 'Dragon Breath', tip: 'A huge Ember that burns for longer.' },
+    { a: 'ember', b: 'boulder', name: 'Meteor', tip: 'A burning Boulder that falls much faster.' },
+    { a: 'frost', b: 'boulder', name: 'Avalanche', tip: 'Three rocks in a row. One Ward will not do.' },
+    { a: 'gale', b: 'ember', name: 'Wildfire', tip: 'Three Embers on the wind.' },
+    { a: 'frost', b: 'thunder', name: 'Shatter', tip: 'Hits harder and freezes their mana.' },
+    { a: 'mirror', b: 'serpent', name: 'Twin Serpents', tip: 'Two snakes, one after the other.' },
+    { a: 'mend', b: 'ward', name: 'Sanctuary', tip: 'A long Ward that stops two spells.' },
+    { a: 'familiar', b: 'spark', name: 'Pounce', tip: 'The cat throws five sparks at once.' },
+    { a: 'pilfer', b: 'star', name: 'Stolen Sky', tip: 'Starfall for 3 mana less.' },
+    { a: 'thunder', b: 'tide', name: 'Live Wire', tip: 'An electric wave that also ties up their wand.' },
+    { a: 'tangle', b: 'serpent', name: 'Constrictor', tip: 'The snake squeezes: double damage.' }
+  ];
+  const combo = (a, b) => COMBOS.find(c => c.a === a && c.b === b);
+  const CHARGE = 2; // extra mana for a charged cast
+  const CHARMS = {
+    robes:   { name: 'Thick Robes',     tip: '+20 health' },
+    quill:   { name: 'Quick Quill',     tip: 'Mana refills 15% faster' },
+    moon:    { name: 'Full Moon',       tip: 'Start every round with 8 mana' },
+    phoenix: { name: 'Phoenix Feather', tip: 'Once a round, survive a final blow' },
+    glove:   { name: 'Spark Glove',     tip: 'Spark hits for 2 more' },
+    kindle:  { name: 'Kindling',        tip: 'Ember burns twice as long' },
+    echo:    { name: 'Echo Ring',       tip: 'A Ward that blocks gives back 2 more mana' },
+    winter:  { name: 'Deep Winter',     tip: 'Frost slows for 2 more seconds', need: 'frost' },
+    stones:  { name: 'Heavy Stones',    tip: 'Boulder hits for 5 more', need: 'boulder' },
+    jar:     { name: 'Storm Jar',       tip: 'Thunder hits for 3 more', need: 'thunder' },
+    glass:   { name: 'Long Glass',      tip: 'Mirror lasts twice as long', need: 'mirror' },
+    sap:     { name: 'Honey Sap',       tip: 'Mend heals 8 more', need: 'mend' }
+  };
+  const MAXMANA = 10, STORM_AT = 75;
+
+  class Player {
+    constructor(o = {}) {
+      this.charms = o.charms || []; this.spells = o.spells || ORDER;
+      this.max = (o.hp || 100) + (this.has('robes') ? 20 : 0); this.hp = Math.min(this.max, o.now || this.max);
+      this.mana = this.has('moon') ? 8 : 5; this.regen = (o.regen || 1) * (this.has('quill') ? 1.15 : 1);
+      this.ward = this.mirror = this.chill = this.burn = this.mend = 0; this.feather = this.has('phoenix'); this.queue = null; this.stats = {}; this.tangled = this.wardAge = 0; this.wardHits = 1; this.pet = null; this.last = null; this.combos = 0;
+    }
+    has(c) { return this.charms.includes(c); }
+  }
+  class Duel {
+    constructor(a, b, rnd = Math.random) { this.p = [new Player(a), new Player(b)]; this.shots = []; this.t = 0; this.ev = []; this.over = false; this.winner = -1; this.rnd = rnd; this.id = 0; }
+    emit(type, o) { this.ev.push(Object.assign({ type }, o)); }
+    get storm() { return this.t > STORM_AT; }
+    /* 'ok', 'wait' (cast by itself when the last bit of mana arrives, or the tangle ends) or 'mana' */
+    cast(i, id, quality = 0, charged = false) {
+      const p = this.p[i], s = SPELLS[id]; if (this.over || !s) return 'no';
+      const cb = p.last && this.t - p.last.t <= CHAIN ? combo(p.last.id, id) : null, cost = s.cost - (cb && cb.name === 'Stolen Sky' ? 3 : 0);
+      if (p.tangled > 0) { p.queue = { id, quality, charged, t: p.tangled + 1.2 }; return 'wait'; }
+      if (p.mana < cost) { if (cost - p.mana <= 1.2) { p.queue = { id, quality, charged, t: 1.6 }; return 'wait'; } this.emit('nomana', { i, id }); return 'mana'; }
+      charged = charged && p.mana >= cost + CHARGE;
+      p.mana -= cost + (charged ? CHARGE : 0); p.queue = null; p.stats[id] = (p.stats[id] || 0) + 1;
+      p.last = cb ? null : { id, t: this.t }; if (cb) p.combos++;
+      const x = charged ? 1.5 : 1, is = n => cb && cb.name === n;
+      if (id === 'ward') { p.ward = is('Sanctuary') ? 4.5 : 2.4 * x; p.wardHits = is('Sanctuary') || charged ? 2 : 1; p.wardAge = 0; }
+      else if (id === 'mirror') p.mirror = (p.has('glass') ? 2.4 : 1.2) * x;
+      else if (id === 'mend') { p.mend = 3 * x; p.burn = 0; }
+      else if (id === 'familiar') p.pet = { t: 9 * x, next: 0.7 };
+      else if (id === 'gale') { for (const q of this.shots) if (q.from === i) q.v *= 1.35; else { q.k = Math.max(0, q.k - 0.5 * x); q.v *= 0.8; } }
+      else {
+        let d = s.dmg + (id === 'spark' && p.has('glove') ? 2 : 0) + (id === 'boulder' && p.has('stones') ? 5 : 0) + (id === 'thunder' && p.has('jar') ? 3 : 0), v = 1; const o = {};
+        if (charged) o.charged = true;
+        if (is('Dragon Breath')) { d += 6; o.burn = 5; } if (is('Meteor')) { v = 1.6; o.burn = 4; } if (is('Shatter')) { d += 5; o.freeze = 2; }
+        if (is('Live Wire')) o.tangle = 1; if (is('Constrictor')) d *= 2;
+        d *= x;
+        if (is('Avalanche')) for (const k of [0, 0.22, 0.44]) this.fire(i, id, d * 0.42, v, quality, o, -k);
+        else if (is('Wildfire')) for (const k of [0, 0.2, 0.4]) this.fire(i, id, d * 0.75, v, quality, o, -k);
+        else if (is('Twin Serpents')) for (const k of [0, 0.25]) this.fire(i, id, d, v, quality, o, -k);
+        else this.fire(i, id, d, v, quality, o, 0);
+        if (is('Fireworks')) for (const k of [0.25, 0.4, 0.55]) this.fire(i, 'spark', 2, 0.7, 0, {}, -k);
+        if (is('Pounce') && p.pet) for (const k of [0.15, 0.3, 0.45, 0.6, 0.75]) this.fire(i, 'spark', 3, 1, 0, {}, -k);
+      }
+      this.emit('cast', { i, id, quality, charged, combo: cb && cb.name }); return 'ok';
+    }
+    fire(i, id, d, v, quality, o, k) { // k below 0 = still waiting behind the first shot
+      d *= (1 + 0.15 * quality) * (1 + Math.max(0, this.t - STORM_AT) * 0.012); // the storm makes sure rounds end
+      this.shots.push(Object.assign({ n: ++this.id, id, owner: i, from: i, k, dmg: d, v: v / SPELLS[id].fly, fine: quality > 0 }, o));
+    }
+    hurt(i, d, quiet) {
+      const p = this.p[i]; if (this.over) return; p.hp -= d;
+      if (p.hp <= 0 && p.feather) { p.feather = false; p.hp = 15; p.burn = 0; this.emit('phoenix', { i }); }
+      if (p.hp <= 0) { p.hp = 0; this.over = true; this.winner = 1 - i; this.emit('ko', { i }); }
+      if (!quiet) this.emit('hit', { i, d });
+    }
+    land(s) {
+      const i = 1 - s.from, p = this.p[i], big = s.id === 'boulder' || s.id === 'star';
+      if (p.mirror > 0) { s.from = i; s.owner = i; s.k = 0; s.dmg *= 1.25; s.v *= 1.15; s.back = (s.back || 0) + 1; p.mirror = 0; this.emit('reflect', { i, id: s.id }); return false; }
+      if (p.ward > 0 && s.id !== 'serpent') {
+        const perfect = s.id !== 'spark' && p.wardAge < 0.45; if (s.id !== 'spark' && --p.wardHits <= 0) p.ward = 0;
+        if (s.id !== 'spark') p.mana = Math.min(MAXMANA, p.mana + (p.has('echo') ? 3 : 1)); // a good block pays back
+        if (perfect) { p.mana = Math.min(MAXMANA, p.mana + 2); this.fire(i, 'spark', 5, 1, 0, {}, 0); } // raised at the last moment
+        this.emit('block', { i, id: s.id, big: big && !perfect, perfect }); if (big && !perfect) this.hurt(i, s.dmg / 2); return true;
+      }
+      const o = this.p[s.owner];
+      this.emit('impact', { i, id: s.id, d: s.dmg }); this.hurt(i, s.dmg);
+      if (s.id !== 'spark' && s.id !== 'pilfer') p.mend = 0;
+      if (s.id === 'ember' || s.burn) p.burn = Math.max(p.burn, (s.burn || 2) * (o.has('kindle') ? 2 : 1));
+      if (s.freeze) p.chill = Math.max(p.chill, 3); if (s.freeze) p.mana = Math.max(0, p.mana - s.freeze);
+      if (s.id === 'tangle' || s.tangle) { p.tangled = Math.max(p.tangled, s.tangle || (s.charged ? 2.8 : 1.9)); this.emit('tangled', { i }); }
+      if (p.pet && s.dmg >= 7) { p.pet = null; this.emit('petgone', { i }); }
+      if (s.id === 'frost') p.chill = Math.max(p.chill, o.has('winter') ? 5 : 3);
+      if (s.id === 'pilfer') { const g = Math.min(3, p.mana); p.mana -= g; o.mana = Math.min(MAXMANA, o.mana + g); this.emit('steal', { i, g }); }
+      return true;
+    }
+    step(dt) {
+      if (this.over) return; const was = this.storm; this.t += dt; if (this.storm && !was) this.emit('storm', {});
+      this.p.forEach((p, i) => {
+        p.mana = Math.min(MAXMANA, p.mana + dt * p.regen * (p.chill > 0 ? 0.6 : 1) * (this.storm ? 1.8 : 1));
+        p.wardAge += dt; if (p.pet) { p.pet.t -= dt; p.pet.next -= dt; if (p.pet.next <= 0) { p.pet.next = 1.3; this.fire(i, 'spark', 3, 1, 0, { pet: true }, 0); this.emit('petshot', { i }); } if (p.pet.t <= 0) p.pet = null; }
+        for (const k of ['ward', 'mirror', 'chill', 'tangled']) p[k] = Math.max(0, p[k] - dt);
+        if (p.burn > 0) { const d = Math.min(dt, p.burn); p.burn -= d; this.hurt(i, d * 1.5, true); }
+        if (p.mend > 0) { const d = Math.min(dt, p.mend); p.mend -= d; p.hp = Math.min(p.max, p.hp + d * (p.has('sap') ? 26 : 18) / 3); }
+        if (p.queue) { p.queue.t -= dt; if (p.tangled <= 0 && p.mana >= SPELLS[p.queue.id].cost) this.cast(i, p.queue.id, p.queue.quality, p.queue.charged); else if (p.queue.t <= 0) p.queue = null; }
+      });
+      for (const s of this.shots) s.k += s.v * dt;
+      // shots meeting in the air
+      for (const a of this.shots) for (const b of this.shots) {
+        if (a.from !== 0 || b.from !== 1 || a.dead || b.dead || a.k < 0 || b.k < 0 || a.k + b.k < 1) continue;
+        if (BEATS[a.id] === b.id) b.dead = true; else if (BEATS[b.id] === a.id) a.dead = true;
+        else if (a.id === 'tide' && b.id !== 'tide' && b.dmg <= 9) b.dead = true; else if (b.id === 'tide' && a.id !== 'tide' && a.dmg <= 9) a.dead = true;
+        else { const m = Math.min(a.dmg, b.dmg); a.dmg -= m; b.dmg -= m; if (a.dmg < 0.5) a.dead = true; if (b.dmg < 0.5) b.dead = true; }
+        this.emit('clash', { k: a.k, a: a.id, b: b.id, aw: !a.dead, bw: !b.dead, beat: BEATS[a.id] === b.id ? 0 : BEATS[b.id] === a.id ? 1 : -1 });
+      }
+      for (const s of this.shots) if (!s.dead && s.k >= 1 && !this.over && this.land(s)) s.dead = true;
+      this.shots = this.shots.filter(s => !s.dead);
+    }
+  }
+
+  /* A rival. It must "draw" for a realistic time before each spell, and you can see what it draws. */
+  class Bot {
+    constructor(duel, i, c) { this.d = duel; this.i = i; this.c = c; this.wait = 0.8 + c.pause; this.now = null; this.seen = new Map(); this.want = null; }
+    pick(w) { let s = 0; for (const k in w) s += w[k]; let r = this.d.rnd() * s; for (const k in w) if ((r -= w[k]) <= 0) return k; return null; }
+    start(id) { this.now = { id, k: 0, dur: SPELLS[id].draw * this.c.slow * (0.85 + 0.3 * this.d.rnd()), bad: this.d.rnd() < this.c.miss }; this.want = null; }
+    step(dt) {
+      const { d, i, c } = this, me = d.p[i], foe = d.p[1 - i]; if (d.over) return;
+      if (this.now) {
+        const n = this.now; if (me.tangled > 0) return; n.k += dt / n.dur;
+        if (n.k >= 1) { this.now = null; this.wait = c.pause * (0.6 + 0.8 * d.rnd()); if (n.bad) d.emit('fizzle', { i }); else { d.cast(i, n.id, 0, d.rnd() < (c.charge || 0) && me.mana >= SPELLS[n.id].cost + CHARGE + 1);
+          const next = d.rnd() < (c.chain || 0) && COMBOS.filter(q => q.a === n.id && me.spells.includes(q.b) && me.mana + 2.2 >= SPELLS[q.b].cost); if (next && next.length) { this.want = next[Math.floor(d.rnd() * next.length)].b; this.patience = 3.2; this.wait = 0.1; } } }
+        return;
+      }
+      const knows = id => me.spells.includes(id), can = id => knows(id) && me.mana >= SPELLS[id].cost, time = id => SPELLS[id].draw * c.slow;
+      // answer incoming spells: each one is noticed after a reaction delay, and answered with chance "smart"
+      let threat = null;
+      for (const s of d.shots) if (s.from !== i && s.dmg >= 6 && s.k > -0.1) {
+        if (!this.seen.has(s.n)) this.seen.set(s.n, { at: d.t + c.react * (0.8 + 0.5 * d.rnd()), act: d.rnd() < c.smart });
+        const m = this.seen.get(s.n), eta = (1 - s.k) / s.v; if (m.act && d.t >= m.at && (!threat || eta < threat.eta)) threat = { s, eta, m };
+      }
+      if (threat && me.ward < threat.eta && me.mirror < threat.eta) {
+        const { s, eta, m } = threat, o = {}, ct = COUNTER[s.id];
+        if (ct && can(ct) && eta > time(ct) + 0.15) o[ct] = 3;
+        if (can('gale') && eta > time('gale') + 0.1 && d.shots.filter(q => q.from !== i).length > 1) o.gale = 2;
+        if (can('ward') && s.id !== 'serpent' && eta > time('ward') && eta < time('ward') + 2.2) o.ward = s.dmg > 16 ? 1.5 : 1;
+        if (can('mirror') && eta > time('mirror') && eta < time('mirror') + 1) o.mirror = 4;
+        if (!ct && can('boulder') && eta > time('boulder')) o.boulder = 1;
+        const id = this.pick(o); if (id) { m.act = false; this.start(id); return; }
+        if (eta > 1.2 && me.mana < 4) return; // hold mana for the block
+      }
+      if ((this.wait -= dt) > 0) return;
+      if (!this.want) {
+        const w = {}; for (const id of me.spells) { if (id === 'ward' || id === 'mirror' || id === 'gale') continue; w[id] = (c.style && c.style[id] != null) ? c.style[id] : 1; }
+        if (w.mend != null) w.mend = me.hp < me.max * 0.6 ? 2 * (c.style?.mend ?? 1) : 0;
+        if (w.familiar != null && me.pet) w.familiar = 0; if (w.serpent != null && foe.ward > 0) w.serpent *= 4;
+        if (w.spark != null) w.spark *= foe.ward > 0 ? 0.3 : 0.6; if (w.pilfer != null && foe.mana < 3) w.pilfer = 0; if (w.star != null) w.star *= 0.5;
+        this.want = this.pick(w); this.patience = 6;
+      }
+      this.patience -= dt; const cost = SPELLS[this.want].cost;
+      if (me.mana + time(this.want) * 0.8 >= cost + (d.rnd() < c.smart * 0.5 ? 1 : 0)) this.start(this.want); else if (this.patience < 0) this.want = null;
+    }
+  }
+
+  const RIVALS = [
+    { id: 'pip',    name: 'Pip Puddlewick',  line: 'Is this the right end of the wand?',     learn: ['frost'],   spells: ['spark', 'ember'], c: { react: 1.4, slow: 2.0, miss: 0.2, smart: 0, pause: 1.6 }, hp: 60 },
+    { id: 'bram',   name: 'Bramble Oakhart', line: 'I only know one trick. It is heavy.',    learn: ['boulder', 'gale'], spells: ['spark', 'boulder', 'ward'], c: { react: 1.2, slow: 1.8, miss: 0.14, smart: 0.2, pause: 1.3, style: { boulder: 3 } }, hp: 80 },
+    { id: 'nessa',  name: 'Nessa Rime',      line: 'You look warm. Let me fix that.',        learn: ['thunder'], spells: ['spark', 'frost', 'ember', 'ward', 'gale'], c: { chain: 0.2, react: 1.0, slow: 1.6, miss: 0.1, smart: 0.3, pause: 1.25, style: { frost: 2 } }, hp: 80 },
+    { id: 'zuzu',   name: 'Zuzu Volt',       line: 'Blink and you lose!',                    learn: ['mirror', 'serpent'],  spells: ['spark', 'thunder', 'ember', 'ward', 'frost'], c: { chain: 0.35, react: 0.8, slow: 1.2, miss: 0.08, smart: 0.45, pause: 0.6, style: { thunder: 2, spark: 0.6, ember: 2 } }, hp: 90 },
+    { id: 'mirrin', name: 'Madame Mirrin',   line: 'Whatever you throw, dear, comes back.',  learn: ['mend'],    spells: ['spark', 'ember', 'serpent', 'boulder', 'ward', 'mirror'], c: { chain: 0.45, react: 0.75, slow: 1.35, miss: 0.08, smart: 0.6, pause: 0.95 }, hp: 90 },
+    { id: 'moss',   name: 'Old Mossbeard',   line: 'I have outlived better wizards.',        learn: ['pilfer', 'familiar'],  spells: ['spark', 'boulder', 'frost', 'ward', 'mend', 'gale'], c: { chain: 0.5, charge: 0.1, react: 0.7, slow: 1.35, miss: 0.06, smart: 0.6, pause: 0.85, style: { mend: 2, frost: 2, spark: 0.4 } }, hp: 95 },
+    { id: 'quill',  name: 'Quillon Magpie',  line: 'Lovely mana. Mine now.',                 learn: ['star'],    spells: ['spark', 'pilfer', 'thunder', 'ember', 'frost', 'ward', 'familiar'], c: { chain: 0.5, charge: 0.1, react: 0.55, slow: 1.1, miss: 0.05, smart: 0.65, pause: 0.6, style: { pilfer: 1.4, spark: 0.4 } }, hp: 110 },
+    { id: 'comet',  name: 'Captain Comet',   line: 'Look up. No, higher.',                   learn: ['tide'],      spells: ['spark', 'ember', 'thunder', 'ward', 'star', 'frost', 'boulder', 'pilfer'], c: { chain: 0.6, charge: 0.15, react: 0.55, slow: 1.1, miss: 0.04, smart: 0.68, pause: 0.6, style: { star: 4 } }, hp: 100 },
+    { id: 'vesper', name: 'Vesper Hollow',   line: 'I already know your next rune.',         learn: ['tangle'],      spells: ['spark', 'ember', 'frost', 'boulder', 'thunder', 'ward', 'mirror', 'serpent', 'tangle', 'familiar'], c: { chain: 0.7, charge: 0.2, react: 0.45, slow: 1.05, miss: 0.03, smart: 0.82, pause: 0.5 }, hp: 105 },
+    { id: 'orrery', name: 'Magus Orrery',    line: 'The heavens draw. I merely trace.',      learn: [],      spells: ORDER, c: { chain: 0.8, charge: 0.25, react: 0.38, slow: 0.95, miss: 0.02, smart: 0.9, pause: 0.4, style: { star: 2 } }, hp: 110 }
+  ];
+  function tune(c, brutal, extra = 0) { // brutal, and each extra Endless Tower floor, sharpens every number
+    const f = (brutal ? 0.72 : 1) * Math.pow(0.95, extra);
+    return Object.assign({}, c, { react: Math.max(0.25, c.react * f), slow: Math.max(0.6, c.slow * f), pause: Math.max(0.15, c.pause * f), miss: c.miss * f, smart: Math.min(0.96, c.smart + (brutal ? 0.2 : 0) + extra * 0.02) });
+  }
+  const Engine = { COMBOS, CHAIN, CHARGE, combo, SPELLS, ORDER, BEATS, COUNTER, CHARMS, RIVALS, MAXMANA, STORM_AT, Duel, Bot, tune };
+  root.Engine = Engine; if (typeof module !== 'undefined') module.exports = Engine;
+})(typeof window !== 'undefined' ? window : globalThis);

@@ -1,0 +1,99 @@
+// CACHE and FILES are filled in by build.mjs. FILES maps each path to a hash of its contents.
+const CACHE = 'plane-games-va42c1bbef7';
+const FILES = {
+ "check/": "fe3880ffedf70bb5",
+ "games/arena-zero/audio.js": "8234d158793f3ab2",
+ "games/arena-zero/cover.png": "0fbd2297061c7373",
+ "games/arena-zero/game.js": "bfd9914c95d5b18f",
+ "games/arena-zero/game.json": "ff097a8186d976c5",
+ "games/arena-zero/": "47e297a7728822ff",
+ "games/arena-zero/sim.js": "a05e0187324481dc",
+ "games/elemental-duel/cover.jpg": "0c9c49e8c03f09c9",
+ "games/elemental-duel/game.json": "87635a8ba8942ec8",
+ "games/elemental-duel/": "652668c2044ec791",
+ "games/first-spark/body.js": "019b4177607d5715",
+ "games/first-spark/core.js": "dd1c3fc79359696d",
+ "games/first-spark/cover.jpg": "62a2237ba45309a3",
+ "games/first-spark/game.js": "4a840cb7a215787e",
+ "games/first-spark/game.json": "c5982b558d28c6ac",
+ "games/first-spark/": "79c75929d97d5c67",
+ "games/first-spark/mini.js": "56b7b5c8adb3822b",
+ "games/first-spark/render.js": "cfb6c448a3642664",
+ "games/first-spark/style.css": "170675a80acf33eb",
+ "games/first-spark/ui.js": "f062ddf8bd7192bf",
+ "games/first-spark/world.js": "67b4d30b7ff02367",
+ "games/shadow-courier/cover.jpg": "371fb769d3e71fca",
+ "games/shadow-courier/game.json": "2ee2d48153bdbcf9",
+ "games/shadow-courier/": "367648fdcb0875a3",
+ "games/spell-draw/art.js": "0ce804bab27a1124",
+ "games/spell-draw/cover.jpg": "773c0bef98b3fcda",
+ "games/spell-draw/engine.js": "32d223b6b6aa8ec1",
+ "games/spell-draw/game.js": "1c40212d6b094efc",
+ "games/spell-draw/game.json": "32f7b8f592530ec5",
+ "games/spell-draw/": "6811f985a4936dca",
+ "games/spell-draw/runes.js": "23540f58ffa3dd01",
+ "games/spell-draw/sound.js": "ba0d67b225c50af9",
+ "games/titan-towers/cover.jpg": "34c95a0bf8017ce1",
+ "games/titan-towers/game.json": "b3dc6bdd97f89e5e",
+ "games/titan-towers/": "e7c17abb4075481b",
+ "icon.png": "ed3491eb9d0fac0a",
+ "./": "442e9879b9412cad",
+ "manifest.webmanifest": "980ade8d6c0e943b",
+ "offline.js": "3eaa28ea876c2efd",
+ "build.json": "plane-games-va42c1bbef7"
+};
+const url = f => new URL(f, self.registration.scope).href;
+
+self.addEventListener('install', e => e.waitUntil((async () => {
+  const store = await caches.open(CACHE);
+  const old = (await caches.keys()).filter(k => k.startsWith('plane-games-v') && k !== CACHE);
+  const queue = Object.entries(FILES);
+  const worker = async () => {
+    for (let item; (item = queue.shift());) {
+      const [file, hash] = item;
+      if (await store.match(url(file))) continue;
+      // Reuse an unchanged file from the previous version instead of downloading it again.
+      let res;
+      for (const k of old) {
+        const hit = await (await caches.open(k)).match(url(file));
+        if (hit && hit.headers.get('x-hash') === hash) { res = hit; break; }
+      }
+      if (!res) {
+        const net = await fetch(url(file), { cache: 'reload' });
+        if (!net.ok) throw new Error(file + ' ' + net.status);
+        const headers = new Headers({ 'x-hash': hash });
+        if (net.headers.get('content-type')) headers.set('content-type', net.headers.get('content-type'));
+        res = new Response(await net.arrayBuffer(), { headers });
+      }
+      await store.put(url(file), res);
+    }
+  };
+  await Promise.all(Array.from({ length: 6 }, worker));
+})()));
+
+self.addEventListener('activate', e => e.waitUntil((async () => {
+  for (const k of await caches.keys()) if (k.startsWith('plane-games-') && k !== CACHE) await caches.delete(k);
+  await self.clients.claim();
+})()));
+
+// The menu sends this when the player taps Update, so a game is never swapped mid-play.
+self.addEventListener('message', e => { if (e.data === 'update') self.skipWaiting(); });
+
+self.addEventListener('fetch', e => {
+  const u = new URL(e.request.url);
+  if (e.request.method !== 'GET' || !u.href.startsWith(self.registration.scope)) return;
+  u.search = ''; u.hash = '';
+  if (u.pathname.endsWith('/index.html')) u.pathname = u.pathname.slice(0, -10);
+  e.respondWith((async () => {
+    const hit = await (await caches.open(CACHE)).match(u.href);
+    if (!hit) return fetch(e.request);
+    // Safari asks for sound and video in pieces and rejects a whole file as the answer.
+    const m = /^bytes=(\d+)-(\d*)$/.exec(e.request.headers.get('range') || '');
+    if (!m) return hit;
+    const buf = await hit.arrayBuffer(), from = +m[1], to = Math.min(m[2] ? +m[2] : Infinity, buf.byteLength - 1);
+    if (from > to) return new Response(null, { status: 416, headers: { 'content-range': `bytes */${buf.byteLength}` } });
+    return new Response(buf.slice(from, to + 1), { status: 206, headers: {
+      'content-type': hit.headers.get('content-type') || 'application/octet-stream',
+      'content-range': `bytes ${from}-${to}/${buf.byteLength}`, 'content-length': String(to - from + 1), 'accept-ranges': 'bytes' } });
+  })());
+});
