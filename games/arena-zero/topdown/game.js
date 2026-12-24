@@ -281,9 +281,9 @@ A.home = () => { if (G.mode !== 'menu') startDemo(); G = { mode: 'menu', two: fa
   ${btn('versus', '<b>Side by Side</b><span>Two players against the waves</span>', { v: 'coop', c: 'go b' })}
   ${btn('setup', '<b>Duel a bot</b><span>Practice, first to five</span>', { v: 'duel', c: 'go' })}
   <div class="row">${btn('load', 'Loadout')}${btn('rec', 'Records')}${btn('sett', 'Settings')}</div>
-  <div class="row">${btn('how', 'How to play')}${btn('games', 'All games')}</div></div>`, 'veil'); };
+  <div class="row">${btn('how', 'How to play')}${btn('games', 'Back to first person')}</div></div>`, 'veil'); };
 const nameOf = u => (u[0] === 'g' ? WEAPONS : u[0] === 'p' ? PERKS : GADGETS)[u[1]].name; const nextUnlock = () => { const u = UNLOCK[level().l - 1]; return u ? 'Next: ' + nameOf(u) : 'Everything unlocked'; };
-A.games = () => { save(); location.href = '../../index.html'; };
+A.games = () => { save(); location.href = '../index.html'; };
 A.setup = m => { G.next = m; const T = { gauntlet: ['Gauntlet', 'Survive ten waves. Pick an upgrade after each one.'], ladder: ['Ladder', 'Six fighters, ten guns. Two kills move you up. Win with the blade.'], duel: ['Duel a bot', 'First to five rounds. Whoever loses a round picks an upgrade.'] }[m], r = S.run;
   show(`<div class="in"><h2>${T[0]}</h2><p>${T[1]}</p>${m === 'gauntlet' && r ? btn('cont', `<b>Continue</b><span>Wave ${r.wave + 1}, ${DIFF[r.diff].name}</span>`, { c: 'go b' }) : ''}
   <div class="cards">${Object.keys(DIFF).map(d => btn('start', `<b>${DIFF[d].name}</b><span>${DIFF[d].desc.replace(' Health never regenerates.', m === 'gauntlet' ? ' Health never regenerates.' : '')}${bestLine(m, d)}</span>`, { v: d, c: 'card' })).join('')}</div>
