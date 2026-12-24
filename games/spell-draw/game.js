@@ -1,7 +1,8 @@
 (function () {
   'use strict';
-  const { COMBOS, CHAIN, CHARGE, combo, SPELLS, ORDER, BEATS, CHARMS, RIVALS, MAXMANA, Duel, Bot, tune } = Engine;
-  const { cat, vines, INK, glyph, wizard, shot, backdrop, starPath, HOMES } = Art;
+  const { COMBOS, CHAIN, CHARGE, combo, SPELLS, ORDER, BEATS, CHARMS, RIVALS, MAXMANA, Duel, Bot, Boss, BOSSES, SKY, foe, tune } = Engine;
+  const { ITEMS, SETS, TIER, TIERCOL, TITLES, INKS, GOALS, TWISTS, CASTS, twistsFor, upCost, lvl, need } = Progress;
+  const { boss, item, chest, cat, vines, INK, glyph, wizard, shot, backdrop, starPath, HOMES } = Art;
   const $ = id => document.getElementById(id), cv = $('c'), c = cv.getContext('2d'), TAU = Math.PI * 2;
   const FONT = 'ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",Nunito,system-ui,sans-serif';
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
@@ -10,11 +11,17 @@
   const START = ['spark', 'ember', 'ward'], EASY = ['spark', 'ember', 'ward', 'frost', 'boulder'];
 
   /* ---------- save ---------- */
-  const KEY = 'spell-draw.save', blank = { v: 1, taught: [], beat: 0, gold: [], charms: [], brutal: false, sound: true, best: 0, tower: null, match: null, two: { all: false, wins: [0, 0] }, combos: [] };
+  const KEY = 'spell-draw.save', blank = { v: 1, taught: [], beat: 0, gold: [], charms: [], brutal: false, sound: true, best: 0, tower: null, match: null, two: { all: false, wins: [0, 0] }, combos: [], circle: 0, run: 0, prog: null };
   let S = JSON.parse(JSON.stringify(blank));
   try { const j = JSON.parse(localStorage.getItem(KEY) || 'null'); if (j && j.v === 1) S = Object.assign(S, j); } catch (e) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+  if (!S.prog) { S.prog = Progress.BLANK(); S.gift = Math.min(4, Math.ceil(S.beat / 2)); } // chests for people who played before gear existed
+  const G = S.prog = Object.assign(Progress.BLANK(), S.prog);
+  const pos = () => S.circle ? S.run : S.beat, ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'], circleName = () => 'Circle ' + (ROMAN[S.circle + 1] || S.circle + 1);
+  const bossDone = b => (G.boss[b.id] || 0) > S.circle, gate = () => BOSSES.find(b => b.at === pos() && !bossDone(b));
   const known = () => ORDER.filter(id => START.includes(id) || RIVALS.slice(0, S.beat).some(r => r.learn.includes(id)));
+
+  while (G.goals.length < 3) G.goals.push(Progress.newGoal(G, known(), S.taught));
 
   /* ---------- screen size ---------- */
   let W = 440, H = 956, u = 1, dpr = 2, st = 0, sb = 0, sky = null, skyKey = '';
@@ -30,20 +37,23 @@
   const twoP = () => M && M.mode === 'two';
   const newSide = () => ({ cast: 0, hit: 0, ko: 0, hpShown: 1, stroke: null, pid: null, last: 0, glyph: null, note: null, ghost: null, glow: null, hold: null, charged: false });
   function begin(o) {
-    M = Object.assign({ mode: 'duel', rounds: [0, 0], need: 2, sky: 0, parts: [], pops: [], shake: 0 }, o); M.side = [newSide(), newSide()];
+    M = Object.assign({ mode: 'duel', rounds: [0, 0], need: 2, sky: 0, parts: [], pops: [], shake: 0 }, o); M.side = [newSide(), newSide()]; M.tally = Progress.tally(); dress(M.mode === 'two');
     paused = false; show(null); newRound();
   }
   function newRound() {
-    const o = M.opts(); M.duel = new Duel(o[0], o[1]); M.bot = M.rival && M.mode !== 'lesson' ? new Bot(M.duel, 1, M.brain) : null;
+    const o = M.opts(); M.duel = new Duel(o[0], o[1]); M.bot = M.boss ? new Boss(M.duel, 1, M.brain, M.boss, M.duel.p[0].spells) : M.rival && M.mode !== 'lesson' ? new Bot(M.duel, 1, M.brain) : null; if (M.weather) { M.duel.sky = M.weather; if (M.weather === 'flood') M.duel.stormAt = 0; }
     M.phase = M.mode === 'lesson' ? 'play' : 'intro'; M.t = 0; M.count = 4; M.parts = []; M.pops = [];
     M.side.forEach((s, i) => { Object.assign(s, { cast: 0, hit: 0, ko: 0, hpShown: M.duel.p[i].hp / M.duel.p[i].max, glyph: null, stroke: null, pid: null, note: null }); });
     if (M.mode === 'lesson') { M.duel.p[0].mana = 10; }
     Sound.music = true;
   }
+  // your wizard wears what you wear. Two-player duels use the plain team colours
+  const RED = Object.assign({}, Art.LOOKS.p1);
+  function dress(plain) { const L = Art.LOOKS.p1, w = G.wear, o = ITEMS[w.robe]; Object.assign(L, RED, { gem: null }); if (plain) return; if (w.robe !== 'plain') { L.robe = o.col; L.hat = o.hat; if (w.robe === 'weave') L.trim = '#ffffff'; } if (w.wand !== 'oak') L.gem = ITEMS[w.wand].col; }
   const rivalLook = () => twoP() ? 'p2' : M.rival ? M.rival.id : 'dummy';
 
   /* ---------- places ---------- */
-  const homes = () => HOMES[twoP() ? 'two' : 'solo'](H).map(p => [p[0] * W, p[1] * H]);
+  const homes = () => HOMES[twoP() ? 'two' : 'solo'](H).map((p, i) => [p[0] * W, p[1] * H - (i && M.lift ? M.lift * 30 * u : 0)]);
   const padTop = () => H * (twoP() ? 0.665 : 0.655), rows = () => M && M.duel && M.duel.p[0].spells.length > 8 ? 2 : 1, stripH = () => (rows() > 1 ? 90 : 58) * u, stripTop = () => H - Math.max(sb, 14) - stripH();
   const wizScale = i => (twoP() ? 0.8 : i ? 0.95 : 1.05) * u;
   function bodyAt(i) { const h = homes()[i]; const up = twoP() && i ? 1 : -1; return [h[0], h[1] + up * 50 * wizScale(i)]; }
@@ -60,17 +70,26 @@
   function events() {
     const d = M.duel;
     for (const e of d.ev) {
+      if (!twoP() && M.mode === 'duel') count(e, d);
       const s = M.side[e.i], at = e.i != null ? bodyAt(e.i) : null;
       if (e.type === 'cast') { s.cast = 1; s.glow = SPELLS[e.id].color; Sound.play(e.id); const w = wandAt(e.i); burst(w[0], w[1], [SPELLS[e.id].color, '#fff'], 9, 120, 5, 1); const who = twoP() ? e.i : 0, high = at[1] - (twoP() && e.i ? -74 : 74) * u;
         if (e.combo) { Sound.play('combo'); pop(e.combo + '!', at[0], high, who, 1, '#ffd23f'); burst(w[0], w[1], ['#ffd23f', '#fff', SPELLS[e.id].color], 26, 240, 8, 1); if (e.i === 0 && !twoP() && !S.combos.includes(e.combo)) { S.combos.push(e.combo); save(); } } else if (e.charged) pop('Charged ' + SPELLS[e.id].name, at[0], high, who, 0, '#ffd23f');
         if (e.id === 'gale') for (let k = 0; k < 26; k++) M.parts.push({ x: w[0], y: w[1] + (Math.random() - 0.5) * 60 * u, vx: (e.i ? -1 : 1) * (200 + Math.random() * 500) * u, vy: (e.i ? 1 : -1) * (100 + Math.random() * 380) * u, t: 0, l: 0.7, c: k % 2 ? '#e8fff2' : '#a8f0c6', s: 6 * u, kind: 0 });
         if (e.i === 0 && M.onCast) M.onCast(e); }
       else if (e.type === 'tangled') { pop('Wand tied up!', at[0], at[1], twoP() ? e.i : 0, 0, '#e6d3ff'); Sound.play('tangle'); }
+      else if (e.type === 'dodge') pop('Missed!', at[0], at[1], 0, 0, '#d9d2ff'); else if (e.type === 'twin') pop('Twice!', at[0], at[1] - 60 * u, 0, 0, '#e6d3ff');
+      else if (e.type === 'crack') { pop('Shell cracked!', at[0], at[1] - 70 * u, 0, 1, '#9fe6ff'); Sound.play('clash'); burst(at[0], at[1], ['#a08e7c', '#dff7ff'], 30, 240, 9); }
+      else if (e.type === 'toohigh') { pop('Too high!', at[0], at[1], 0, 0, '#fff'); }
+      else if (e.type === 'takeoff') { Sound.play('gale'); popBoth(M.rival.name + ' takes off!', W / 2, H * 0.45, '#fff3b0'); } else if (e.type === 'grounded') { pop('Blown to the ground!', at[0], at[1], 0, 1, '#a8f0c6'); M.shake = 9; Sound.play('boulder'); }
+      else if (e.type === 'phase') { Sound.play('roar'); M.shake = 14; M.mad = true; pop(e.text, W / 2, H * 0.43, 0, 0, '#ffd9d2'); burst(at[0], at[1], ['#ff6b5e', '#ffd23f'], 50, 320, 9); }
+      else if (e.type === 'trial') Sound.play('trial'); else if (e.type === 'trialstep') { Sound.play('block'); }
+      else if (e.type === 'trialwin') { Sound.play('reflect'); burst(at[0], at[1], ['#ffd23f', '#fff', '#5fd8c9'], 46, 300, 9, 1); M.shake = 8; pop('Rune broken!', at[0], at[1] - 70 * u, 0, 1, '#ffd23f'); }
+      else if (e.type === 'trialfail') { Sound.play('roar'); M.shake = 12; burst(at[0], at[1], [INK, '#8f62c9'], 40, 260, 10); pop('Too slow!', at[0], at[1], 0, 1, '#ffd9d2'); }
       else if (e.type === 'petshot') Sound.play('spark');
       else if (e.type === 'petgone') { const q = petAt(e.i); burst(q[0], q[1], ['#ffb35c', '#fff'], 14, 140, 6); }
-      else if (e.type === 'impact') { Sound.play('impact'); burst(at[0], at[1], [SPELLS[e.id].color, '#fff', INK], e.d > 15 ? 34 : 16, e.d > 15 ? 260 : 170, e.d > 15 ? 9 : 6); M.shake = Math.max(M.shake, e.d > 15 ? 9 : e.d > 5 ? 4 : 1.5); pop('-' + Math.max(1, Math.round(e.d)), at[0], at[1] - (twoP() && e.i ? -44 : 44) * u, twoP() ? e.i : 0, e.d > 15 ? 1 : 0, '#ffd9d2'); if (e.id === 'frost') pop('Slowed', at[0], at[1], twoP() ? e.i : 0, 0, '#c9f3ff'); }
+      else if (e.type === 'impact') { Sound.play('impact'); burst(at[0], at[1], [SPELLS[e.id].color, '#fff', INK], e.d > 15 ? 34 : 16, e.d > 15 ? 260 : 170, e.d > 15 ? 9 : 6); M.shake = Math.max(M.shake, e.d > 15 ? 9 : e.d > 5 ? 4 : 1.5); if (e.d >= 5) M.freeze = Math.max(M.freeze || 0, Math.min(0.16, 0.04 + e.d * 0.004)); pop(e.armor ? 'Clunk! -' + Math.max(1, Math.round(e.d)) : '-' + Math.max(1, Math.round(e.d)), at[0], at[1] - (twoP() && e.i ? -44 : 44) * u, twoP() ? e.i : 0, e.d > 15 ? 1 : 0, '#ffd9d2'); if (e.id === 'frost') pop('Slowed', at[0], at[1], twoP() ? e.i : 0, 0, '#c9f3ff'); }
       else if (e.type === 'hit') s.hit = 1;
-      else if (e.type === 'block') { Sound.play('block'); burst(at[0], at[1], ['#8ff5ea', '#fff'], 18, 190, 6, 1); if (e.perfect) { Sound.play('reflect'); burst(at[0], at[1], ['#ffd23f', '#fff'], 24, 260, 7, 1); } pop(e.perfect ? 'Perfect block!' : e.big ? 'Half blocked' : 'Blocked!', at[0], at[1], twoP() ? e.i : 0, 0, '#b8fff6'); }
+      else if (e.type === 'block') { Sound.play('block'); burst(at[0], at[1], ['#8ff5ea', '#fff'], 18, 190, 6, 1); if (e.perfect) { M.freeze = 0.13; Sound.play('reflect'); burst(at[0], at[1], ['#ffd23f', '#fff'], 24, 260, 7, 1); } pop(e.perfect ? 'Perfect block!' : e.big ? 'Half blocked' : 'Blocked!', at[0], at[1], twoP() ? e.i : 0, 0, '#b8fff6'); }
       else if (e.type === 'reflect') { Sound.play('reflect'); burst(at[0], at[1], ['#ffc2e6', '#fff'], 22, 210, 6, 1); pop('Right back at you!', at[0], at[1], twoP() ? e.i : 0, 0, '#ffd3ec'); }
       else if (e.type === 'clash') { Sound.play('clash'); const p = pathAt(0, e.k); burst(p[0], p[1], [SPELLS[e.a].color, SPELLS[e.b].color, '#fff'], 22, 200, 7); if (e.beat >= 0) popBoth(VERB[e.beat ? e.b : e.a], W / 2, p[1], '#fff3b0'); if (M.onClash) M.onClash(e); }
       else if (e.type === 'steal') { pop(e.g >= 1 ? 'Stole ' + Math.round(e.g) + ' mana' : 'Nothing to steal', at[0], at[1], twoP() ? 1 - e.i : 0, 0, '#dfe5ff'); }
@@ -82,6 +101,11 @@
     }
     d.ev.length = 0;
   }
+
+  function count(e, d) { const t = M.tally, me = e.i === 0;
+    if (e.type === 'cast' && me) { t.casts[e.id] = (t.casts[e.id] || 0) + 1; if (e.combo) t.combos++; if (e.quality) t.neat++; if (e.charged) t.charged++; }
+    else if (e.type === 'block' && me && e.perfect) t.perfect++; else if (e.type === 'reflect' && me) t.reflect++; else if (e.type === 'clash' && e.beat === 0) t.beat++; else if (e.type === 'steal' && !me && e.g >= 1) t.steal++;
+    else if (e.type === 'ko' && !me) { if (d.p[0].hp > 70) t.healthy++; if (d.t < 30) t.fast++; if (!d.p[0].stats.ward) t.noward++; } }
 
   /* ---------- drawing with a finger ---------- */
   const local = (i, x, y) => i && twoP() ? [W - x, H - y] : [x, y]; // turn player 2 the right way round
@@ -109,6 +133,7 @@
     if (r.why === 'tiny') { const q = pts[0]; if (q[1] > stripTop() - 8 * u) { let id = null; p.spells.forEach((k, n) => { const t = tile(n, p.spells.length); if (q[0] >= t.x - 4 * u && q[0] <= t.x + t.w + 4 * u && q[1] >= t.y - 5 * u && q[1] <= t.y + t.h + 14 * u) id = id || k; }); if (!id) return; s.ghost = { id, t: 0 }; Sound.play('tap'); } return; }
     const b = Runes.box(pts), sz = clamp(Math.max(b.w, b.h), 70 * u, 170 * u), mid = [clamp(b.x + b.w / 2, 60 * u, W - 60 * u), clamp(b.y + b.h / 2, padTop() + 70 * u, stripTop() - 50 * u)];
     if (M.phase !== 'play') { s.glyph = { id: r.id, raw: pts, x: mid[0], y: mid[1], s: sz, t: 0, idle: true }; return; }
+    if (i === 0 && M.duel.trial && r.id && M.duel.trialHit(r.id)) { s.glyph = { id: r.id, raw: pts, x: mid[0], y: mid[1], s: sz, t: 0 }; s.note = { text: 'Yes!', t: 0.4, col: '#ffd23f' }; return; }
     if (M.target && r.id && r.id !== M.target) { s.glyph = { id: r.id, raw: pts, x: mid[0], y: mid[1], s: sz, t: 0, bad: true }; s.note = { text: 'That was ' + SPELLS[r.id].name + '. Try ' + SPELLS[M.target].name, t: 0, col: '#ffe9a8' }; Sound.play('fizzle'); return; }
     if (!r.id) { s.glyph = { id: null, raw: pts, x: mid[0], y: mid[1], s: sz, t: 0, bad: true }; s.note = { text: r.guess && r.score > 0.6 ? 'Almost ' + SPELLS[r.guess].name : 'Not a rune you know', t: 0, col: '#ffe9a8' }; Sound.play('fizzle'); return; }
     const neat = r.score >= NEAT[r.id] ? 1 : 0, res = M.duel.cast(i, r.id, neat, charged);
@@ -120,6 +145,7 @@
 
   /* ---------- picture ---------- */
   function text(s, x, y, px, col, o = {}) { c.font = `${o.w || 800} ${px}px ${FONT}`; c.textAlign = o.a || 'center'; c.textBaseline = 'middle'; if (o.line) { c.lineJoin = 'round'; c.lineWidth = o.line; c.strokeStyle = o.lc || INK; c.strokeText(s, x, y); } c.fillStyle = col; c.fillText(s, x, y); }
+  const inkCol = () => { const q = INKS[G.ink].col; return q === 'rainbow' ? `hsl(${T * 160 % 360} 95% 75%)` : q; };
   const PADCOL = [['#33284f', '#ff6b5e'], ['#1b3b52', '#5fd8c9']];
   function hpBar(x, y, w, h, k, shown, col) {
     c.fillStyle = INK; c.beginPath(); c.roundRect(x - 3, y - 3, w + 6, h + 6, h); c.fill(); c.fillStyle = '#56608a'; c.beginPath(); c.roundRect(x, y, w, h, h / 2); c.fill();
@@ -137,7 +163,7 @@
     if (gid && !s.stroke && !(s.glyph && s.glyph.t < 0.5)) {
       const gs = Math.min(a1 - a0 - 54 * u, 150 * u), gy = mid - (M.target ? 0 : 12 * u), k = (T * 0.55) % 1.35;
       glyph(c, gid, W / 2, gy, gs, 'rgba(255,255,255,.22)', 10 * u); const e = glyph(c, gid, W / 2, gy, gs, SPELLS[gid].color, 6 * u, Math.min(1, k)); if (k < 1) { c.fillStyle = '#fff'; c.beginPath(); c.arc(W / 2 + (e[0] / 100 - 0.5) * gs, gy + (e[1] / 100 - 0.5) * gs, 9 * u, 0, TAU); c.fill(); }
-      if (!M.target) text(SPELLS[gid].name + ', ' + SPELLS[gid].cost + ' mana. ' + SPELLS[gid].tip, W / 2, a1 - 12 * u, fit(SPELLS[gid].name + SPELLS[gid].tip, 14), '#fff', { w: 600 });
+      if (!M.target) text(SPELLS[gid].name + ', ' + p.cost(gid) + ' mana. ' + SPELLS[gid].tip, W / 2, a1 - 12 * u, fit(SPELLS[gid].name + SPELLS[gid].tip, 14), '#fff', { w: 600 });
     }
     if (s.glyph) {
       const g = s.glyph, k = g.t / 0.55; if (k < 1) {
@@ -145,18 +171,19 @@
         if (g.id && !g.bad && !g.idle) { c.globalAlpha = 1 - k * k; const z = g.s * (1 + k * 0.16); glyph(c, g.id, g.x, g.y, z, 'rgba(255,255,255,.35)', 18 * u); glyph(c, g.id, g.x, g.y, z, SPELLS[g.id].color, 9 * u); c.globalAlpha = 1; }
       }
     }
-    if (s.stroke && s.stroke.length > 1) { c.lineCap = c.lineJoin = 'round'; for (const [lw, col] of [[16 * u, team + '55'], [7 * u, '#fff']]) { c.beginPath(); s.stroke.forEach((q, n) => n ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])); c.lineWidth = lw; c.strokeStyle = col; c.stroke(); } }
+    if (s.stroke && s.stroke.length > 1) { c.lineCap = c.lineJoin = 'round'; for (const [lw, col] of [[16 * u, team + '55'], [7 * u, i ? '#fff' : inkCol()]]) { c.beginPath(); s.stroke.forEach((q, n) => n ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])); c.lineWidth = lw; c.strokeStyle = col; c.stroke(); } }
     if (s.note) { c.globalAlpha = clamp((1.3 - s.note.t) * 3, 0, 1); text(s.note.text, W / 2, a0 + 14 * u, 20 * u, s.note.col, { line: 5 * u, lc: bg }); c.globalAlpha = 1; }
     // rune strip. A gold star marks the runes that would finish a combo right now
     const n = p.spells.length, live = p.last && M.duel.t - p.last.t < CHAIN ? p.last.id : null;
     p.spells.forEach((id, k) => {
-      const t = tile(k, n), can = p.mana >= SPELLS[id].cost, hot = p.queue && p.queue.id === id, cb = live && combo(live, id);
+      const t = tile(k, n), can = p.mana >= p.cost(id), hot = p.queue && p.queue.id === id, cb = live && combo(live, id);
       c.fillStyle = cb ? '#6b5526' : can ? 'rgba(255,255,255,.17)' : 'rgba(255,255,255,.05)'; c.beginPath(); c.roundRect(t.x, t.y, t.w, t.h, 10 * u); c.fill(); if (hot || cb || M.target === id) { c.strokeStyle = '#ffd23f'; c.lineWidth = 3 * u; c.stroke(); }
       c.globalAlpha = can ? 1 : 0.42;
-      if (t.two) { glyph(c, id, t.x + t.w * 0.4, t.y + t.h / 2, Math.min(24 * u, t.w * 0.5), SPELLS[id].color, 3.2 * u); text(SPELLS[id].cost, t.x + t.w - 9 * u, t.y + t.h - 11 * u, 13 * u, '#fff'); }
-      else { glyph(c, id, t.x + t.w / 2, t.y + 22 * u, Math.min(25 * u, t.w * 0.62), SPELLS[id].color, 3.4 * u); text(SPELLS[id].cost, t.x + t.w / 2, t.y + 47 * u, 14 * u, '#fff'); }
+      if (t.two) { glyph(c, id, t.x + t.w * 0.4, t.y + t.h / 2, Math.min(24 * u, t.w * 0.5), SPELLS[id].color, 3.2 * u); text(p.cost(id), t.x + t.w - 9 * u, t.y + t.h - 11 * u, 13 * u, '#fff'); }
+      else { glyph(c, id, t.x + t.w / 2, t.y + 22 * u, Math.min(25 * u, t.w * 0.62), SPELLS[id].color, 3.4 * u); text(p.cost(id), t.x + t.w / 2, t.y + 47 * u, 14 * u, '#fff'); }
       c.globalAlpha = 1; if (cb) { c.fillStyle = '#ffd23f'; c.beginPath(); starPath(c, t.x + t.w - 7 * u, t.y + 7 * u, 8 * u, T * 2); c.fill(); }
     });
+    if (p.ink > 0) { c.globalAlpha = clamp(p.ink, 0, 1); for (let k = 0; k < 26; k++) { c.fillStyle = k % 3 ? '#140f26' : '#241a44'; c.beginPath(); c.ellipse((k * 73.7) % W, stripTop() + ((k * 37.3) % stripH()), (26 + k * 7 % 18) * u, (20 + k * 5 % 14) * u, k, 0, TAU); c.fill(); } text('Inked! Draw from memory', W / 2, stripTop() + stripH() / 2, 18 * u, '#e6d3ff'); c.globalAlpha = 1; }
     if (live && !s.stroke && !s.note && !M.target) { const next = p.spells.filter(id => combo(live, id)); if (next.length) text('Combo: ' + next.map(id => SPELLS[live].name + ' then ' + SPELLS[id].name).slice(0, 2).join(', or '), W / 2, a1 - 8 * u, 14 * u, '#ffe48a', { w: 700 }); }
     if (s.stroke && s.hold && s.hold.t > 0.18 && s.stroke.length > 6) { const q = s.stroke[s.stroke.length - 1], k = clamp((s.hold.t - 0.18) / 0.37, 0, 1); c.lineWidth = 7 * u; c.strokeStyle = s.charged ? '#ffd23f' : 'rgba(255,255,255,.7)'; c.beginPath(); c.arc(q[0], q[1], (s.charged ? 46 + Math.sin(T * 20) * 3 : 42) * u, -Math.PI / 2, -Math.PI / 2 + TAU * k); c.stroke(); if (s.charged) text('Charged', clamp(q[0], 60 * u, W - 60 * u), q[1] - 64 * u, 19 * u, '#ffd23f', { line: 5 * u }); }
   }
@@ -181,30 +208,32 @@
     const two = twoP(), key = [W, H, dpr, M.sky, two].join(); if (key !== skyKey) { sky = backdrop(W, H, dpr, M.sky, two ? 'two' : 'solo', u); skyKey = key; }
     c.setTransform(dpr, 0, 0, dpr, 0, 0); const hs = homes(); c.save(); if (M.shake > 0.2) c.translate(Math.sin(T * 70) * M.shake * u, Math.cos(T * 83) * M.shake * u * 0.7);
     c.drawImage(sky, 0, 0, W, H);
-    for (const i of [1, 0]) { const s = M.side[i], z = wizScale(i); c.save(); c.translate(hs[i][0], hs[i][1]); if (two && i) c.rotate(Math.PI); if (i && !two) c.scale(-1, 1); c.scale(z, z); wizard(c, i ? rivalLook() : 'p1', { t: T + i * 1.7, cast: s.cast, hit: s.hit, ko: s.ko, glow: s.cast > 0.1 ? s.glow : s.charged ? '#ffd23f' : (s.stroke && s.stroke.length > 4) ? '#fff' : null }); c.restore(); if (M.duel.p[i].pet) { const q = petAt(i); c.save(); c.translate(q[0], q[1]); if (two && i) c.rotate(Math.PI); if (i && !two) c.scale(-1, 1); c.scale(z, z); cat(c, T); c.restore(); } bubble(i); }
+    for (const i of [1, 0]) { const s = M.side[i], z = wizScale(i); c.save(); c.translate(hs[i][0], hs[i][1]); if (two && i) c.rotate(Math.PI); if (i && !two) c.scale(-1, 1); c.scale(z, z); const pose = { t: T + i * 1.7, cast: s.cast, hit: s.hit, ko: s.ko, glow: s.cast > 0.1 ? s.glow : s.charged ? '#ffd23f' : (s.stroke && s.stroke.length > 4) ? '#fff' : null }; if (i && M.boss) { const q = M.duel.p[1]; c.scale(1.12, 1.12); boss(c, M.boss.id, Object.assign(pose, { mad: M.mad, cracked: q.cracked > 0, fly: q.fly > 0 })); } else wizard(c, i ? rivalLook() : 'p1', pose); c.restore(); if (M.duel.p[i].pet) { const q = petAt(i); c.save(); c.translate(q[0], q[1]); if (two && i) c.rotate(Math.PI); if (i && !two) c.scale(-1, 1); c.scale(z, z); cat(c, T); c.restore(); } bubble(i); }
     for (const s of M.duel.shots) { if (s.k < 0) continue; const p = pathAt(s.from, s.k), q = pathAt(s.from, Math.min(1, s.k + 0.02)); if (Math.random() < 0.6 && M.parts.length < 220 && !paused) M.parts.push({ x: p[0], y: p[1], vx: 0, vy: 0, t: 0, l: 0.35, c: SPELLS[s.id].color, s: 7 * u, kind: 0 }); c.save(); c.translate(p[0], p[1]); c.scale(u * (s.charged ? 1.25 : 1), u * (s.charged ? 1.25 : 1)); shot(c, s.id, 0, 0, Math.atan2(q[1] - p[1], q[0] - p[0]), T, s.dmg); c.restore(); }
     for (const p of M.parts) { const k = 1 - p.t / p.l; c.fillStyle = p.c; c.globalAlpha = Math.min(1, k * 1.6); c.beginPath(); if (p.kind === 1) starPath(c, p.x, p.y, p.s * 1.3 * k + 0.1, p.t * 6); else if (p.kind === 2) { const s = p.s * 0.45; c.rect(p.x - s * 2, p.y - s * 0.7, s * 4, s * 1.4); c.rect(p.x - s * 0.7, p.y - s * 2, s * 1.4, s * 4); } else c.arc(p.x, p.y, p.s * k + 0.1, 0, TAU); c.fill(); } c.globalAlpha = 1;
     // what the rival is drawing right now
-    if (M.bot && M.bot.now) { const n = M.bot.now, x = hs[1][0] - 112 * u, y = hs[1][1] - 74 * u; c.fillStyle = '#fff'; c.strokeStyle = INK; c.lineWidth = 4 * u; c.beginPath(); c.roundRect(x - 36 * u, y - 36 * u, 72 * u, 72 * u, 18 * u); c.fill(); c.stroke(); glyph(c, n.id, x, y, 42 * u, '#d9deea', 6 * u, clamp(n.k, 0, 1)); glyph(c, n.id, x, y, 42 * u, INK, 8 * u, clamp(n.k, 0.02, 1)); glyph(c, n.id, x, y, 42 * u, SPELLS[n.id].color, 4.5 * u, clamp(n.k, 0.02, 1)); }
+    const tr = M.duel.trial; if (tr) { const n = tr.runes.length, bw = 64 * u, x1 = hs[1][0] - 70 * u, x0 = x1 - bw * n - 14 * u, y0 = HOMES.solo(H)[1][1] * H - 130 * u; c.fillStyle = '#ffd23f'; c.strokeStyle = INK; c.lineWidth = 4.5 * u; c.beginPath(); c.roundRect(x0, y0, x1 - x0, 104 * u, 20 * u); c.fill(); c.stroke(); text(tr.k ? 'Next!' : 'Draw this!', (x0 + x1) / 2, y0 + 15 * u, 15 * u, INK); tr.runes.forEach((id, k) => { const x = x0 + 7 * u + bw * (k + 0.5), y = y0 + 54 * u; if (k === tr.k) { c.fillStyle = '#fff'; c.beginPath(); c.roundRect(x - 28 * u, y - 28 * u, 56 * u, 56 * u, 14 * u); c.fill(); } c.globalAlpha = k < tr.k ? 0.25 : 1; glyph(c, id, x, y, 36 * u, INK, 8 * u); glyph(c, id, x, y, 36 * u, SPELLS[id].color, 4.5 * u); c.globalAlpha = 1; }); c.fillStyle = INK; c.beginPath(); c.roundRect(x0 + 12 * u, y0 + 88 * u, (x1 - x0 - 24 * u) * clamp(tr.t / tr.dur, 0, 1), 8 * u, 4 * u); c.fill(); }
+    if (M.bot && M.bot.now && M.weather !== 'fog') { const n = M.bot.now, x = hs[1][0] - 112 * u, y = hs[1][1] - (tr ? -36 : 74) * u; c.fillStyle = '#fff'; c.strokeStyle = INK; c.lineWidth = 4 * u; c.beginPath(); c.roundRect(x - 36 * u, y - 36 * u, 72 * u, 72 * u, 18 * u); c.fill(); c.stroke(); glyph(c, n.id, x, y, 42 * u, '#d9deea', 6 * u, clamp(n.k, 0, 1)); glyph(c, n.id, x, y, 42 * u, INK, 8 * u, clamp(n.k, 0.02, 1)); glyph(c, n.id, x, y, 42 * u, SPELLS[n.id].color, 4.5 * u, clamp(n.k, 0.02, 1)); }
     c.restore();
     if (!two && M.rival) { const s = M.side[1], p = M.duel.p[1], y = st + 26 * u, x = 74 * u, w = W - x - 18 * u; text(M.rival.name, x, y - 8 * u, 18 * u, '#fff', { a: 'left', line: 5 * u }); hpBar(x + 3, y + 8 * u, w - 6, 12 * u, p.hp / p.max, s.hpShown, '#5fd8c9'); mana(x, y + 28 * u, w * 0.62, 7 * u, p); if (M.need > 1) pips(W - 28 * u, y - 9 * u, M.rounds[1], -1); if (M.need > 1) pips(28 * u, padTop() - 24 * u, M.rounds[0], 1); if (M.floor) text('Floor ' + M.floor, W - 20 * u, y - 8 * u, 17 * u, '#fff', { a: 'right', line: 5 * u }); }
+    if (M.weather && M.phase !== 'done') text(SKY[M.weather].name, W - 20 * u, st + 60 * u, 14 * u, '#fff3b0', { a: 'right', line: 4 * u });
     if (M.steps) { const y = st + 40 * u; text(M.title, W / 2, y, 28 * u, '#fff', { w: 900, line: 8 * u }); const wd = M.hint.split(' '), ln = ['']; for (const q of wd) { if ((ln[ln.length - 1] + q).length > 40) ln.push(''); ln[ln.length - 1] += q + ' '; } ln.forEach((q, n) => text(q.trim(), W / 2, y + (32 + n * 22) * u, 17 * u, '#fff', { w: 700, line: 5 * u })); const dy = (ln.length - 1) * 22 * u; for (let k = 0; k < M.steps; k++) { c.beginPath(); starPath(c, W / 2 + (k - (M.steps - 1) / 2) * 32 * u, y + 64 * u + dy, 13 * u); c.fillStyle = k < M.done ? '#ffd23f' : '#fff'; c.fill(); c.lineWidth = 3.5 * u; c.strokeStyle = INK; c.stroke(); } }
     if (two) { pips(28 * u, padTop() - 22 * u, M.rounds[0], 1); turned(() => pips(28 * u, padTop() - 22 * u, M.rounds[1], 1)); }
     drawPad(0); if (two) turned(() => drawPad(1));
     for (const p of M.pops) { const f = () => { const x = p.who && two ? W - p.x : p.x, y = p.who && two ? H - p.y : p.y, k = clamp(p.t * 8, 0, 1); c.globalAlpha = clamp((1.2 - p.t) * 3, 0, 1); text(p.text, x, y - p.t * 26 * u, (p.big ? 34 : 21) * (0.6 + 0.4 * k) * u, p.col, { w: 900, line: (p.big ? 8 : 6) * u }); c.globalAlpha = 1; }; p.who && two ? turned(f) : f(); }
     if (M.phase === 'intro') { const n = 3 - Math.floor(M.t / 0.75), f = banner(n > 0 ? String(n) : 'Draw!', n > 0 ? (M.need > 1 ? 'Round ' + (M.rounds[0] + M.rounds[1] + 1) : '') : '', '#ffd23f'); const o = M.t; M.t = (o % 0.75) + 0.02; f(); if (two) turned(f); M.t = o; }
-    if (M.phase === 'end' && M.t > 0.5) { const w = M.duel.winner, last = M.rounds[w] >= M.need, a = i => banner(i === w ? (last ? 'You win!' : 'Round won!') : (last ? 'Defeated' : 'Round lost'), i === w ? '' : last ? '' : 'Shake it off', i === w ? '#ffd23f' : '#fff'); const o = M.t; M.t -= 0.5; a(0)(); if (two) turned(a(1)); M.t = o; }
+    if (M.phase === 'end' && M.t > 0.5) { const w = M.duel.winner, last = M.rounds[w] >= M.need, a = i => banner(i === w ? (last ? (M.boss ? 'Boss down!' : 'You win!') : 'Round won!') : (last ? 'Defeated' : 'Round lost'), i === w ? '' : last ? '' : 'Shake it off', i === w ? '#ffd23f' : '#fff'); const o = M.t; M.t -= 0.5; a(0)(); if (two) turned(a(1)); M.t = o; }
   }
 
   /* ---------- clock ---------- */
   function update(dt) {
-    T += dt; M.t += dt; M.shake *= Math.pow(0.002, dt);
+    T += dt; M.t += dt; M.lift = lerp(M.lift || 0, M.duel.p[1].fly > 0 ? 1 : 0, Math.min(1, dt * 5)); M.shake *= Math.pow(0.002, dt);
     M.side.forEach((s, i) => { s.cast = Math.max(0, s.cast - dt * 2.6); s.hit = Math.max(0, s.hit - dt * 3.2); const p = M.duel.p[i]; if (p.hp <= 0) s.ko = Math.min(1, s.ko + dt * 2.4); const k = p.hp / p.max; s.hpShown = s.hpShown < k ? k : Math.max(k, s.hpShown - dt * 0.35); for (const n of ['glyph', 'note', 'ghost']) if (s[n]) { s[n].t += dt; if (s[n].t > (n === 'ghost' ? 5 : 1.3)) s[n] = null; } });
     M.side.forEach(s => { if (!s.stroke || !s.hold) return; const q = s.stroke[s.stroke.length - 1]; if (Math.hypot(q[0] - s.hold.p[0], q[1] - s.hold.p[1]) > 11 * u) { s.hold = { p: q, t: 0, n: s.stroke.length }; s.charged = false; } else if ((s.hold.t += dt) > 0.55 && !s.charged && Runes.pathLen(s.stroke) > 70 * u) { s.charged = true; Sound.play('charge'); } });
     for (const p of M.parts) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= Math.pow(0.05, dt); p.vy *= Math.pow(0.05, dt); } M.parts = M.parts.filter(p => p.t < p.l);
     for (const p of M.pops) p.t += dt; M.pops = M.pops.filter(p => p.t < 1.2);
     if (M.phase === 'intro') { const n = 3 - Math.floor(M.t / 0.75); if (n !== M.count) { M.count = n; Sound.play(n > 0 ? 'count' : 'go'); } if (M.t > 2.5) { M.phase = 'play'; M.t = 0; } }
-    else if (M.phase === 'play') { if (M.free) { const p = M.duel.p; p[0].mana = Math.min(10, p[0].mana + dt * 8); p[1].hp = p[1].max; } if (M.bot) M.bot.step(dt); if (M.tick) M.tick(dt); M.duel.step(dt); events(); }
+    else if (M.phase === 'play') { if (M.freeze > 0) { M.freeze -= dt; return; } if (M.free) { const p = M.duel.p; p[0].mana = Math.min(10, p[0].mana + dt * 8); p[1].hp = p[1].max; } if (M.bot) M.bot.step(dt); if (M.tick) M.tick(dt); M.duel.step(dt); events(); }
     else if (M.phase === 'end' && M.t > 2.6) { const w = M.duel.winner; if (M.rounds[w] >= M.need) { M.phase = 'done'; Sound.music = false; M.finish(w); } else newRound(); }
   }
   let last = 0;
@@ -212,27 +241,82 @@
   function title() {
     const key = [W, H, dpr, 'title'].join(); if (key !== skyKey) { sky = backdrop(W, H, dpr, 0, 'title', u); skyKey = key; }
     c.setTransform(dpr, 0, 0, dpr, 0, 0); c.drawImage(sky, 0, 0, W, H); if (!$('home').classList.contains('on')) return;
-    c.fillStyle = INK; c.beginPath(); c.roundRect(-6, H * 0.665, W + 12, H, 30 * u); c.fill(); c.fillStyle = '#fff6e0'; c.beginPath(); c.roundRect(0, H * 0.665 + 5 * u, W, H, 28 * u); c.fill();
+    c.fillStyle = INK; c.beginPath(); c.roundRect(-6, H * 0.592, W + 12, H, 30 * u); c.fill(); c.fillStyle = '#fff6e0'; c.beginPath(); c.roundRect(0, H * 0.592 + 5 * u, W, H, 28 * u); c.fill();
     const hs = HOMES.title(H).map(p => [p[0] * W, p[1] * H]), ids = ['ember', 'frost', 'star', 'boulder', 'mirror'], n = Math.floor(T / 2.2), k = (T / 2.2) % 1;
     for (const i of [1, 0]) { c.save(); c.translate(hs[i][0], hs[i][1]); c.scale((i ? -1 : 1) * 1.1 * u, 1.1 * u); wizard(c, i ? RIVALS[n % RIVALS.length].id : 'p1', { t: T + i, cast: i ? 0 : clamp(1 - Math.abs(k - 0.62) * 4, 0, 1), glow: i ? null : SPELLS[ids[n % 5]].color }); c.restore(); }
-    c.globalAlpha = clamp((1 - k) * 5, 0, 1); const id = ids[n % 5], x = W * 0.5, y = H * 0.4; glyph(c, id, x, y, 84 * u, INK, 17 * u, clamp(k * 1.8, 0.02, 1)); glyph(c, id, x, y, 84 * u, SPELLS[id].color, 9 * u, clamp(k * 1.8, 0.02, 1)); c.globalAlpha = 1;
+    c.globalAlpha = clamp((1 - k) * 5, 0, 1); const id = ids[n % 5], x = W * 0.5, y = H * 0.355; glyph(c, id, x, y, 84 * u, INK, 17 * u, clamp(k * 1.8, 0.02, 1)); glyph(c, id, x, y, 84 * u, SPELLS[id].color, 9 * u, clamp(k * 1.8, 0.02, 1)); c.globalAlpha = 1;
   }
 
   /* ---------- menus ---------- */
   function show(id) { for (const s of ['home', 'page']) $(s).classList.toggle('on', s === id); $('pop').classList.remove('on'); const pb = $('pause'); pb.classList.toggle('on', !id && !!M); if (twoP()) { pb.style.left = '12px'; pb.style.top = H / 2 - 22 + 'px'; } else { pb.style.left = '16px'; pb.style.top = st + 14 * u + 'px'; } }
   function on(root, map) { for (const k in map) root.querySelectorAll('[data-do="' + k + '"]').forEach(b => b.onclick = () => { Sound.wake(); Sound.play('tap'); map[k](b.dataset.v); }); }
   const card = (html, map) => { $('card').innerHTML = html; $('pop').classList.add('on'); on($('card'), map); };
-  function face(el, look, bg) { const d = 3; el.width = el.height = 66 * d; const x = el.getContext('2d'); x.scale(d, d); x.fillStyle = bg; x.fillRect(0, 0, 66, 66); x.translate(31, 82); x.scale(0.64, 0.64); wizard(x, look, { t: 1 }); }
+  function face(el, look, bg, dark) { const d = 3; el.width = el.height = 66 * d; const x = el.getContext('2d'); x.scale(d, d); x.fillStyle = bg; x.fillRect(0, 0, 66, 66); const big = BOSSES.some(b => b.id === look); x.translate(31, big ? 62 : 82); x.scale(big ? 0.4 : 0.64, big ? 0.4 : 0.64); if (big) boss(x, look, { t: 1 }); else wizard(x, look, { t: 1 }); if (dark) { x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = 'rgba(29,42,77,.72)'; x.fillRect(0, 0, el.width, el.height); } }
   function runeIcon(el, id) { const d = 3; el.width = el.height = 66 * d; const x = el.getContext('2d'); x.scale(d, d); x.fillStyle = '#33284f'; x.fillRect(0, 0, 66, 66); glyph(x, id, 33, 33, 36, SPELLS[id].color, 5); }
 
   function home() {
-    M = null; Sound.music = false; const r = RIVALS[S.beat];
+    M = null; Sound.music = false; dress(); const nx = nextFoe();
     $('home').innerHTML = `<div class="bar">${/\/spell-draw\//.test(location.pathname) ? '<button class="chip" data-do="all">All games</button>' : '<span></span>'}<button class="chip" data-do="snd">${S.sound ? 'Sound on' : 'Sound off'}</button></div><h1>Spell<br>Draw</h1><div class="push"></div>
-      <button class="btn a" data-do="adv">Adventure<small>${r ? 'Next: ' + r.name : 'All ten rivals beaten'}</small></button>
-      <button class="btn b" data-do="two">Two players<small>Share this phone, one at each end</small></button>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px"><button class="btn c" data-do="tower">Tower<small>${S.beat < 3 ? 'Beat 3 rivals first' : 'Best: floor ' + S.best}</small></button><button class="btn" data-do="book">Spellbook<small>${known().length} of ${ORDER.length} runes</small></button></div>`;
-    on($('home'), { all: () => { save(); location.href = '../../index.html'; }, snd: () => { S.sound = !S.sound; Sound.on = S.sound; save(); home(); }, adv: () => S.taught.length < 3 ? school() : ladder(), two: twoSetup, tower: towerStart, book });
+      <div style="margin-bottom:12px"><div class="split" style="margin-top:0"><span>Rank ${G.rank}, ${TITLES[G.rank - 1]}</span><span>${Math.floor(G.dust)} stardust</span></div><div class="meter"><i style="width:${rankPct()}%"></i></div></div>
+      <button class="btn a" data-do="adv" style="margin-bottom:13px">Adventure<small>${nx ? (S.circle ? circleName() + '. ' : '') + 'Next: ' + nx.name : 'Every foe beaten'}</small></button>
+      <div class="two"><button class="btn b" data-do="two">Two players<small>On one phone</small></button><button class="btn c" data-do="tower">Tower<small>${S.beat < 3 ? 'Beat 3 rivals first' : 'Best: floor ' + S.best}</small></button>
+      <button class="btn" data-do="gear">Gear<small>${G.fresh.length ? G.fresh.length + ' new' : Object.keys(G.own).length + ' of ' + (Object.keys(ITEMS).length - 1) + ' found'}</small></button><button class="btn" data-do="book">Spellbook<small>${known().length} of ${ORDER.length} runes</small></button></div>`;
+    on($('home'), { all: () => { save(); location.href = '../../index.html'; }, snd: () => { S.sound = !S.sound; Sound.on = S.sound; save(); home(); }, adv: () => S.taught.filter(k => START.includes(k)).length < 3 ? school() : ladder(), two: twoSetup, tower: towerStart, gear: () => gear(), book: () => book() });
     if (S.beat < 3) $('home').querySelector('[data-do=tower]').disabled = true; show('home');
+    if (S.gift) { const n = S.gift; S.gift = 0; save(); card(`<h2>Welcome back</h2><p>Duels now earn chests, stardust and ranks. Here ${n === 1 ? 'is a chest' : 'are ' + n + ' chests'} for the rivals you already beat.</p><button class="btn a" data-do="go">Open</button>`, { go: () => flow(Array(n).fill(openChest), home) }); }
+  }
+  const rankPct = () => G.rank >= 20 ? 100 : G.xp / need(G.rank) * 100;
+  const nextFoe = () => gate() || RIVALS[pos()];
+
+  /* ---------- rewards ---------- */
+  const flow = (q, done) => { const f = q.shift(); f ? f(() => flow(q, done)) : done(); }; // one card after another
+  function icon(el, id) { const d = 3; el.width = el.height = 66 * d; const x = el.getContext('2d'); x.scale(d, d); item(x, id); }
+  const icons = root => root.querySelectorAll('[data-i]').forEach(el => icon(el, el.dataset.i));
+  function openChest(then) {
+    G.fresh = G.fresh.filter(k => G.own[k]); card(`<h2>You earned a chest</h2><canvas id="ch" width="480" height="420" style="width:160px;height:140px"></canvas><button class="btn a" data-do="open">Open it</button>`, { open: () => { clearInterval(tm); reveal(then); } });
+    const x = $('ch').getContext('2d'); let k = 0; const tm = setInterval(() => { if (!$('ch')) return clearInterval(tm); k += 0.033; x.setTransform(3, 0, 0, 3, 0, 0); x.clearRect(0, 0, 160, 140); chest(x, k, false); }, 33);
+  }
+  function reveal(then, forced) {
+    const id = forced || Progress.loot(G, known()); Sound.play('chest');
+    if (!id) { G.dust += 120; save(); card(`<h2>120 stardust</h2><p>You already own every piece of gear, so the chest was full of dust.</p><button class="btn a" data-do="go">Next</button>`, { go: then }); return; }
+    const I = ITEMS[id], cur = G.wear[I.slot]; G.own[id] = 1; G.fresh.push(id); save(); const set = Object.values(SETS).find(q => q.items.includes(id));
+    card(`<div class="reveal"><canvas data-i="${id}" style="width:120px;height:120px;border:4px solid var(--ink);border-radius:24px"></canvas></div><h2>${I.name}</h2><p style="margin-bottom:4px"><span class="tag" style="background:${TIERCOL[I.tier]}">${TIER[I.tier]} ${I.slot}</span></p><p>${I.tip(1)}.</p>${set ? `<p style="font-size:14px">${set.name}: ${set.items.filter(k => G.own[k]).length} of 3. Wear all three: ${set.tip.toLowerCase()}.</p>` : ''}<button class="btn a" data-do="wear">${cur === 'none' ? 'Put it on' : 'Wear instead of ' + ITEMS[cur].name}</button><button class="btn" data-do="keep">Keep it for later</button>`, { wear: () => { G.wear[I.slot] = id; G.fresh = G.fresh.filter(k => k !== id); save(); then(); }, keep: then }); icons($('card'));
+  }
+  function pickTwist(id, then) { card(`<canvas id="who" style="width:88px;height:88px;border-radius:20px"></canvas><h2>${SPELLS[id].name} mastered</h2><p>Choose how it changes. You can switch any time in the Spellbook.</p>` + twistsFor(id).map(t => `<button class="row" data-do="t" data-v="${t}"><div><b>${TWISTS[t].name}</b><span>${TWISTS[t].tip}</span></div></button>`).join(''), { t: v => { G.twist[id] = v; save(); Sound.play('level'); then(); } }); runeIcon($('who'), id); }
+  function nearest() { // the closest thing to look forward to
+    const l = []; for (const s of ['wand', 'robe', 'relic']) { const id = G.wear[s], c = upCost(id, G.own[id] || 1); if (c && ITEMS[id].tier) l.push([G.dust / c, G.dust >= c ? `You can upgrade ${ITEMS[id].name} now` : `${Math.ceil(c - G.dust)} stardust to upgrade ${ITEMS[id].name}`]); }
+    for (const id of known()) { const n = G.casts[id] || 0, q = lvl(n); if (q < 5 && n) l.push([n / CASTS[q + 1], `${CASTS[q + 1] - n} more ${SPELLS[id].name} to reach level ${q + 1}${q === 2 ? ' and change how it works' : ''}`]); }
+    const k = INKS.find(q => q.rank === G.rank + 1); if (k) l.push([rankPct() / 100, `${k.name} at rank ${k.rank}`]); if (G.rank === 4) l.push([0.9, 'Legendary gear from rank 5']);
+    l.sort((a, b) => Math.min(b[0], 1) - Math.min(a[0], 1)); return l.length ? l[0][1] : '';
+  }
+  /* the one results screen for rivals, bosses and tower floors */
+  function results(win, o) { // o: title, text, mult, boss, extra (cards), buttons [[label, class, action]]
+    const g = Progress.settle(G, Object.assign(M.tally, { win: win ? 1 : 0 }), { win, mult: o.mult || 1, known: known(), taught: S.taught, boss: o.boss }); save();
+    const q = []; for (let i = 0; i < g.chests; i++) q.push(openChest); for (const t of g.spells) if (t.l >= 3 && !G.twist[t.id]) q.push(n => pickTwist(t.id, n)); q.push(...(o.extra || []));
+    card(`<h2>${o.title}</h2><p style="margin-bottom:2px">${o.text}</p>
+      <div class="split"><span>${g.ranks ? 'Rank up! ' : ''}Rank ${G.rank}, ${TITLES[G.rank - 1]}</span><span>+${g.dust} stardust</span></div><div class="meter"><i id="rb" style="width:${g.ranks ? 0 : g.xp0 / need(G.rank) * 100}%"></i></div>
+      <div class="split" style="align-items:center"><span>${g.chests ? (g.chests > 1 ? g.chests + ' chests earned!' : 'Chest earned!') : 'Next chest'}</span><span class="dots">${[0, 1, 2, 3, 4].map(i => `<i class="${g.chests || i < G.chest ? 'f' : ''}"></i>`).join('')}</span></div>
+      ${g.spells.map(t => `<span class="up">${SPELLS[t.id].name} level ${t.l}</span>`).join('')}
+      ${g.goals.map(t => `<div class="goal ok">Goal done: ${t}</div>`).join('')}${goalRows()}
+      <p style="font-size:14px;margin:8px 0 12px">${nearest()}</p>` + o.buttons.map((b, i) => `<button class="btn ${b[1]}" data-do="b" data-v="${i}">${b[0]}</button>`).join(''), { b: v => flow(q, o.buttons[v][2]) });
+    if (g.ranks) Sound.play('level'); requestAnimationFrame(() => requestAnimationFrame(() => { const e = $('rb'); if (e) e.style.width = rankPct() + '%'; }));
+  }
+  const goalRows = () => G.goals.map(g => { const q = GOALS[g.id]; return `<div class="goal">${q.text}${q.n > 1 ? ', ' + Math.floor(g.v) + ' of ' + q.n : ''}<div class="meter s t"><i style="width:${g.v / q.n * 100}%"></i></div></div>`; }).join('');
+
+  /* ---------- gear ---------- */
+  function gear() {
+    M = null; Sound.music = false; dress(); const m = Progress.mods(G), slots = [['wand', 'Wands'], ['robe', 'Robes'], ['relic', 'Relics']];
+    page('Gear', `<div class="row" style="background:#bfeaf5;padding:8px 14px"><canvas id="me" style="width:104px;height:104px"></canvas><div><b>Rank ${G.rank}, ${TITLES[G.rank - 1]}</b><span>${Math.round(100 + m.hp + (S.charms.includes('robes') ? 20 : 0))} health</span><span>${Math.floor(G.dust)} stardust</span><span>${m.set ? SETS[m.set].name + ': ' + SETS[m.set].tip : 'Matching sets of 3 give a bonus'}</span></div></div><div class="list">` +
+      slots.map(([s, t]) => { const all = Object.keys(ITEMS).filter(k => ITEMS[k].slot === s && ITEMS[k].tier), l = all.filter(k => G.own[k]); return `<h2 style="margin:10px 0 8px">${t}</h2>` + (l.length ? '' : '<p>None yet. Chests hold relics.</p>') + l.map(k => { const c = upCost(k, G.own[k]); return `<button class="row ${G.wear[s] === k ? 'now' : ''}" data-do="it" data-v="${k}"><canvas data-i="${k}"></canvas><div><b>${ITEMS[k].name}</b><span>${ITEMS[k].tip(G.own[k])}</span></div><div class="end">${G.wear[s] === k ? 'Worn' : G.fresh.includes(k) ? 'New' : ''}<br>Level ${G.own[k]}${c && G.dust >= c && G.wear[s] === k ? '<br>Upgrade' : ''}</div></button>`; }).join('') + (l.length < all.length ? `<div class="row lock" style="min-height:48px;padding-left:14px"><div><b>${all.length - l.length} more to find</b></div></div>` : ''); }).join('') +
+      `<h2 style="margin:10px 0 8px">Ink</h2><div style="display:flex;flex-wrap:wrap;gap:8px">` + INKS.map((k, i) => `<button class="chip ${G.ink === i ? 'on' : ''}" ${k.rank > G.rank ? 'disabled style="opacity:.55"' : `data-do="ink" data-v="${i}"`}>${k.name}${k.rank > G.rank ? ', rank ' + k.rank : ''}</button>`).join('') + '</div></div>',
+      { it: itemCard, ink: v => { G.ink = +v; save(); gear(); } });
+    icons($('page')); G.fresh = []; save(); const el = $('me'); el.width = el.height = 312; const x = el.getContext('2d'); x.scale(3, 3); x.translate(46, 100); x.scale(0.66, 0.66); wizard(x, 'p1', { t: 1, cast: 0.2 });
+  }
+  function itemCard(id) {
+    const I = ITEMS[id], l = G.own[id], c = upCost(id, l), worn = G.wear[I.slot] === id, set = Object.values(SETS).find(q => q.items.includes(id)), top = $('page').querySelector('.list').scrollTop, back = () => { gear(); $('page').querySelector('.list').scrollTop = top; };
+    card(`<canvas data-i="${id}" style="width:96px;height:96px;border:4px solid var(--ink);border-radius:20px"></canvas><h2>${I.name}</h2><p style="margin-bottom:4px"><span class="tag" style="background:${TIERCOL[I.tier]}">${TIER[I.tier]} ${I.slot}, level ${l}</span></p><p>${I.tip(l)}.</p>${set ? `<p style="font-size:14px">${set.name}: ${set.items.map(k => ITEMS[k].name).join(', ')}. ${set.tip}.</p>` : ''}
+      ${c ? `<p style="font-size:14px">Level ${l + 1}: ${I.tip(l + 1) === I.tip(l) ? (I.slot === 'wand' ? 'all spells hit harder' : I.slot === 'robe' ? '5 more health' : 'stronger') : I.tip(l + 1)}${I.slot === 'robe' && I.tip(l + 1) !== I.tip(l) ? ', and 5 more health' : ''}.</p><button class="btn c" data-do="up" ${G.dust < c ? 'disabled' : ''}>Upgrade for ${c}<small>You have ${Math.floor(G.dust)} stardust</small></button>` : ''}${worn ? '' : '<button class="btn a" data-do="wear">Wear it</button>'}<button class="btn" data-do="no">Close</button>`,
+      { up: () => { G.dust -= c; G.own[id]++; save(); Sound.play('level'); itemCard(id); }, wear: () => { G.wear[I.slot] = id; save(); back(); }, no: back }); icons($('card'));
   }
   const page = (title, html, map, back = home) => { $('page').innerHTML = `<div class="bar"><button class="chip" data-do="back">Back</button><h2>${title}</h2><span style="width:62px"></span></div>` + html; on($('page'), Object.assign({ back }, map)); show('page'); };
 
@@ -265,44 +349,71 @@
     M = null; Sound.music = false;
     if (S.charms.length < S.beat && pickCharms(S.charms, known()).length) return show('page'), $('page').innerHTML = '', reward(RIVALS[S.beat - 1]); // app was closed before the charm was chosen
     const nw = pending(); if (nw) { show('page'); $('page').innerHTML = ''; card(`${nw.id ? '<canvas id="who" style="width:110px;height:110px;border-radius:24px"></canvas>' : ''}<h2>New move: ${nw.name}</h2><p>${nw.tip}</p><button class="btn a" data-do="go">Learn it</button><button class="btn" data-do="no">Skip</button>`, { go: nw.go, no: () => { taught(nw.key); ladder(); } }); if (nw.id) runeIcon($('who'), nw.id); return; }
-    page('Adventure', `<div style="display:flex;gap:8px;margin-bottom:8px"><button class="chip ${S.brutal ? '' : 'on'}" style="flex:1" data-do="mode" data-v="0">Fair</button><button class="chip ${S.brutal ? 'on' : ''}" style="flex:1" data-do="mode" data-v="1">Brutal</button></div><div class="list">` +
-      RIVALS.map((r, i) => `<button class="row ${i > S.beat ? 'lock' : i === S.beat ? 'now' : ''}" data-do="r" data-v="${i}"><canvas></canvas><div><b>${i > S.beat ? 'Rival ' + (i + 1) : r.name}</b><span>${i > S.beat ? 'Beat rival ' + i + ' first' : r.line}</span></div><div class="end">${S.gold.includes(r.id) ? 'Brutal<br>beaten' : i < S.beat ? 'Beaten' : i === S.beat ? 'Fight' : ''}</div></button>`).join('') + '</div>',
-      { mode: v => { S.brutal = v === '1'; save(); ladder(); }, r: v => { if (+v <= S.beat) meet(+v); } });
-    $('page').querySelectorAll('.row canvas').forEach((el, i) => { if (i > S.beat) { const x = el.getContext('2d'); el.width = el.height = 66; x.fillStyle = '#b9b7ab'; x.fillRect(0, 0, 66, 66); x.fillStyle = '#5d6379'; x.font = '900 34px ' + FONT; x.textAlign = 'center'; x.fillText('?', 33, 45); } else face(el, RIVALS[i].id, ['#bfeaf5', '#ffd9a8', '#d8f0c0', '#c9c4ee'][i % 4]); });
+    const g = gate(), p = pos(), rows = [];
+    RIVALS.forEach((r, i) => { const open = i < p || (i === p && !g); rows.push({ r, i, open, now: open && i === p, end: S.gold.includes(r.id) && !S.circle ? 'Brutal<br>beaten' : i < p ? 'Beaten' : open ? 'Fight' : '' }); const b = BOSSES.find(q => q.at === i + 1); if (b) { const o = p >= b.at; rows.push({ r: b, b, open: o, now: g === b, end: bossDone(b) ? 'Beaten' : 'Boss' }); } });
+    page(S.circle ? circleName() : 'Adventure', `<div style="display:flex;gap:8px;margin-bottom:8px"><button class="chip ${S.brutal ? '' : 'on'}" style="flex:1" data-do="mode" data-v="0">Fair</button><button class="chip ${S.brutal ? 'on' : ''}" style="flex:1" data-do="mode" data-v="1">Brutal, 60% more dust</button></div><div class="list">` +
+      rows.map((q, n) => `<button class="row ${q.now ? 'now' : q.open ? '' : 'lock'}" ${q.b && !q.open ? 'style="border-style:dashed"' : ''} data-do="r" data-v="${n}"><canvas></canvas><div><b>${q.open || q.b ? q.r.name : 'Rival ' + (q.i + 1)}</b><span>${q.open ? q.r.line : q.b ? 'Boss. Guards the ' + ITEMS[q.b.drop].name + '.' : g && q.i === p ? 'Beat ' + g.name + ' first' : 'Beat rival ' + q.i + ' first'}</span></div><div class="end">${q.end}</div></button>`).join('') + `<h2 style="margin:12px 0 4px">Goals</h2>${goalRows()}</div>`,
+      { mode: v => { S.brutal = v === '1'; save(); ladder(); }, r: v => { const q = rows[+v]; if (q.open) q.b ? meetBoss(q.b) : meet(q.i); } });
+    $('page').querySelectorAll('.row canvas').forEach((el, n) => { const q = rows[n]; if (q.b) face(el, q.b.id, q.open ? '#ffb9ae' : '#8f8a96', q.open ? 0 : 1); else if (!q.open) { const x = el.getContext('2d'); el.width = el.height = 66; x.fillStyle = '#b9b7ab'; x.fillRect(0, 0, 66, 66); x.fillStyle = '#5d6379'; x.font = '900 34px ' + FONT; x.textAlign = 'center'; x.fillText('?', 33, 45); } else face(el, q.r.id, ['#bfeaf5', '#ffd9a8', '#d8f0c0', '#c9c4ee'][n % 4]); });
     const now = $('page').querySelector('.now'); if (now) now.scrollIntoView({ block: 'center' });
   }
+  const weatherFor = i => S.circle ? [null, 'wind', 'moon', null, 'fog', 'flood'][(i * 5 + S.circle) % 6] : null; // from Circle II, some duels have strange skies
+  const myMods = foeId => { const m = Progress.mods(G); if (S.help === foeId) m.hp += Math.round((100 + m.hp) * 0.25); return m; };
+  const lost = {}; // losses in a row, per foe
+  function lossText(r) { const d = M.duel.p[1], left = Math.max(1, Math.round(d.hp / d.max * 100)); return left <= 25 ? `So close. ${r.name} had ${left}% left.` : tipFor(r); }
+  function lossButtons(id, again) { lost[id] = (lost[id] || 0) + 1; const b = [['One more try', 'a', again]]; if (lost[id] >= 3 && S.help !== id) b.push(['Try with 25% more health', 'b', () => { S.help = id; save(); again(); }]); b.push(['Back', '', ladder]); return b; }
   function meet(i) {
-    const r = RIVALS[i], kn = r.spells.map(s => SPELLS[s].name).join(', ');
-    card(`<canvas id="who" style="width:132px;height:132px;border-radius:24px"></canvas><h2>${r.name}</h2><p>“${r.line}”</p><p style="font-size:15px">Runes: ${kn}</p><button class="btn a" data-do="go">Duel, best of 3${S.brutal ? ', brutal' : ''}</button><button class="btn" data-do="no">Not yet</button>`, { go: () => fight(i), no: () => $('pop').classList.remove('on') });
+    const r = RIVALS[i], kn = r.spells.map(s => SPELLS[s].name).join(', '), w = weatherFor(i);
+    card(`<canvas id="who" style="width:132px;height:132px;border-radius:24px"></canvas><h2>${r.name}</h2><p>“${r.line}”</p><p style="font-size:15px">Runes: ${kn}</p>${w ? `<p><b>${SKY[w].name}.</b> ${SKY[w].tip}</p>` : ''}<button class="btn a" data-do="go">Duel, best of 3${S.brutal ? ', brutal' : ''}</button><button class="btn" data-do="no">Not yet</button>`, { go: () => fight(i), no: () => $('pop').classList.remove('on') });
     face($('who'), r.id, '#bfeaf5');
   }
   function fight(i) {
-    const r = RIVALS[i], brutal = S.brutal, old = S.match && S.match.id === r.id && S.match.brutal === brutal ? S.match.rounds : [0, 0];
-    begin({ rival: r, brain: tune(r.c, brutal), sky: [0, 0, 2, 1, 1, 0, 2, 3, 3, 3][i], rounds: old.slice(), opts: () => [{ spells: known(), charms: S.charms }, { spells: r.spells, hp: r.hp }], restart: () => { S.match = null; fight(i); },
-      keep() { S.match = Math.max(...M.rounds) >= 2 ? null : { id: r.id, brutal, rounds: M.rounds.slice() }; save(); },
+    const r = RIVALS[i], brutal = S.brutal, key = r.id + S.circle, old = S.match && S.match.id === key && S.match.brutal === brutal ? S.match.rounds : [0, 0];
+    begin({ rival: r, brain: tune(r.c, brutal, S.circle * 2), weather: weatherFor(i), sky: [0, 0, 2, 1, 1, 0, 2, 3, 3, 3][i], rounds: old.slice(), opts: () => [{ spells: known(), charms: S.charms, mods: myMods(r.id) }, foe(r, i, S.circle, brutal)], restart: () => { S.match = null; fight(i); },
+      keep() { S.match = Math.max(...M.rounds) >= 2 ? null : { id: key, brutal, rounds: M.rounds.slice() }; save(); },
       finish(w) {
-        if (w) { card(`<h2>${r.name} wins this one</h2><p>${tipFor(r)}</p><button class="btn a" data-do="again">One more try</button><button class="btn" data-do="no">Back to rivals</button>`, { again: () => fight(i), no: ladder }); return; }
-        const first = i === S.beat; if (first) S.beat++; if (brutal && !S.gold.includes(r.id)) S.gold.push(r.id); save(); if (first) reward(r); else card(`<h2>Victory!</h2><p>${r.name} bows politely.</p><button class="btn a" data-do="again">Duel again</button><button class="btn" data-do="no">Back to rivals</button>`, { again: () => fight(i), no: ladder });
+        const mult = (brutal ? 1.6 : 1) * (1 + S.circle * 0.25 + i * 0.04);
+        if (w) return results(false, { title: r.name + ' wins this one', text: lossText(r), mult, buttons: lossButtons(r.id, () => fight(i)) });
+        lost[r.id] = 0; S.help = null; const first = i === pos(); if (first) { if (S.circle) S.run++; else S.beat++; } if (brutal && !S.gold.includes(r.id)) S.gold.push(r.id);
+        const extra = first && !S.circle ? [n => reward(r, n)] : [];
+        results(true, { title: 'You beat ' + r.name + '!', text: first ? (gate() ? 'Something big is waiting ahead.' : 'The next rival is watching you.') : r.name + ' bows politely.', mult: first ? mult : mult * 0.8, extra, buttons: first ? [['Next', 'a', ladder]] : [['Duel again', 'a', () => fight(i)], ['Back', '', ladder]] });
       } });
   }
-  function tipFor(r) { const has = known(), cs = Object.entries(BEATS).filter(([a, b]) => has.includes(a) && r.spells.includes(b)).map(([a]) => VERB[a].replace('!', '')); if (cs.length && Math.random() < 0.7) return 'Tip: ' + cs[Math.floor(Math.random() * cs.length)] + '. Cast it while theirs is in the air.'; return 'Tip: save 2 mana for a Ward, and watch the box beside your rival.'; }
+  function meetBoss(b) {
+    card(`<canvas id="who" style="width:160px;height:160px;border-radius:24px"></canvas><h2>${b.name}</h2><p>“${b.line}”</p><p><b>${b.hint}</b></p>${G.own[b.drop] ? '' : `<p style="font-size:15px">Guards the ${ITEMS[b.drop].name}</p>`}<button class="btn a" data-do="go">Fight the boss${S.brutal ? ', brutal' : ''}</button><button class="btn" data-do="no">Not yet</button>`, { go: () => fightBoss(b), no: () => $('pop').classList.remove('on') }); face($('who'), b.id, '#ffb9ae');
+  }
+  function fightBoss(b) {
+    const brutal = S.brutal;
+    begin({ rival: b, boss: b, need: 1, brain: tune(b.c, brutal, S.circle), sky: { golem: 1, kraken: 2, dragon: 3 }[b.id], opts: () => [{ spells: known(), charms: S.charms, mods: myMods(b.id) }, foe(b, b.at, S.circle, brutal)], restart: () => fightBoss(b),
+      finish(w) {
+        const mult = (brutal ? 1.6 : 1) * (1 + S.circle * 0.25);
+        if (w) return results(false, { title: b.name + ' is still standing', text: lossText(b), mult, buttons: lossButtons(b.id, () => fightBoss(b)) });
+        lost[b.id] = 0; S.help = null; const first = !bossDone(b), end = first && b.id === 'dragon'; if (first) G.boss[b.id] = S.circle + 1;
+        const extra = !G.own[b.drop] ? [n => reveal(n, b.drop)] : [], was = circleName(); if (end) { S.circle++; S.run = 0; }
+        if (end) extra.push(n => { card(`<h2>${S.circle === 1 ? 'You are the Grand Magus!' : was + ' is complete!'}</h2><p>${circleName()} opens. Every foe is back, stronger, under stranger skies. Your gear, runes and ranks stay with you.</p><button class="btn a" data-do="go">Onward</button>`, { go: n }); });
+        results(true, { title: b.name + ' falls!', text: first ? 'That one will be talked about.' : 'Down again.', mult, boss: true, extra, buttons: [['Next', 'a', ladder]] });
+      } });
+  }
+  function tipFor(r) { if (r.hint) return 'Tip: ' + r.hint; const has = known(), cs = Object.entries(BEATS).filter(([a, b]) => has.includes(a) && r.spells.includes(b)).map(([a]) => VERB[a].replace('!', '')); if (cs.length && Math.random() < 0.7) return 'Tip: ' + cs[Math.floor(Math.random() * cs.length)] + '. Cast it while theirs is in the air.'; return 'Tip: save 2 mana for a Ward, and watch the box beside your rival.'; }
   function pickCharms(have, spells) { const c = Object.keys(CHARMS).filter(k => !have.includes(k) && (!CHARMS[k].need || spells.includes(CHARMS[k].need))); for (let i = c.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [c[i], c[j]] = [c[j], c[i]]; } return c.slice(0, 3); }
   const charmRows = l => l.map(k => `<button class="row" data-do="c" data-v="${k}"><div><b>${CHARMS[k].name}</b><span>${CHARMS[k].tip}</span></div></button>`).join('');
-  function reward(r) {
-    const next = () => { if (S.beat >= RIVALS.length) card(`<h2>You are the Grand Magus!</h2><p>All ten rivals are beaten. Brutal mode and the Tower are still waiting.</p><button class="btn a" data-do="go">Take a bow</button>`, { go: home }); else ladder(); };
+  function reward(r, next = ladder) {
     const l = pickCharms(S.charms, known()); if (!l.length) return next();
-    card(`<h2>You beat ${r.name}!</h2><p>Choose a charm to keep.</p>` + charmRows(l), { c: k => { S.charms.push(k); save(); next(); } });
+    card(`<h2>Choose a charm</h2><p>A keepsake from ${r.name}. It works in every duel from now on.</p>` + charmRows(l), { c: k => { S.charms.push(k); save(); next(); } });
   }
 
-  /* tower: one health bar, no end */
-  function towerStart() { if (S.beat < 3) return; if (S.tower) card(`<h2>Your climb is waiting</h2><p>Floor ${S.tower.floor}, ${Math.round(S.tower.hp)} health left.</p><button class="btn a" data-do="go">Keep climbing</button><button class="btn" data-do="new">Start over</button><button class="btn" data-do="no">Back</button>`, { go: climb, new: () => { S.tower = null; towerStart(); }, no: home }); else { S.tower = { floor: 1, hp: 100, charms: [] }; save(); card(`<h2>The Tower</h2><p>One health bar. Each win heals 30 and the next floor is harder. How high can you get?</p><button class="btn a" data-do="go">Climb</button><button class="btn" data-do="no">Back</button>`, { go: climb, no: home }); } }
+  /* tower: one health bar, no end, a boss on every fifth floor */
+  const freshClimb = () => { const m = Progress.mods(G); S.tower = { floor: 1, hp: 100 + m.hp, charms: [] }; save(); };
+  function towerStart() { if (S.beat < 3) return; if (S.tower) card(`<h2>Your climb is waiting</h2><p>Floor ${S.tower.floor}, ${Math.round(S.tower.hp)} health left.</p><button class="btn a" data-do="go">Keep climbing</button><button class="btn" data-do="new">Start over</button><button class="btn" data-do="no">Back</button>`, { go: climb, new: () => { S.tower = null; towerStart(); }, no: home }); else card(`<h2>The Tower</h2><p>One health bar. Each win heals you, each floor is harder, and a boss guards every fifth floor. You pick blessings on the way up. How high can you get?</p><button class="btn a" data-do="go">Climb</button><button class="btn" data-do="no">Back</button>`, { go: () => { freshClimb(); climb(); }, no: home }); }
   function climb() {
-    const w = S.tower, f = w.floor, r = RIVALS[(f * 7 + 2) % RIVALS.length], base = RIVALS[Math.min(9, f + 1)], kn = known();
-    begin({ rival: r, floor: f, need: 1, brain: Object.assign(tune(base.c, false, Math.max(0, f - 8)), { style: r.c.style }), sky: (f >> 1) % 4, opts: () => [{ spells: kn, charms: w.charms, now: w.hp }, { spells: r.spells, hp: 60 + f * 5 }], restart: null,
-      finish(win) {
-        if (win) { const best = f > S.best; S.best = Math.max(S.best, f); S.tower = null; save(); card(`<h2>You reached floor ${f}</h2><p>${best ? 'A new best!' : 'Best so far: floor ' + S.best}</p><button class="btn a" data-do="go">Climb again</button><button class="btn" data-do="no">Menu</button>`, { go: () => { S.tower = { floor: 1, hp: 100, charms: [] }; save(); climb(); }, no: home }); return; }
-        const p = M.duel.p[0]; w.hp = Math.min(p.max, p.hp + 30); w.floor++; S.best = Math.max(S.best, w.floor); save(); const l = f % 2 ? pickCharms(w.charms, kn) : [];
-        if (l.length) card(`<h2>Floor ${f} cleared</h2><p>Choose a charm for this climb.</p>` + charmRows(l), { c: k => { w.charms.push(k); if (k === 'robes') w.hp += 20; save(); climb(); } }); else card(`<h2>Floor ${f} cleared</h2><p>${Math.round(w.hp)} health.</p><button class="btn a" data-do="go">Next floor</button>`, { go: climb });
+    const w = S.tower, f = w.floor, b = f % 5 === 0 ? BOSSES[(f / 5 - 1) % 3] : null, r = b || RIVALS[(f * 7 + 2) % RIVALS.length], base = RIVALS[Math.min(9, f + 1)], kn = known(), op = b ? { spells: b.spells, hp: Math.round(b.hp * (0.55 + f * 0.03)), armor: b.armor } : { spells: r.spells, hp: 65 + f * 8 }; op.mods = { dmg: 0.95 + f * 0.035 };
+    begin({ rival: r, boss: b, floor: f, need: 1, brain: b ? tune(b.c, false, Math.max(0, f - 10)) : Object.assign(tune(base.c, false, Math.max(0, f - 8)), { style: r.c.style }), sky: (f >> 1) % 4, opts: () => [{ spells: kn, charms: w.charms, now: w.hp, mods: Progress.mods(G) }, op], restart: null,
+      finish(lose) {
+        const mult = 0.8 + f * 0.05;
+        if (lose) { const best = f > S.best; S.best = Math.max(S.best, f); S.tower = null; return results(false, { title: 'You reached floor ' + f, text: (best ? 'A new best! ' : 'Best so far: floor ' + S.best + '. ') + lossText(r), mult, buttons: [['Climb again', 'a', () => { freshClimb(); climb(); }], ['Menu', '', home]] }); }
+        const p = M.duel.p[0]; w.hp = Math.min(p.max, p.hp + (b ? 60 : 30)); w.floor++; S.best = Math.max(S.best, w.floor); const l = f % 2 || b ? pickCharms(w.charms, kn) : [];
+        const extra = l.length ? [n => card(`<h2>Choose a blessing</h2><p>It lasts for this climb.</p>` + charmRows(l), { c: k => { w.charms.push(k); if (k === 'robes') w.hp += 20; save(); n(); } })] : [];
+        results(true, { title: `Floor ${f} cleared`, text: `${Math.round(w.hp)} health for floor ${f + 1}.${(f + 1) % 5 ? '' : ' A boss is waiting there.'}`, mult, boss: !!b, extra, buttons: [['Next floor', 'a', climb], ['Rest here', '', home]] });
       } });
   }
 
@@ -316,7 +427,7 @@
   function book() {
     M = null; Sound.music = false; const kn = known(); page('Spellbook', `<div class="list"><button class="btn b" data-do="free">Practice on a dummy</button>
       <h2 style="margin:4px 0 8px">Moves</h2><button class="row" data-do="chg" style="padding-left:14px"><div><b>Charged cast</b><span>Finish a rune, hold still until it glows, then let go. Half again as strong for 2 more mana.</span></div><div class="end">Try it</div></button><div class="row" style="padding-left:14px"><div><b>Perfect block</b><span>Raise a Ward just before a spell lands. You take nothing, gain mana and hit back.</span></div></div>
-      <h2 style="margin:14px 0 8px">Combos</h2>` + COMBOS.map((q, n) => { const k = kn.includes(q.a) && kn.includes(q.b); return `<button class="row ${k ? '' : 'lock'}" ${k ? `data-do="cmb" data-v="${n}"` : ''}><canvas data-r="${q.a}" style="width:46px;height:46px"></canvas><canvas data-r="${q.b}" style="width:46px;height:46px;margin-left:-6px"></canvas><div><b>${q.name}</b><span>${q.tip}</span></div><div class="end">${!k ? 'Learn both runes' : S.combos.includes(q.name) ? 'Done' : 'Try it'}</div></button>`; }).join('') + '<h2 style="margin:14px 0 8px">Runes</h2>' + ORDER.map(id => { const k = kn.includes(id), s = SPELLS[id], b = BEATS[id], who = RIVALS.find(r => r.learn.includes(id)); return `<div class="row ${k ? '' : 'lock'}"><canvas data-r="${id}"></canvas><div><b>${s.name}</b><span>${k ? s.tip : 'Beat ' + (RIVALS.indexOf(who) <= S.beat ? who.name : 'rival ' + (RIVALS.indexOf(who) + 1)) + ' to learn it, or use it in a two-player duel.'}</span></div><div class="end">${s.cost} mana</div></div>`; }).join('') + (S.charms.length ? '<h2 style="margin:14px 0 8px">Charms</h2>' + S.charms.map(k => `<div class="row" style="padding-left:14px;min-height:56px"><div><b>${CHARMS[k].name}</b><span>${CHARMS[k].tip}</span></div></div>`).join('') : '') + '</div>', { free: practice, chg: () => teachCharge(book), cmb: v => teachCombo(COMBOS[+v], book, 1) });
+      <h2 style="margin:14px 0 8px">Combos</h2>` + COMBOS.map((q, n) => { const k = kn.includes(q.a) && kn.includes(q.b); return `<button class="row ${k ? '' : 'lock'}" ${k ? `data-do="cmb" data-v="${n}"` : ''}><canvas data-r="${q.a}" style="width:46px;height:46px"></canvas><canvas data-r="${q.b}" style="width:46px;height:46px;margin-left:-6px"></canvas><div><b>${q.name}</b><span>${q.tip}</span></div><div class="end">${!k ? 'Learn both runes' : S.combos.includes(q.name) ? 'Done' : 'Try it'}</div></button>`; }).join('') + '<h2 style="margin:14px 0 2px">Runes</h2><p style="font-size:14px">Runes level up as you cast them. At level 3 you choose how each one changes.</p>' + ORDER.map(id => { const k = kn.includes(id), s = SPELLS[id], b = BEATS[id], who = RIVALS.find(r => r.learn.includes(id)); const n = G.casts[id] || 0, L = lvl(n), t = G.twist[id]; return `<button class="row ${k ? '' : 'lock'}" ${k && L >= 3 ? `data-do="tw" data-v="${id}"` : ''}><canvas data-r="${id}"></canvas><div style="flex:1"><b>${s.name}${k ? ', level ' + L : ''}</b><span>${k ? s.tip : 'Beat ' + (RIVALS.indexOf(who) <= S.beat ? who.name : 'rival ' + (RIVALS.indexOf(who) + 1)) + ' to learn it, or use it in a two-player duel.'}</span>${k ? `<div class="meter s" style="margin-top:4px"><i style="width:${L >= 5 ? 100 : (n - CASTS[L]) / (CASTS[L + 1] - CASTS[L]) * 100}%"></i></div>` : ''}</div><div class="end">${s.cost} mana${t ? '<br>' + TWISTS[t].name : k && L >= 3 ? '<br>Choose' : ''}</div></button>`; }).join('') + (S.charms.length ? '<h2 style="margin:14px 0 8px">Charms</h2>' + S.charms.map(k => `<div class="row" style="padding-left:14px;min-height:56px"><div><b>${CHARMS[k].name}</b><span>${CHARMS[k].tip}</span></div></div>`).join('') : '') + '</div>', { free: practice, tw: v => pickTwist(v, book), chg: () => teachCharge(book), cmb: v => teachCombo(COMBOS[+v], book, 1) });
     $('page').querySelectorAll('[data-r]').forEach(el => runeIcon(el, el.dataset.r));
   }
   function practice() { begin({ mode: 'free', free: true, need: 99, phase: 'play', opts: () => [{ spells: ORDER }, {}], restart: practice }); M.phase = 'play'; M.side[0].note = { text: 'Tap a rune below to see it', t: -2, col: '#fff' }; }
@@ -327,5 +438,5 @@
   document.addEventListener('visibilitychange', () => { if (document.hidden) { save(); pause(); } }); addEventListener('pagehide', save); addEventListener('blur', () => { if (document.hidden) pause(); });
 
   Sound.on = S.sound; home(); requestAnimationFrame(frame);
-  window.__sd = { get M() { return M; }, S, save, home, begin, fight, duo, lesson, climb, ladder, reward, practice }; // used by the automated checks
+  window.__sd = { get M() { return M; }, S, save, home, G, begin, fight, fightBoss, meetBoss, results, gear, openChest, itemCard, duo, lesson, climb, ladder, reward, practice }; // used by the automated checks
 })();

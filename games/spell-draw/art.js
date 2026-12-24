@@ -90,7 +90,7 @@
     // wand arm
     const ax = 14 + cast * 16, ay = -46 - cast * 14, a = -0.75 + cast * 0.7 + Math.sin(t * 2.4) * 0.06;
     shape(c, L.robe, () => { c.moveTo(6, -56); c.quadraticCurveTo(ax + 4, ay - 14, ax + 16, ay - 2); c.lineTo(ax + 8, ay + 11); c.quadraticCurveTo(14, -36, 4, -40); c.closePath(); });
-    c.save(); c.translate(ax + 13, ay + 3); c.rotate(a); c.strokeStyle = INK; c.lineWidth = 8; c.lineCap = 'round'; c.beginPath(); c.moveTo(0, 0); c.lineTo(28, 0); c.stroke(); c.strokeStyle = '#f2d8a7'; c.lineWidth = 3.4; c.stroke();
+    c.save(); c.translate(ax + 13, ay + 3); c.rotate(a); c.strokeStyle = INK; c.lineWidth = 8; c.lineCap = 'round'; c.beginPath(); c.moveTo(0, 0); c.lineTo(28, 0); c.stroke(); c.strokeStyle = '#f2d8a7'; c.lineWidth = 3.4; c.stroke(); if (L.gem) shape(c, L.gem, () => oval(c, 30, 0, 6), 3);
     if (pose.glow) { c.fillStyle = pose.glow; c.globalAlpha = 0.35; c.beginPath(); oval(c, 30, 0, 13 + Math.sin(t * 20) * 2); c.fill(); c.globalAlpha = 1; c.beginPath(); oval(c, 30, 0, 6); c.fill(); }
     c.restore(); shape(c, L.skin, () => oval(c, ax + 13, ay + 3, 6), 3);
     if (L.orbit && !ko) for (let i = 0; i < 3; i++) { const o = t * 1.3 + i * TAU / 3; shape(c, ['#ff6b5e', '#7fd8f0', '#ffd23f'][i], () => oval(c, Math.cos(o) * 56, -70 + Math.sin(o) * 16, 6), 3); }
@@ -120,6 +120,55 @@
   }
   function vines(c, r, t) { c.lineCap = 'round'; for (const [w, col] of [[11, INK], [5.5, '#c79bff']]) for (let k = -1; k <= 1; k++) { c.beginPath(); c.ellipse(0, k * r * 0.42, r * (0.62 - Math.abs(k) * 0.1), r * 0.17, 0.16 * (k || 1) + Math.sin(t * 9 + k) * 0.05, 0, TAU); c.lineWidth = w; c.strokeStyle = col; c.stroke(); } }
 
+  /* bosses: origin at the feet, face right like the wizards */
+  function boss(c, k, pose) {
+    const t = pose.t, cast = pose.cast || 0, hit = pose.hit || 0, ko = pose.ko || 0, mad = pose.mad;
+    c.save(); c.fillStyle = 'rgba(20,35,70,.25)'; c.beginPath(); oval(c, 0, 2, 54, 10); c.fill();
+    c.translate(hit ? Math.sin(t * 60) * hit * 6 : 0, 0); if (ko) { c.translate(0, ko * 14); c.rotate(-0.5 * ko); c.globalAlpha = 1 - ko * 0.35; } c.scale(1 + hit * 0.05, 1 - hit * 0.06);
+    const eye = (x, y, q, col = '#ffd23f') => { if (ko) { c.lineWidth = 4; c.strokeStyle = INK; c.beginPath(); c.moveTo(x - 6, y - 6); c.lineTo(x + 6, y + 6); c.moveTo(x + 6, y - 6); c.lineTo(x - 6, y + 6); c.stroke(); return; } shape(c, mad ? '#ff6b5e' : col, () => oval(c, x, y, q, q * 1.1), 3); shape(c, INK, () => oval(c, x + q * 0.3, y, q * 0.4, q * 0.55), 0); if (mad) { c.lineWidth = 5; c.strokeStyle = INK; c.beginPath(); c.moveTo(x - q - 3, y - q - 5); c.lineTo(x + q, y - q + 2); c.stroke(); } };
+    if (k === 'golem') {
+      const b = Math.sin(t * 1.8) * 2, st = pose.cracked ? '#b9d9e6' : '#a08e7c', dk = pose.cracked ? '#8fb9cc' : '#7d6d5e', rock = (x, y, w, h, col, a = 0) => { c.save(); c.translate(x, y); c.rotate(a); shape(c, col, () => { c.moveTo(-w * 0.5, -h * 0.2); c.lineTo(-w * 0.28, -h * 0.5); c.lineTo(w * 0.3, -h * 0.46); c.lineTo(w * 0.5, -h * 0.05); c.lineTo(w * 0.36, h * 0.46); c.lineTo(-w * 0.34, h * 0.5); c.closePath(); }); c.restore(); };
+      rock(-22, -12, 34, 28, dk); rock(22, -12, 34, 28, dk); rock(-50, -46 + b, 34, 54, dk, 0.2); rock(0, -56 + b, 88, 74, st); rock(52 + cast * 10, -54 + b - cast * 26, 34, 54, dk, -0.25 - cast * 0.9); rock(6, -104 + b, 58, 42, st);
+      shape(c, '#7cc06b', () => { c.moveTo(-24, -118 + b); c.quadraticCurveTo(4, -140 + b, 32, -116 + b); c.quadraticCurveTo(20, -112 + b, 12, -118 + b); c.quadraticCurveTo(0, -108 + b, -8, -117 + b); c.closePath(); }); eye(2, -102 + b, 7); eye(24, -102 + b, 7);
+      if (pose.cracked) { c.lineWidth = 5; c.strokeStyle = '#4cc9f0'; c.beginPath(); c.moveTo(-26, -78); c.lineTo(-8, -62); c.lineTo(-16, -44); c.lineTo(4, -26); c.moveTo(-8, -62); c.lineTo(18, -54); c.lineTo(28, -70); c.stroke(); }
+    } else if (k === 'kraken') {
+      for (let i = 0; i < 6; i++) { const a = (i - 2.5) * 0.5, w = Math.sin(t * 2.4 + i * 1.3), up = i === 5 ? cast * 46 : 0; for (const [lw, col] of [[21, INK], [13, i % 2 ? '#7a4fb0' : '#8f62c9']]) { c.beginPath(); c.moveTo(a * 26, -34); c.quadraticCurveTo(a * 66, -10 + w * 4 - up, a * 58 + w * 8, -38 - Math.abs(a) * 26 - up); c.lineWidth = lw; c.lineCap = 'round'; c.strokeStyle = col; c.stroke(); } }
+      const p = 1 + Math.sin(t * 2.2) * 0.03; shape(c, mad ? '#b04a8f' : '#8f62c9', () => { c.moveTo(-42, -40); c.bezierCurveTo(-64 * p, -140, 64 * p, -140, 44, -40); c.quadraticCurveTo(0, -20, -42, -40); });
+      c.fillStyle = 'rgba(255,255,255,.22)'; c.beginPath(); oval(c, -20, -92, 10, 17, 0.4); c.fill(); for (const [x, y, q] of [[-32, -62, 5], [-24, -50, 4], [36, -92, 4]]) shape(c, '#6a3f9c', () => oval(c, x, y, q), 0);
+      eye(4, -66, 12, '#fff'); eye(34, -66, 11, '#fff'); shape(c, INK, () => oval(c, 20, -44, 6 + cast * 5, 3 + cast * 6), 0); shape(c, '#e8d9b0', () => c.roundRect(-34, -124, 46, 9, 2), 3); shape(c, '#b5533c', () => c.roundRect(-28, -134, 38, 10, 2), 3);
+    } else {
+      const f = Math.sin(t * (pose.fly ? 11 : 3)) * (pose.fly ? 30 : 7); if (pose.fly) c.translate(0, Math.sin(t * 3) * 6);
+      const wing = (s, col) => shape(c, col, () => { c.moveTo(-8, -72); c.quadraticCurveTo(-44, -140 - f * s, -92, -112 - f * s); c.quadraticCurveTo(-74, -92 - f * s * 0.6, -78, -74 - f * s * 0.4); c.quadraticCurveTo(-56, -78, -50, -58); c.quadraticCurveTo(-32, -66, -8, -52); c.closePath(); });
+      c.save(); c.translate(26, -4); c.scale(0.8, 0.95); wing(1, '#2b2d63'); c.restore();
+      for (const [lw, col] of [[25, INK], [16, '#3b3f8a']]) { c.beginPath(); c.moveTo(-16, -34); c.quadraticCurveTo(-64, 2, -78, -34 + Math.sin(t * 2) * 6); c.lineWidth = lw; c.lineCap = 'round'; c.strokeStyle = col; c.stroke(); }
+      shape(c, '#3b3f8a', () => c.roundRect(-26, -22, 18, 24, 7)); shape(c, '#3b3f8a', () => c.roundRect(12, -22, 18, 24, 7)); shape(c, '#474ca3', () => oval(c, 2, -46, 38, 34)); shape(c, '#f2d58a', () => oval(c, 14, -40, 20, 25), 0);
+      for (const [lw, col] of [[33, INK], [24, '#474ca3']]) { c.beginPath(); c.moveTo(18, -66); c.quadraticCurveTo(20, -90, 32, -100); c.lineWidth = lw; c.strokeStyle = col; c.stroke(); }
+      const j = cast * 9; shape(c, '#474ca3', () => { c.moveTo(16, -118); c.quadraticCurveTo(36, -134, 54, -118); c.lineTo(86, -108); c.quadraticCurveTo(90, -96, 74, -95); c.lineTo(30, -90); c.quadraticCurveTo(12, -98, 16, -118); }); if (j > 1) shape(c, '#ff6b35', () => { c.moveTo(48, -92); c.lineTo(80, -92); c.lineTo(66, -92 + j * 1.6); c.closePath(); });
+      for (const x of [18, 32]) shape(c, '#f2d58a', () => { c.moveTo(x, -120); c.quadraticCurveTo(x - 14, -138, x - 24, -140); c.quadraticCurveTo(x - 14, -124, x - 6, -112); c.closePath(); }, 3); eye(46, -112, 6.5);
+      wing(1, '#5a5fc0'); shape(c, '#fff3b0', () => { c.arc(0, -48, 11, 0.6, 5.2); c.quadraticCurveTo(2, -46, 9, -42); }, 3);
+    }
+    c.restore();
+  }
+  /* gear pictures, 66 by 66 */
+  function item(c, id) {
+    const I = Progress.ITEMS[id], tone = Progress.TIERCOL[I.tier]; c.fillStyle = tone; c.fillRect(0, 0, 66, 66); c.fillStyle = 'rgba(255,255,255,.45)'; c.beginPath(); c.arc(33, 33, 25, 0, TAU); c.fill(); c.save(); c.translate(33, 33);
+    if (I.slot === 'wand') { c.rotate(-0.78); c.lineCap = 'round'; for (const [w, col] of [[13, INK], [7, '#8a5f3c']]) { c.beginPath(); c.moveTo(-22, 0); c.lineTo(8, 0); c.lineWidth = w; c.strokeStyle = col; c.stroke(); } if (id === 'oak') shape(c, I.col, () => oval(c, 15, 0, 6), 3); else if (id === 'cane') { for (const [w, col] of [[10, INK], [5, I.col]]) { c.beginPath(); for (let x = -18; x < 14; x += 2) c[x > -18 ? 'lineTo' : 'moveTo'](x, Math.sin(x * 0.45) * 7); c.lineWidth = w; c.strokeStyle = col; c.stroke(); } shape(c, I.col, () => oval(c, 17, 0, 8, 6), 3); } else if (id === 'starwand') shape(c, I.col, () => starPath(c, 17, 0, 13, 0.5), 4); else if (id === 'twin') { shape(c, I.col, () => oval(c, 15, -8, 7), 4); shape(c, I.col, () => oval(c, 15, 8, 7), 4); } else shape(c, I.col, () => { c.moveTo(27, 0); c.lineTo(16, 10); c.lineTo(6, 0); c.lineTo(16, -10); c.closePath(); }, 4); }
+    else if (I.slot === 'robe') { shape(c, I.col, () => { c.moveTo(-9, -20); c.lineTo(9, -20); c.lineTo(25, -4); c.lineTo(17, 5); c.lineTo(12, 0); c.lineTo(18, 23); c.lineTo(-18, 23); c.lineTo(-12, 0); c.lineTo(-17, 5); c.lineTo(-25, -4); c.closePath(); }); c.lineWidth = 3; c.strokeStyle = I.hat; c.beginPath(); c.moveTo(0, -18); c.lineTo(0, 22); c.stroke(); shape(c, I.hat, () => oval(c, 0, -20, 9, 5), 3); }
+    else {
+      const o = f => shape(c, I.col, f, 4);
+      if (id === 'none') { c.setLineDash([6, 7]); c.lineWidth = 4; c.strokeStyle = I.col; c.beginPath(); oval(c, 0, 0, 17); c.stroke(); } else if (id === 'jar') { o(() => c.roundRect(-14, -12, 28, 32, 8)); shape(c, '#b98256', () => c.roundRect(-10, -20, 20, 9, 3), 3); shape(c, '#fff', () => starPath(c, 0, 5, 8), 0); } else if (id === 'ink') { o(() => { c.moveTo(18, -22); c.quadraticCurveTo(-14, -18, -12, 12); c.lineTo(-18, 22); c.lineTo(-6, 14); c.quadraticCurveTo(18, 8, 18, -22); }); } else if (id === 'coin') { o(() => oval(c, 0, 0, 19)); shape(c, '#fff3b0', () => starPath(c, 0, 0, 10), 3); }
+      else if (id === 'sand') { o(() => { c.moveTo(-14, -20); c.lineTo(14, -20); c.lineTo(-14, 20); c.lineTo(14, 20); c.closePath(); }); } else if (id === 'heart') o(() => { c.moveTo(0, 19); c.bezierCurveTo(-34, -6, -14, -28, 0, -10); c.bezierCurveTo(14, -28, 34, -6, 0, 19); }); else if (id === 'bell') { shape(c, INK, () => oval(c, 0, 17, 5), 0); o(() => { c.moveTo(-18, 13); c.quadraticCurveTo(-12, 4, -12, -6); c.quadraticCurveTo(0, -32, 12, -6); c.quadraticCurveTo(12, 4, 18, 13); c.closePath(); }); }
+      else if (id === 'magnet') { for (const [w, col] of [[20, INK], [12, '#ff6b5e']]) { c.beginPath(); c.moveTo(-12, 17); c.lineTo(-12, -2); c.arc(0, -2, 12, Math.PI, 0); c.lineTo(12, 17); c.lineWidth = w; c.lineCap = 'butt'; c.strokeStyle = col; c.stroke(); } } else if (id === 'comet') { shape(c, '#e6f8ff', () => { c.moveTo(12, -12); c.lineTo(-22, 8); c.lineTo(-10, 10); c.lineTo(-14, 20); c.lineTo(16, 0); c.closePath(); }, 3); o(() => starPath(c, 10, -8, 13)); }
+      else if (id === 'collar') { c.save(); c.translate(-10, 16); c.scale(0.85, 0.85); cat(c, 0); c.restore(); } else o(() => { c.moveTo(-10, -20); c.quadraticCurveTo(14, -22, 12, -6); c.quadraticCurveTo(10, 12, -4, 22); c.quadraticCurveTo(0, 0, -10, -20); });
+    }
+    c.restore();
+  }
+  function chest(c, t, open) { // 160 by 140
+    c.save(); c.translate(80, 96); c.rotate(open ? 0 : Math.sin(t * 22) * 0.03 * Math.max(0, Math.sin(t * 3))); if (open) { c.fillStyle = 'rgba(255,210,63,.5)'; for (let i = 0; i < 9; i++) { const a = -Math.PI + i * Math.PI / 8; c.beginPath(); c.moveTo(0, -10); c.arc(0, -10, 84, a - 0.07, a + 0.07); c.fill(); } }
+    shape(c, '#b5533c', () => c.roundRect(-50, -12, 100, 48, 8), 5); if (open) shape(c, '#ffd23f', () => oval(c, 0, -12, 42, 9), 4); shape(c, '#c96a4e', () => { const y = open ? -46 : -12; c.moveTo(-50, y); c.quadraticCurveTo(-48, y - 34, 0, y - 34); c.quadraticCurveTo(48, y - 34, 50, y); c.closePath(); }, 5);
+    for (const x of [-34, 24]) shape(c, '#ffd23f', () => c.roundRect(x, -12, 10, 48, 2), 3); if (!open) shape(c, '#ffd23f', () => c.roundRect(-10, -20, 20, 24, 5), 4); c.restore();
+  }
+
   const SKIES = [
     ['#66d0ee', '#c6f1ee', '#fff1c9', '#8fd16a', '#ffffff'], ['#ff9f80', '#ffd3a1', '#fff0cf', '#7cc06b', '#fff4e6'],
     ['#4f8fd6', '#a9dcf5', '#e9fbff', '#9fd8e8', '#ffffff'], ['#24407f', '#3f7fae', '#9fe0cf', '#3f8f78', '#a8d4ea']
@@ -130,7 +179,7 @@
     c.fillStyle = 'rgba(29,42,77,.18)'; c.beginPath(); c.moveTo(x - w * 0.42, y + 10); c.quadraticCurveTo(x - w * 0.2, y + w * 0.3, x - w * 0.05, y + w * 0.35); c.lineTo(x - w * 0.02, y + 10); c.fill();
     shape(c, grass, () => oval(c, x, y + 2, w / 2, w * 0.11)); c.fillStyle = 'rgba(255,255,255,.28)'; c.beginPath(); oval(c, x - w * 0.08, y - 1, w * 0.32, w * 0.045); c.fill();
   }
-  const HOMES = { solo: H => [[0.25, 0.575], [0.73, 0.315]], title: H => [[0.24, 0.6], [0.76, 0.51]], two: H => [[0.27, 0.625], [0.73, 0.375]] };
+  const HOMES = { solo: H => [[0.25, 0.575], [0.73, 0.315]], title: H => [[0.24, 0.525], [0.76, 0.455]], two: H => [[0.27, 0.625], [0.73, 0.375]] };
   /* two-player sky is the same picture for both people, so the top half is the bottom half turned round */
   function backdrop(W, H, dpr, sky, mode, u) {
     const cv = document.createElement('canvas'); cv.width = W * dpr; cv.height = H * dpr; const c = cv.getContext('2d'); c.scale(dpr, dpr); const S = SKIES[sky % SKIES.length];
@@ -145,5 +194,5 @@
     }
     return cv;
   }
-  window.Art = { cat, vines, INK, glyph, wizard, shot, backdrop, starPath, shape, oval, cloud, HOMES, PATHS, LOOKS };
+  window.Art = { boss, item, chest, cat, vines, INK, glyph, wizard, shot, backdrop, starPath, shape, oval, cloud, HOMES, PATHS, LOOKS };
 })();
