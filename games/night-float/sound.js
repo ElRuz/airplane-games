@@ -1,0 +1,4 @@
+// Soft monitor beeps and cues, made in code. Starts only after a tap.
+const SND={on:true,ac:null,wake(){if(!this.on)return;try{this.ac=this.ac||new(window.AudioContext||webkitAudioContext)();this.ac.state!='running'&&this.ac.resume()}catch(e){}},
+ t(f,d,g=.05,w=0,ty='sine'){if(!this.on||!this.ac||this.ac.state!='running')return;const a=this.ac,o=a.createOscillator(),v=a.createGain(),n=a.currentTime+w;o.type=ty;o.frequency.value=f;v.gain.setValueAtTime(0,n);v.gain.linearRampToValueAtTime(g,n+.008);v.gain.exponentialRampToValueAtTime(.0001,n+d);o.connect(v).connect(a.destination);o.start(n);o.stop(n+d+.05)},
+ beat(o2){this.t(420+(o2-80)*14,.09,.022)},alarm(){[0,.18,.36].forEach(w=>this.t(880,.13,.04,w,'triangle'))},good(){[523,659,784].forEach((f,i)=>this.t(f,.35,.05,i*.09))},bad(){this.t(196,.4,.07);this.t(147,.5,.07,.12)},page(){this.t(988,.1,.035);this.t(1319,.16,.035,.12)},tap(){this.t(300,.04,.02)}};

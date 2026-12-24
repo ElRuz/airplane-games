@@ -1,5 +1,5 @@
 // CACHE and FILES are filled in by build.mjs. FILES maps each path to a hash of its contents.
-const CACHE = 'plane-games-v54c4e56f43';
+const CACHE = 'plane-games-vf3311fac83';
 const FILES = {
  "check/": "fe3880ffedf70bb5",
  "games/arena-zero/art.js": "3eb0a1ed46dba84d",
@@ -30,6 +30,28 @@ const FILES = {
  "games/first-spark/style.css": "170675a80acf33eb",
  "games/first-spark/ui.js": "f062ddf8bd7192bf",
  "games/first-spark/world.js": "67b4d30b7ff02367",
+ "games/night-float/art.js": "c3fab06486834244",
+ "games/night-float/cases.js": "f8a64b88beafbf5d",
+ "games/night-float/charts.js": "a0bead8761c99571",
+ "games/night-float/cover.jpg": "ce728e6b42271270",
+ "games/night-float/game.js": "4dace3a8354423db",
+ "games/night-float/game.json": "4fa1e3c14a1192bb",
+ "games/night-float/img/edh.jpg": "69ddae4ecb5d1c24",
+ "games/night-float/img/em.jpg": "7f7849219aa254e5",
+ "games/night-float/img/eye.jpg": "1710ccc22129d937",
+ "games/night-float/img/intus.jpg": "539187a90e2c01f3",
+ "games/night-float/img/kd.jpg": "389d36fcb9a322ad",
+ "games/night-float/img/nf.jpg": "9511ed15263435ab",
+ "games/night-float/img/pe.jpg": "faba4364b9e9bc37",
+ "games/night-float/img/ptx.jpg": "26b6947f71705903",
+ "games/night-float/img/pyl.jpg": "6ed57e982a3cd316",
+ "games/night-float/img/scfe.jpg": "9d0ead3ca04cf591",
+ "games/night-float/img/stroke.jpg": "72b32da7c7e3b4c0",
+ "games/night-float/img/volv.jpg": "cb3b4810dc7e6fd6",
+ "games/night-float/": "e506e1f211000881",
+ "games/night-float/media.js": "59819e0d02f39a5e",
+ "games/night-float/sound.js": "8837eeea644cfae9",
+ "games/night-float/style.css": "9632072a1c650937",
  "games/shadow-courier/cover.jpg": "371fb769d3e71fca",
  "games/shadow-courier/game.json": "2ee2d48153bdbcf9",
  "games/shadow-courier/": "332ba52659d3e107",
@@ -46,10 +68,10 @@ const FILES = {
  "games/titan-towers/game.json": "b3dc6bdd97f89e5e",
  "games/titan-towers/": "fe08b33cf5280eb3",
  "icon.png": "ed3491eb9d0fac0a",
- "./": "913b7ddbf2435ca6",
+ "./": "32d88bdd98ed517c",
  "manifest.webmanifest": "980ade8d6c0e943b",
  "offline.js": "3eaa28ea876c2efd",
- "build.json": "plane-games-v54c4e56f43"
+ "build.json": "plane-games-vf3311fac83"
 };
 const url = f => new URL(f, self.registration.scope).href;
 
