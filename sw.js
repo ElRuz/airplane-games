@@ -1,5 +1,5 @@
 // CACHE and FILES are filled in by build.mjs. FILES maps each path to a hash of its contents.
-const CACHE = 'plane-games-v2e74c992f2';
+const CACHE = 'plane-games-v85831cadc3';
 const FILES = {
  "check/": "fe3880ffedf70bb5",
  "games/arena-zero/art.js": "3eb0a1ed46dba84d",
@@ -32,7 +32,7 @@ const FILES = {
  "games/bunker/style.css": "9c7fef96067f0ecb",
  "games/elemental-duel/cover.jpg": "0c9c49e8c03f09c9",
  "games/elemental-duel/game.json": "87635a8ba8942ec8",
- "games/elemental-duel/": "f222a3af32c76be1",
+ "games/elemental-duel/": "12ff2ffe44d80816",
  "games/first-spark/body.js": "b90d1c7e8523f2a6",
  "games/first-spark/c3.js": "642ed38e38b320c9",
  "games/first-spark/core.js": "0135b7ef9116a13a",
@@ -122,7 +122,7 @@ const FILES = {
  "./": "7e8c588303bb62a9",
  "manifest.webmanifest": "980ade8d6c0e943b",
  "offline.js": "3eaa28ea876c2efd",
- "build.json": "plane-games-v2e74c992f2"
+ "build.json": "plane-games-v85831cadc3"
 };
 const url = f => new URL(f, self.registration.scope).href;
 
