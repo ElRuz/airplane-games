@@ -1,5 +1,5 @@
 // CACHE and FILES are filled in by build.mjs. FILES maps each path to a hash of its contents.
-const CACHE = 'plane-games-v95f14c05ca';
+const CACHE = 'plane-games-v0fc945e654';
 const FILES = {
  "check/": "fe3880ffedf70bb5",
  "games/arena-zero/art.js": "3eb0a1ed46dba84d",
@@ -66,6 +66,18 @@ const FILES = {
  "games/night-float/media.js": "59819e0d02f39a5e",
  "games/night-float/sound.js": "8837eeea644cfae9",
  "games/night-float/style.css": "9632072a1c650937",
+ "games/oathbound/cover.jpg": "4264f35b932245ae",
+ "games/oathbound/engine.js": "c3386e5bf43ede70",
+ "games/oathbound/game.js": "94aca24ef5e3f8f3",
+ "games/oathbound/game.json": "cc42bbca37de9491",
+ "games/oathbound/": "4ebc9d668c755627",
+ "games/oathbound/lib/three-LICENSE.txt": "bfe119ea4fd413f5",
+ "games/oathbound/lib/three.min.js": "7175e388a30c1ad6",
+ "games/oathbound/minis.js": "691ea363c0e12ddb",
+ "games/oathbound/portraits.js": "3f8be247d27b504b",
+ "games/oathbound/scene3d.js": "be6a72fbbe4e1ae8",
+ "games/oathbound/style.css": "84b7421fd1fc632f",
+ "games/oathbound/tales.js": "4ea7d97e66569678",
  "games/shadow-courier/cover.jpg": "371fb769d3e71fca",
  "games/shadow-courier/game.json": "2ee2d48153bdbcf9",
  "games/shadow-courier/": "26abc53ab0fa63b0",
@@ -82,10 +94,10 @@ const FILES = {
  "games/titan-towers/game.json": "b3dc6bdd97f89e5e",
  "games/titan-towers/": "fe08b33cf5280eb3",
  "icon.png": "ed3491eb9d0fac0a",
- "./": "241dcbb898446109",
+ "./": "0efe07bdd00778be",
  "manifest.webmanifest": "980ade8d6c0e943b",
  "offline.js": "3eaa28ea876c2efd",
- "build.json": "plane-games-v95f14c05ca"
+ "build.json": "plane-games-v0fc945e654"
 };
 const url = f => new URL(f, self.registration.scope).href;
 
