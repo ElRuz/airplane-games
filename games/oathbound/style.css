@@ -49,3 +49,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:
 
 a{text-decoration:none}
 .seen{background:#4a3f78}.seen.sel{background:#6b5a2c}
+
+.ring{position:relative;width:100%;max-width:384px;aspect-ratio:1;margin:6px auto;border-radius:50%;background:radial-gradient(circle,#6b4526 0 27%,#3a2415 27.5% 29%,transparent 29.5%)}
+.ring .seen{position:absolute;transform:translate(-50%,-50%);width:66px}.ring .seen.bad{animation:none}
+.ring .cn{position:absolute;width:12px;height:12px;border-radius:50%;background:#15101c;transform:translate(-50%,-50%)}.ring .cn.on{background:#fff0c0;box-shadow:0 0 14px 7px #ffb54a}
+.ring .tb{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;font-size:15px;line-height:1.15;color:#e9cfa4}
