@@ -1,6 +1,8 @@
 {
  "title": "Titan Towers",
  "tagline": "Capture towers with armies of myth",
+ "title_ru": "Башни титанов",
+ "tagline_ru": "Захватывай башни армиями из мифов",
  "players": "1-2",
  "length": "15-30 min",
  "color": "#2d6cdf",

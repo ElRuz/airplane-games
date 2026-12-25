@@ -55,12 +55,799 @@ p{margin:0;color:var(--mute)}
 .btn.mini{min-height:46px;font-size:16px;padding:6px 10px}.card .btn.mini:not(.primary){background:#e6eaf0}.wal{display:flex;gap:4px;white-space:nowrap}
 .steps{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.step{height:46px;border-radius:13px;background:#ffffff80;display:grid;place-items:center;font-weight:800;color:#1d273899}.step.ok{background:var(--p4);color:#fff}.step.now{background:var(--ink);color:#fff}
 #goal{position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--st) + 50px);z-index:2;display:none;pointer-events:none;background:#fffffff2;border-radius:12px;padding:3px 14px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.padsel{outline:4px solid #e0a21b!important;outline-offset:2px}
 @media (max-height:760px){h1{font-size:38px}#home .art{height:170px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <div id="stage"><canvas id="bgc"></canvas><canvas id="cv"></canvas></div>
 <div class="hud" id="top"></div><div class="hud" id="rival"></div><div class="hud" id="bot"></div><div id="goal"></div><div id="tip" role="status"></div><div id="ui"></div>
 <script>
+'use strict';
+// English / Russian for a whole game. Source: games-src/shared/lang.js. Load it before the game's scripts, then the game's words file, which calls Lang.add({ english: russian }).
+// Nothing in the game has to change: text on the page and text drawn on a canvas is swapped just before it appears.
+// Keys: numbers become # ("Level #. # coins"), {} stands for any other text and is translated too ("Next rival: {}.").
+// Values: # puts the numbers back in order (#2 = the second one), {1} {2} the texts, [монета|монеты|монет] picks the form for the number before it.
+const Lang = (() => {
+  const KEY = 'plane-games-lang'; let ru = false; try { ru = localStorage.getItem(KEY) === 'ru'; } catch (e) {} if (/[?&]lang=ru/.test(location.search)) ru = true;
+  const D = new Map(), PAT = [], missing = new Set(); let cache = new Map();
+  const NUM = /\d+(?:[.,:]\d+)*/g, esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  function add(o) { for (const k in o) if (k.includes('{}') || /#/.test(k) && /\d/.test(k)) PAT.push([new RegExp('^' + k.split('{}').map(p => esc(p).replace(/#/g, '(\\d+(?:[.,:]\\d+)*)')).join('([\\s\\S]*?)') + '$'), k, o[k]]); else D.set(k, o[k]); cache = new Map(); if (ru) { missing.clear(); node(document.documentElement); } }
+  const form = (n, f) => { const v = parseFloat(String(n).replace(',', '.')), a = Math.abs(v) % 100, b = a % 10; return f[v % 1 ? 1 : a > 10 && a < 20 ? 2 : b === 1 ? 0 : b > 1 && b < 5 ? 1 : 2]; };
+  const fill = (v, nums, txt) => { let i = 0, last = nums[0]; return v.replace(/#(\d)?|\{(\d)\}|\[([^\]|]*\|[^\]]*)\]/g, (m, n, t, f) => t ? txt[t - 1] : f ? form(last, f.split('|')) : last = nums[n ? n - 1 : i++]); };
+  function core(s) { // s has no spaces around it. Returns undefined when unknown
+    let v = exact(s), m; if (v !== undefined) return v;
+    if (/^[a-z]/.test(s) && (v = exact(s[0].toUpperCase() + s.slice(1))) !== undefined) return v[0].toLowerCase() + v.slice(1);
+    if ((m = /^([,.;:(•+♛★]+\s*)([\s\S]+)$/.exec(s)) && (v = join(m[2])) !== undefined) return m[1] + v;
+    if ((m = /^([\s\S]*[^,.;:!?)•\s])(\s*[,.;:!?)•]+)$/.exec(s)) && (v = core(m[1])) !== undefined) return v + m[2];
+  }
+  function exact(s) {
+    if (/^e?s$/.test(s)) return ''; // the English plural ending, when a text was built as chest + s
+    if (!/[A-Za-z]/.test(s) || /^([LR][123]?|PS|II|\d+x)$/.test(s) || /[а-яё]/i.test(s)) return s; let v = D.get(s); if (v !== undefined) return /[#[]/.test(v) ? fill(v, [], []) : v;
+    const nums = s.match(NUM) || []; if (nums.length && (v = D.get(s.replace(NUM, '#'))) !== undefined) return fill(v, nums, []);
+    for (const [r, k, val] of PAT) { const m = r.exec(s); if (!m) continue; const n = [], t = []; let i = 1; for (const c of k.match(/#|\{\}/g)) c === '#' ? n.push(m[i++]) : t.push(m[i++]); const T = t.map(x => join(x)); if (T.some(x => x === undefined)) continue; return fill(val, n, T); }
+  }
+  function join(s) { // a sentence at a time, then the parts of a list
+    const a = /^\s*/.exec(s)[0], b = /\s*$/.exec(s)[0], x = s.trim(); if (!x) return s; let v = core(x); if (v !== undefined) return a + v + b;
+    for (const cut of [/(?<=[.!?]['’"”]?)\s+/, /(?<=:)\s+/, /(?<=,)\s+/]) { const p = x.split(cut); if (p.length < 2) continue; const q = p.map(y => { let w = core(y); if (w === undefined && /[,:.]$/.test(y)) { w = core(y.slice(0, -1)); if (w !== undefined) w += y.slice(-1); } if (w === undefined && cut !== p && /[.!?]\s|[,:]\s/.test(y) && y.length < x.length) w = join(y); return w; }); if (q.every(y => y !== undefined)) return a + q.join(' ') + b; }
+  }
+  function t(s) { if (!ru || typeof s !== 'string' || !s) return s; let v = cache.get(s); if (v === undefined) { v = join(s); if (v === undefined) { missing.add(s.trim()); v = s; } if (cache.size > 4000) cache.clear(); cache.set(s, v); } return v; }
+  const node = n => { if (n.nodeType === 3) { const p = n.parentNode; if (p && (p.nodeName === 'SCRIPT' || p.nodeName === 'STYLE')) return; const v = t(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; } else if (n.nodeType === 1 && n.nodeName !== 'SCRIPT' && n.nodeName !== 'STYLE') for (const c of n.childNodes) node(c); };
+  function start() { document.documentElement.lang = 'ru'; new MutationObserver(L => { for (const m of L) m.type === 'characterData' ? node(m.target) : m.addedNodes.forEach(node); }).observe(document.documentElement, { childList: true, subtree: true, characterData: true }); node(document.documentElement);
+    const P = CanvasRenderingContext2D.prototype; for (const k of ['fillText', 'strokeText', 'measureText']) { const f = P[k]; P[k] = function (s, ...a) { return f.call(this, t(typeof s === 'string' ? s : String(s)), ...a); }; } }
+  if (ru) start();
+  const set = v => { try { localStorage.setItem(KEY, v); } catch (e) {} location.reload(); };
+  // removes only this game's own saves. Writing is switched off first, because games save once more when the page closes
+  const wipe = (...pre) => { try { const L = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k !== KEY && pre.some(p => k.startsWith(p))) L.push(k); } L.forEach(k => localStorage.removeItem(k)); Storage.prototype.setItem = () => {}; } catch (e) {} location.reload(); };
+  return { get ru() { return ru; }, t, add, set, toggle: () => set(ru ? 'en' : 'ru'), label: () => ru ? 'English / <b>Русский</b>' : '<b>English</b> / Русский', wipe, missing };
+})();
+window.Lang = Lang;
+</script><script>
+// Russian words for this game. Made by games-src/shared/mkru.js from the words file: edit that, not this
+Lang.add({"Cross":"Крестик",
+"Circle":"Круг",
+"Square":"Квадрат",
+"Triangle":"Треугольник",
+"Create":"Create",
+"Options":"Options",
+"L3 (click the left stick)":"L3 (нажми левый стик)",
+"R3 (click the right stick)":"R3 (нажми правый стик)",
+"Up":"Вверх",
+"Down":"Вниз",
+"Left":"Влево",
+"Right":"Вправо",
+"Left stick":"Левый стик",
+"Right stick":"Правый стик",
+"Direction pad":"Крестовина",
+"Connect":"Подключить",
+"First time":"В первый раз",
+"Turn the controller off: hold the PS button until its lights go out.":"Выключи геймпад: держи кнопку PS, пока он не погаснет.",
+"Hold [CR] Create and the PS button together until the light bar flashes. Create is the small button left of the touchpad.":"Держи вместе [CR] Create и кнопку PS, пока подсветка не замигает. Create это маленькая кнопка слева от сенсорной панели.",
+"On the iPhone, open Settings, then Bluetooth. Tap DualSense Wireless Controller.":"На iPhone открой Настройки, затем Bluetooth. Нажми DualSense Wireless Controller.",
+"Come back to the game and press any button.":"Вернись в игру и нажми любую кнопку.",
+"On the plane":"В самолёте",
+"Turn on airplane mode.":"Включи авиарежим.",
+"If Bluetooth went off, turn it on again in Settings.":"Если Bluetooth выключился, включи его снова в Настройках.",
+"Press the PS button once to wake the controller.":"Нажми кнопку PS один раз, чтобы разбудить геймпад.",
+"Good to know":"Полезно знать",
+"Pair at home and charge the controller before you leave.":"Подключи и заряди геймпад дома, до вылета.",
+"In a game, leave the PS button alone. The iPhone may use it for itself.":"В игре не трогай кнопку PS. iPhone может забрать её себе.",
+"Not reacting? Press any button once more. The game only sees a controller after a press.":"Не реагирует? Нажми любую кнопку ещё раз. Игра видит геймпад только после нажатия.",
+"To use it with your PS5 again, plug it into the console with a USB cable and press PS.":"Чтобы снова играть на PS5, подключи геймпад к консоли по USB и нажми PS.",
+"Controller":"Геймпад",
+"PS5 controller":"Геймпад PS5",
+"Press any button":"Нажми любую кнопку",
+"It lights up and shows what it does":"Она загорится, и ты увидишь, что она делает",
+"No controller yet":"Геймпад пока не найден",
+"Press any button on it, or open the Connect page":"Нажми на нём любую кнопку или открой страницу «Подключить»",
+"Not used in this game":"В этой игре не используется",
+"{}Create shows what every button does":"Create покажет, что делает каждая кнопка",
+"then":"потом"});
+</script><script>
+// Russian words for this game. Made by games-src/shared/mkru.js from the words file: edit that, not this
+Lang.add({"The Green Shore":"Зелёный берег",
+"The Titans have woken and turned the towers against each other. Only Thalor, the Tide, still answers you.":"Титаны проснулись и натравили башни друг на друга. Тебе отвечает только Талор, Прилив.",
+"The High Cliffs":"Высокие скалы",
+"Zephra rules the wind here. Mountains stop marching armies, but not wings.":"Здесь ветром правит Зефра. Горы останавливают армии, но не крылья.",
+"The Ember Fields":"Огненные поля",
+"In Ignara’s fire, the fallen do not always stay fallen.":"В огне Игнары павшие не всегда остаются павшими.",
+"The Stone Deep":"Каменные глубины",
+"Nyxa keeps golems and gorgons in the dark. March with care.":"Никса держит во тьме големов и горгон. Иди осторожно.",
+"The Sleeping Sky":"Спящее небо",
+"Aeonis, the First Titan, commands every power you have learned.":"Эонис, Первый титан, владеет всеми силами, которые ты изучил.",
+"First Light":"Первый свет",
+"Drag from your blue tower to a gray one.":"Проведи от своей синей башни к серой.",
+"Two Shores":"Два берега",
+"Drag through several of your towers to send them all at once.":"Проведи через несколько своих башен, чтобы отправить всех сразу.",
+"High Walls":"Высокие стены",
+"Tap your tower, then the arrow, to raise it. Tall towers breed faster.":"Нажми на свою башню, потом на стрелку, чтобы поднять её. Высокие башни растут быстрее.",
+"The Causeway":"Переправа",
+"Fill Thalor’s meter by fighting, then tap him to drown marching enemies.":"Сражайся, чтобы наполнить шкалу Талора, потом нажми на него и утопи врагов в пути.",
+"Three Banners":"Три знамени",
+"Two rivals who also hate each other. Let them bleed first.":"Два врага ненавидят и друг друга. Дай им подраться.",
+"Borrun Wakes":"Боррун проснулся",
+"Over the Ridge":"Через хребет",
+"Griffins fly over mountains. Everyone else has to go around.":"Грифоны летают над горами. Остальные идут в обход.",
+"The Eyrie":"Гнездовье",
+"Changing Shape":"Смена облика",
+"Troops take the shape of the tower they rest in. March fauns into an Aerie and they leave as griffins.":"Войско принимает облик башни, в которой отдыхает. Отправь фавнов в Гнездо, и они выйдут грифонами.",
+"Split Valley":"Расколотая долина",
+"Crosswind":"Боковой ветер",
+"Zephra Descends":"Зефра спускается",
+"Ash and Wing":"Пепел и крыло",
+"Phoenixes that fall in an attack often fly home. Spend them boldly.":"Фениксы, павшие в атаке, часто летят домой. Не жалей их.",
+"Slow Burn":"Медленный огонь",
+"Cinder Pass":"Перевал углей",
+"Triple Flame":"Тройное пламя",
+"The Furnace":"Печь",
+"Ignara Burns":"Игнара пылает",
+"Heavy Steps":"Тяжёлые шаги",
+"Golems hit twice as hard. Send fauns through a Quarry to turn them into golems.":"Големы бьют вдвое сильнее. Проведи фавнов через Карьер, и они станут големами.",
+"Stone Gaze":"Каменный взгляд",
+"A gorgon Watch petrifies enemies who walk past. Go around, or take it.":"Дозор горгон превращает в камень врагов, идущих мимо. Обойди его или захвати.",
+"The Long Dark":"Долгая тьма",
+"Quarry Lords":"Хозяева карьеров",
+"No Safe Road":"Нет безопасных дорог",
+"Nyxa Whispers":"Никса шепчет",
+"The First Heart":"Первое сердце",
+"Hold the Titan Heart and every tower you own breeds 30% faster.":"Удерживай Сердце титана, и все твои башни растут на 30% быстрее.",
+"Skybridge":"Небесный мост",
+"Four Winds":"Четыре ветра",
+"Broken Stair":"Сломанная лестница",
+"The Last Gate":"Последние ворота",
+"Aeonis Rises":"Эонис восстаёт",
+"Take every enemy tower.":"Захвати все вражеские башни.",
+"Hold the marked tower for # seconds in all, before the enemy does.":"Удерживай отмеченную башню #1 секунд, пока этого не сделал враг.",
+"Hold out for # seconds.":"Продержись #1 секунд.",
+"Be the first to hold # towers at once.":"Первым удержи #1 башен сразу.",
+"Take the enemy’s crowned tower. If yours falls, you lose.":"Захвати вражескую башню с короной. Потеряешь свою: проиграешь.",
+"Take the crowned tower.":"Захвати башню с короной.",
+"Take the crowned tower":"Захвати башню с короной",
+"Conquest":"Захват",
+"Hold the ground":"Держать место",
+"Last stand":"Последний рубеж",
+"Land rush":"Гонка за землёй",
+"Crown hunt":"Охота за короной",
+"Fertile Halls":"Щедрые залы",
+"Troops breed 5% faster":"Войско растёт на 5% быстрее",
+"Keen Horns":"Острые рога",
+"Attacks hit 4% harder":"Атаки на 4% сильнее",
+"Old Stone":"Старый камень",
+"Towers defend 5% better":"Башни защищены на 5% лучше",
+"Swift Roads":"Быстрые дороги",
+"Armies march 5% faster":"Армии идут на 5% быстрее",
+"Muster":"Сбор",
+"Start battles with 3 more troops":"Начинаешь бой с 3 лишними воинами",
+"Titan Bond":"Связь с титаном",
+"Titan power fills 10% faster":"Сила титана копится на 10% быстрее",
+"Granite Ring":"Гранитное кольцо",
+"Towers defend #% better.":"Башни защищены на #1% лучше.",
+"Deep Foundation":"Глубокий фундамент",
+"Raising towers costs #% fewer troops.":"Поднять башню стоит на #1% меньше воинов.",
+"Old Gate":"Старые ворота",
+"Towers under 10 troops defend #% better.":"Башни, где меньше 10 воинов, защищены на #1% лучше.",
+"Feather Cloak":"Плащ из перьев",
+"Armies march #% faster.":"Армии идут на #1% быстрее.",
+"Storm Egg":"Яйцо бури",
+"Aeries breed #% faster.":"Гнёзда растут на #1% быстрее.",
+"Dawn Horn":"Рог зари",
+"Armies march #% faster for the first 30 seconds.":"Первые 30 секунд армии идут на #1% быстрее.",
+"Coal Heart":"Сердце из угля",
+"Pyres breed #% faster.":"Костры растут на #1% быстрее.",
+"Ash Crown":"Пепельная корона",
+"#% of your fallen attackers take one more defender with them.":"#1% твоих павших уносят с собой ещё одного защитника.",
+"Red Banner":"Красное знамя",
+"Armies hit #% harder.":"Армии бьют на #1% сильнее.",
+"Black Mirror":"Чёрное зеркало",
+"Watches breed #% faster, and #% of enemies your gorgons petrify join the Watch.":"Дозоры растут на #1% быстрее, а #2% врагов, ставших камнем, вступают в Дозор.",
+"Hollow Mask":"Пустая маска",
+"#% of your fallen attackers return to the tower they left.":"#1% твоих павших возвращаются в свою башню.",
+"Moon Coin":"Лунная монета",
+"Armies hit gray towers #% harder.":"Армии бьют по серым башням на #1% сильнее.",
+"Sun Disk":"Солнечный диск",
+"All towers breed #% faster.":"Все башни растут на #1% быстрее.",
+"First Stone":"Первый камень",
+"Your towers start with # more troops.":"В твоих башнях на старте на #1 воинов больше.",
+"Titan Bell":"Колокол титана",
+"Titan power fills #% faster.":"Сила титана копится на #1% быстрее.",
+"Glass Horn":"Стеклянный рог",
+"Armies hit #% harder, but towers defend 20% worse.":"Армии бьют на #1% сильнее, но башни защищены на 20% хуже.",
+"Lead Boots":"Свинцовые сапоги",
+"Towers defend #% better, but armies march 12% slower.":"Башни защищены на #1% лучше, но армии идут на 12% медленнее.",
+"Hungry Idol":"Голодный идол",
+"Towers breed #% faster, but hold 20% fewer troops.":"Башни растут на #1% быстрее, но вмещают на 20% меньше воинов.",
+"War Drum":"Боевой барабан",
+"Marches of 20 or more hit #% harder.":"Отряды от 20 воинов бьют на #1% сильнее.",
+"Quarry Key":"Ключ от карьера",
+"Quarries breed #% faster and golems hit #% harder.":"Карьеры растут на #1% быстрее, а големы бьют на #2% сильнее.",
+"Spoils Sack":"Мешок добычи",
+"Every enemy tower you take joins you with # extra troops.":"С каждой вражеской башней к тебе приходит ещё воинов: #1.",
+"Granary":"Амбар",
+"Towers can hold #% more troops.":"Башни вмещают на #1% больше воинов.",
+"Conqueror’s Seal":"Печать завоевателя",
+"Towers you take keep their height. Towers with 25 or more troops breed #% faster.":"Захваченные башни остаются высокими. Башни от 25 воинов растут на #1% быстрее.",
+"Lucky Star":"Счастливая звезда",
+"Falling stars give you #% more.":"Падающие звёзды дают на #1% больше.",
+"Borrun’s Rest":"Покой Борруна",
+"All your towers shoot at enemies who march past.":"Все твои башни стреляют по врагам, идущим мимо.",
+"Zephra’s Flight":"Полёт Зефры",
+"Every march gains 15% extra troops for free.":"Каждый отряд бесплатно получает ещё 15% воинов.",
+"Ignara’s Hearth":"Очаг Игнары",
+"22% of all your fallen attackers are reborn as phoenixes.":"22% всех твоих павших возрождаются фениксами.",
+"Nyxa’s Veil":"Вуаль Никсы",
+"Towers you take keep their height and bring 3 extra troops from the enemy.":"Захваченные башни остаются высокими и приводят ещё 3 воинов врага.",
+"Aeonis’s Crown":"Корона Эониса",
+"Start every battle with your Titan ready. Each use keeps 35% of the charge.":"В начале боя титан уже готов. После удара остаётся 35% заряда.",
+"Common":"Обычная",
+"Rare":"Редкая",
+"Epic":"Эпическая",
+"Warhorn Faun":"Фавн с рогом",
+"Faun marches of 20 or more hit #% harder.":"Отряды фавнов от 20 воинов бьют на #1% сильнее.",
+"Meadow Faun":"Луговой фавн",
+"Groves breed #% faster.":"Рощи растут на #1% быстрее.",
+"Stormwing":"Крыло бури",
+"Griffins fly #% faster and cannot be turned to stone.":"Грифоны летят на #1% быстрее и не превращаются в камень.",
+"Skylord":"Владыка неба",
+"The first 5 griffins of every march hit #% harder.":"Первые 5 грифонов отряда бьют на #1% сильнее.",
+"Siegebreaker":"Осадный голем",
+"Golems ignore tower walls and hit #% harder.":"Големы не замечают стен и бьют на #1% сильнее.",
+"Bastion":"Бастион",
+"Quarries defend #% better.":"Карьеры защищены на #1% лучше.",
+"Sunfire":"Солнечный огонь",
+"#% of fallen phoenixes burn one more defender.":"#1% павших фениксов сжигают ещё одного защитника.",
+"Everflame":"Вечное пламя",
+"#% more phoenixes are reborn.":"Возрождается на #1% больше фениксов.",
+"Deepgaze":"Дальний взгляд",
+"Watches see #% farther.":"Дозоры видят на #1% дальше.",
+"Stonebrood":"Каменный выводок",
+"#% of petrified enemies join your Watch.":"#1% окаменевших врагов вступают в твой Дозор.",
+"Drowns half of the marching enemies.":"Топит половину врагов в пути.",
+"Nearby towers are shielded too.":"Щит получают и соседние башни.",
+"Each of your towers also gains 2 troops.":"Каждая твоя башня получает ещё 2 воинов.",
+"A second enemy tower burns too.":"Горит и вторая вражеская башня.",
+"The tower also stops breeding for 10 seconds.":"Башня ещё и не растёт 10 секунд.",
+"Your towers are shielded for 3 seconds.":"Твои башни под щитом 3 секунды.",
+"Horde":"Орда",
+"Their marches of 20 or more hit harder. Break them up early.":"Их отряды от 20 воинов бьют сильнее. Разбивай их раньше.",
+"Thick walls":"Толстые стены",
+"Their towers defend better. Bring golems.":"Их башни лучше защищены. Веди големов.",
+"Ashen":"Пепельные",
+"Their fallen are often reborn as phoenixes.":"Их павшие часто возрождаются фениксами.",
+"Far sight":"Дальнозоркие",
+"Their gorgons see farther.":"Их горгоны видят дальше.",
+"Arrow slits":"Бойницы",
+"All their towers shoot at those who march past.":"Все их башни стреляют по идущим мимо.",
+"Swift":"Быстрые",
+"Their armies march faster.":"Их армии идут быстрее.",
+"Reapers":"Жнецы",
+"Some of their fallen return home.":"Часть их павших возвращается домой.",
+"Plunderers":"Грабители",
+"Towers they take keep their height.":"Захваченные ими башни остаются высокими.",
+"Blood moon":"Кровавая луна",
+"Everyone breeds 50% faster.":"У всех войско растёт на 50% быстрее.",
+"Deep frost":"Сильный мороз",
+"Everyone marches 25% slower.":"Все идут на 25% медленнее.",
+"Star storm":"Звездопад",
+"Stars fall twice as often.":"Звёзды падают вдвое чаще.",
+"Brittle walls":"Хрупкие стены",
+"Everyone’s towers defend 25% worse.":"Башни у всех защищены на 25% хуже.",
+"Drifting isles":"Плавучие острова",
+"Gray towers float to and fro, so distances keep changing.":"Серые башни плавают, расстояния всё время меняются.",
+"Ash storms":"Пепельные бури",
+"Armies inside a storm crawl. Time your marches.":"Внутри бури армии еле ползут. Выбирай момент.",
+"Wild towers":"Дикие башни",
+"Gray towers hold 50% more troops.":"В серых башнях на 50% больше воинов.",
+"Old capitals":"Старые столицы",
+"Both sides start with a tall tower.":"Обе стороны начинают с высокой башней.",
+"Sky war":"Война в небе",
+"Only aeries and pyres.":"Только гнёзда и костры.",
+"Under the mountain":"Под горой",
+"Quarries and Watches everywhere.":"Везде карьеры и дозоры.",
+"Rockfall":"Камнепад",
+"Crushes half of the troops in the tower he marks. March them out in time.":"Давит половину войска в отмеченной башне. Успей вывести его.",
+"Cyclone":"Ураган",
+"Blows most of a marked tower’s troops away to your other towers.":"Сдувает почти всё войско отмеченной башни в другие твои башни.",
+"Firestorm":"Огненная буря",
+"Burns the marked tower and its neighbors.":"Жжёт отмеченную башню и соседние.",
+"Nightcall":"Зов ночи",
+"Lures troops out of the marked tower and into her own.":"Переманивает воинов из отмеченной башни в свою.",
+"Judgment":"Приговор",
+"Marks two towers at once and halves both.":"Отмечает две башни и забирает половину войска в обеих.",
+"Scout":"Разведка",
+"Warband":"Отряд",
+"Legend":"Легенда",
+"Take 15 towers":"Захвати 15 башен",
+"Use Titan powers 6 times":"Примени силу титана 6 раз",
+"Raise towers 10 times":"Подними башни 10 раз",
+"Petrify 40 enemies":"Преврати в камень 40 врагов",
+"Catch 6 falling stars":"Поймай 6 падающих звёзд",
+"Send 150 griffins":"Отправь 150 грифонов",
+"Send 80 golems":"Отправь 80 големов",
+"Send 120 phoenixes":"Отправь 120 фениксов",
+"Send 400 fauns":"Отправь 400 фавнов",
+"Win 2 battles without losing a tower":"Выиграй 2 боя, не потеряв ни одной башни",
+"Win 3 hunts":"Выиграй 3 охоты",
+"Win 2 battles within 90 seconds":"Выиграй 2 боя быстрее 90 секунд",
+"Clear 4 floors of the Ascent":"Пройди 4 этажа Подъёма",
+"Solve 2 riddles":"Реши 2 загадки",
+"Harvest":"Урожай",
+"Breed 12% faster":"Рост на 12% быстрее",
+"War Horn":"Боевой рог",
+"Hit 10% harder":"Удар на 10% сильнее",
+"Bedrock":"Скала",
+"Defend 12% better":"Защита на 12% лучше",
+"Trade Wind":"Попутный ветер",
+"March 12% faster":"Марш на 12% быстрее",
+"Titan Song":"Песнь титана",
+"Titan power fills 25% faster":"Сила титана копится на 25% быстрее",
+"Banner Call":"Сбор знамён",
+"Start with 8 more troops":"На старте ещё 8 воинов",
+"Wild Feast":"Дикий пир",
+"Groves breed 25% faster":"Рощи растут на 25% быстрее",
+"High Nests":"Высокие гнёзда",
+"Aeries breed 35% faster":"Гнёзда растут на 35% быстрее",
+"Deep Veins":"Глубокие жилы",
+"Quarries breed 35% faster":"Карьеры растут на 35% быстрее",
+"Second Flame":"Второе пламя",
+"15% more phoenixes are reborn":"Возрождается на 15% больше фениксов",
+"Echo March":"Эхо марша",
+"Marches gain 10% extra troops":"Отряды получают ещё 10% воинов",
+"Arrow Slits":"Бойницы",
+"All your towers shoot at passing enemies":"Все твои башни стреляют по идущим мимо",
+"Undying":"Бессмертие",
+"13% of all your fallen are reborn as phoenixes":"13% всех твоих павших возрождаются фениксами",
+"Wallbreakers":"Стенобои",
+"Golems ignore walls, and Quarries breed 50% faster":"Големы не замечают стен, Карьеры растут на 50% быстрее",
+"Lifeline":"Нить жизни",
+"15% of fallen attackers return home":"15% павших возвращаются домой",
+"Spite":"Месть",
+"15% of fallen attackers take one more defender":"15% павших уносят ещё одного защитника",
+"Plunder":"Добыча",
+"Enemy towers you take bring 4 extra troops":"Захваченные башни врага приводят ещё 4 воинов",
+"Masons":"Каменщики",
+"Raising towers costs 30% less":"Поднять башню на 30% дешевле",
+"Stampede":"Натиск",
+"Marches of 20 or more hit 22% harder":"Отряды от 20 воинов бьют на 22% сильнее",
+"Berserk":"Ярость",
+"Hit 35% harder, defend 20% worse":"Удар на 35% сильнее, защита на 20% хуже",
+"Frenzy":"Безумие",
+"Breed 16% faster, hold 20% fewer troops":"Рост на 16% быстрее, вмещается на 20% меньше",
+"Titan’s Echo":"Эхо титана",
+"Each Titan power keeps 40% of its charge":"После силы титана остаётся 40% заряда",
+"The Lantern Gate":"Ворота фонарей",
+"Race for the Ridge":"Гонка за хребет",
+"Hold the Bridge":"Держать мост",
+"Borrun’s Anger":"Гнев Борруна",
+"The Drowned Isles":"Утонувшие острова",
+"The Stolen Crown":"Украденная корона",
+"Night Watch":"Ночной дозор",
+"Ignara’s Forge":"Кузница Игнары",
+"Stone and Eye":"Камень и глаз",
+"The Beating Heart":"Живое сердце",
+"The Last Crown":"Последняя корона",
+"Aeonis, Together":"Эонис, вдвоём",
+"Grove":"Роща",
+"Faun":"Фавн",
+"Fauns":"Фавны",
+"Breeds fastest. Your backbone.":"Растёт быстрее всех. Твоя основа.",
+"Aerie":"Гнездо",
+"Griffin":"Грифон",
+"Griffins":"Грифоны",
+"Nearly twice as fast and flies over mountains.":"Почти вдвое быстрее, летит над горами.",
+"Quarry":"Карьер",
+"Golem":"Голем",
+"Golems":"Големы",
+"Slow, but each one hits like two.":"Медленный, но каждый бьёт за двоих.",
+"Pyre":"Костёр",
+"Phoenix":"Феникс",
+"Phoenixs":"Фениксы",
+"Phoenixes":"Фениксы",
+"Nearly half of the fallen are reborn and fly home.":"Почти половина павших возрождается и летит домой.",
+"Watch":"Дозор",
+"Gorgon":"Горгона",
+"Gorgons":"Горгоны",
+"Turns passing enemies to stone. Hard to storm.":"Превращает идущих мимо врагов в камень. Трудно взять.",
+"Titan Heart":"Сердце титана",
+"Spirit":"Дух",
+"Spirits":"Духи",
+"All your towers breed 30% faster while you hold it.":"Пока ты его держишь, все твои башни растут на 30% быстрее.",
+"Thalor":"Талор",
+"the Tide":"Прилив",
+"Undertow":"Водоворот",
+"Drowns a third of all marching enemies and slows the rest for 5 seconds.":"Топит треть врагов в пути и замедляет остальных на 5 секунд.",
+"Borrun":"Боррун",
+"the Mountain":"Гора",
+"Bulwark":"Оплот",
+"One of your towers gains 6 troops and triple defense for 7 seconds.":"Одна твоя башня получает 6 воинов и тройную защиту на 7 секунд.",
+"Zephra":"Зефра",
+"the Gale":"Ветер",
+"Tailwind":"Попутный ветер",
+"Your armies move twice as fast and hit 25% harder for 8 seconds.":"Твои армии 8 секунд идут вдвое быстрее и бьют на 25% сильнее.",
+"Ignara":"Игнара",
+"the Ember":"Пламя",
+"Meteor":"Метеор",
+"Burns away nearly half of the troops in one enemy tower.":"Сжигает почти половину войска в одной вражеской башне.",
+"Nyxa":"Никса",
+"the Night":"Ночь",
+"Whisper":"Шёпот",
+"A third of one enemy tower deserts and joins you.":"Треть одной вражеской башни переходит к тебе.",
+"Aeonis":"Эонис",
+"the First":"Первый",
+"Daybreak":"Рассвет",
+"Every tower you hold gains 5 troops at once.":"Каждая твоя башня сразу получает 5 воинов.",
+"Twelve stages side by side, with three Titans on the way. After each win, both of you choose a blessing. Losing costs nothing. Your place is saved.":"Двенадцать этапов вместе, по пути три титана. После победы каждый выбирает дар. За поражение ничего не теряешь. Место сохраняется.",
+"Stage #: {}":"Этап #1: {1}",
+"Blue’s Titan":"Титан синих",
+"Green’s Titan":"Титан зелёных",
+"Road #: stronger enemies":"Дорога #1: враги сильнее",
+"{} fights in person. {}":"{1} сражается лично. {2}",
+"Blue":"Синий",
+"Green":"Зелёный",
+"Choose blessings":"Выбрать дары",
+"Play stage":"Играть этап #1",
+"Set out together":"В путь вместе",
+"Start again from stage 1":"Начать с этапа 1",
+"New relic":"Новая реликвия",
+"Now level #":"Теперь уровень #1",
+"# more copy to reach level #":"Ещё #1 такая, и будет уровень #2",
+"Wooden chest":"Деревянный сундук",
+"Silver chest":"Серебряный сундук",
+"Golden chest":"Золотой сундук",
+"Tap to open":"Нажми, чтобы открыть",
+"Open":"Открыть",
+"# chests waiting.":"Сундуков ждёт: #1.",
+", you own level":", у тебя уровень #1",
+", you own level #":", у тебя уровень #1",
+"Choose one relic":"Выбери одну реликвию",
+"No relic this time. The next chest is luckier.":"В этот раз без реликвии. Следующий сундук будет щедрее.",
+"Next chest":"Следующий сундук",
+"Continue":"Продолжить",
+"Your {}s are close to evolving":"{1}: скоро развитие",
+"{}s to level #":"{1}: до уровня #1",
+"{} to level #":"{1}: до уровня #1",
+"You can afford the {}":"Хватает на вещь «{1}»",
+"# amber to the {}":"#1 янтаря до вещи «{1}»",
+"Closest goal:":"Ближайшая цель:",
+"Level #!":"Уровень #1!",
+"Level #":"Уровень #1",
+"Open your {}":"Открыть: {1}",
+"Your {}s can evolve":"{1}: можно развить",
+"{}s evolve":"{1}: развитие",
+"Choose a path. You can switch later for free.":"Выбери путь. Потом можно сменить бесплатно.",
+"Full strength":"Полная сила",
+"Doubles at level 8":"На уровне 8 вдвое сильнее",
+"All games":"Все игры",
+"Titan Towers":"Башни титанов",
+"How to play":"Как играть",
+"Controller":"Геймпад",
+"Resume your battle":"Вернуться в бой",
+"your chest":"свой сундук",
+"Open your chest":"Открыть сундук",
+"Replay the final battle":"Повторить последний бой",
+"Start: {}":"Начать: {1}",
+"Continue: {}":"Дальше: {1}",
+"Campaign":"Поход",
+"★ # earned":"★ Звёзд: #1",
+"Hunts":"Охота",
+"After battle 4":"После боя 4",
+"Win better chests":"Сундуки лучше",
+"Two players":"Два игрока",
+"Journey: stage #":"Путь: этап #1",
+"Journey, duel, team":"Путь, дуэль, вместе",
+"Ascent":"Подъём",
+"Floor":"Этаж",
+"Best":"Рекорд",
+"Endless climb":"Без конца",
+"Creatures":"Существа",
+"Evolve":"Развить",
+"Relics":"Реликвии",
+"Titans":"Титаны",
+"Level up":"Улучшай",
+"Smith":"Кузнец",
+"Buy relics":"Реликвии",
+"Quests":"Задания",
+"Earn chests":"За сундуки",
+"Riddles":"Загадки",
+"Sound on":"Звук вкл",
+"Sound off":"Звук выкл",
+"Beat Borrun to open":"Победи Борруна",
+"Beat Ignara to open":"Победи Игнару",
+"Empty":"Пусто",
+"{} is complete":"Набор «{1}» собран",
+"Open # chest{}":"Открыть сундуки: #1",
+"Wanderers":"Странники",
+"All three:":"Все три: {1}",
+"Strong on their own. Purple ones have a price.":"Сильны сами по себе. У фиолетовых есть цена.",
+"Not found":"Не найдено",
+", level # of 3":", уровень #1 из 3",
+"At level #: {}":"На уровне #1: {1}",
+"Find it in chests or at the smith.":"Ищи в сундуках или у кузнеца.",
+"Take off":"Снять",
+"Equip":"Надеть",
+"Raise to level # for # {}":"Поднять до уровня #1 за #2 {1}",
+"Creatures learn by marching, even when you lose. At level 4 they evolve down a path you choose. At level 8 the gift doubles.":"Существа учатся в походах, даже если ты проиграл. На уровне 4 выбери им путь развития. На уровне 8 дар вдвое сильнее.",
+"{}Breeds and hits #% better.":"{1}Растёт и бьёт на #1% лучше.",
+"# to level #.":"До уровня #2: #1.",
+"Mastered.":"Мастер.",
+"Change path":"Сменить путь",
+"Level 4 opens: {} or {}":"Уровень 4 откроет: {1} или {2}",
+"Titans grow when you fight beside them. Each level makes the power 5% stronger. At level 5 it awakens. {}":"Титаны растут, когда сражаются рядом с тобой. Каждый уровень усиливает их на 5%. На уровне 5 титан пробуждается. {1}",
+"Take two into battle. They share one charge.":"Бери в бой двоих. Заряд у них общий.",
+"Beat Zephra to take two into battle.":"Победи Зефру, чтобы брать в бой двоих.",
+"Awake:":"Пробуждён: {1}",
+"At level 5:":"На уровне 5: {1}",
+"First":"Первый",
+"Take first":"Взять первым",
+"Second":"Второй",
+"Take second":"Взять вторым",
+"Beat {} in the campaign.":"Победи титана в походе: {1}.",
+"New goods after every battle you win. Tap a relic you own on the Relics page to raise its level.":"Новые товары после каждой победы. Чтобы поднять уровень своей реликвии, нажми на неё на странице «Реликвии».",
+"Amber and maybe a relic. Each miss makes the next chest luckier.":"Янтарь и, может быть, реликвия. После неудачи следующий сундук щедрее.",
+"Sold":"Продано",
+", new":", новая",
+"Finish a quest for 35 amber and a chest. A new one takes its place. They never expire.":"За задание: 35 янтаря и сундук. Потом появится новое. Времени сколько угодно.",
+"# of #":"#1 из #2",
+"Claim":"Забрать",
+"Swap":"Сменить",
+"Win the first 4 campaign battles to open hunts.":"Выиграй первые 4 боя похода, чтобы открыть охоту.",
+"A new battlefield each time, with twists. Harder hunts carry better chests. All three change after a win.":"Каждый раз новое поле и новые условия. Чем труднее охота, тем лучше сундук. После победы все три меняются.",
+"Show other hunts":"Показать другие",
+"{} and # {}":"{1} и #1 {2}",
+"Hunt":"В бой",
+"Enemy: {}.":"Враг: {1}.",
+"{} fights in person. Take the tower under the mask # times.":"{1} сражается лично. Захвати башню под маской #1 раз.",
+"Both sides:":"У обоих: {1}",
+"Take every tower in # marches":"Захвати все башни. Отрядов: #1",
+"Undo":"Отменить",
+"# march{} left":"Осталось отрядов: #1",
+"Hold:":"Держи:",
+"of #, enemy":"из #1, враг",
+"Hold out:":"Держись:",
+"Towers:":"Башни:",
+"Mountains block that road. Only griffins can cross.":"Дорогу закрывают горы. Пройдут только грифоны.",
+"Tap one of your towers":"Нажми на свою башню",
+"Tap an enemy tower":"Нажми на вражескую башню",
+"Red":"Красный",
+"Buttons":"Кнопки",
+"Move from tower to tower":"Идти от башни к башне",
+"The first press shows your marker":"Первое нажатие покажет твою метку",
+"Pick, then send":"Выбрать, потом послать",
+"Press on your tower, move to a target, press again":"Нажми на своей башне, перейди к цели, нажми снова",
+"Cancel":"Отмена",
+"Lets go of the towers you picked":"Снимает выбор с башен",
+"Raise your tower":"Поднять башню",
+"Costs troops. Taller towers breed faster":"Стоит воинов. Высокие башни растут быстрее",
+"Titan power":"Сила титана",
+"When its ring is full":"Когда кольцо полное",
+"Second Titan":"Второй титан",
+"If you brought two":"Если взял двоих",
+"Send fewer troops":"Слать меньше воинов",
+"Send more troops":"Слать больше воинов",
+"Pick all your towers":"Выбрать все свои башни",
+"Add this tower to your pick":"Добавить эту башню",
+"Click the left stick":"Нажми левый стик",
+"Game speed":"Скорость игры",
+"Click the right stick. In riddles: undo":"Нажми правый стик. В загадках: отменить ход",
+"Pause":"Пауза",
+"This guide":"Эта схема",
+"In menus":"В меню",
+"Move":"Двигаться",
+"Choose":"Выбрать",
+"Back":"Назад",
+"Scroll":"Листать",
+"Back to the battle":"Обратно в бой",
+"While paused":"На паузе",
+"Combos":"Комбо",
+"Marching":"Походы",
+"March":"Поход",
+"Pick your tower, move to the target, send":"Выбери свою башню, перейди к цели, пошли",
+"Attack with everything":"Атака всем войском",
+"All your towers march on one target":"Все башни идут на одну цель",
+"Attack from two towers":"Атака из двух башен",
+"Press L3 on each tower you want to add":"Нажми L3 на каждой башне, которую хочешь добавить",
+"Keep some at home":"Оставить часть дома",
+"Fewer troops leave, so your tower stays safe":"Уходит меньше воинов, башня в безопасности",
+"Final blow":"Последний удар",
+"Press R1 until it says all, then attack with everything":"Нажимай R1, пока не будет «всё», потом бей всем войском",
+"Aim the power":"Направить силу",
+"Move to the tower it should reach, then press":"Перейди к нужной башне, потом нажми",
+"Aim the second Titan":"Направить второго титана",
+"Some powers hit an enemy tower, some help one of yours, some need no target. Titans in the menu says which.":"Одни силы бьют по вражеской башне, другие помогают твоей, третьим цель не нужна. Подробнее: «Титаны» в меню.",
+"Towers":"Башни",
+"Raise":"Поднять",
+"Stand on your own tower. Do it at the back, away from enemies":"Встань на свою башню. Лучше в тылу, подальше от врага",
+"Two controllers":"Два геймпада",
+"Before the battle, player one presses any button. That player is Blue.":"До боя первый игрок нажимает любую кнопку. Он синий.",
+"Player two presses any button. That player is Red in a duel, Green when you play together.":"Второй игрок нажимает любую кнопку. В дуэли он красный, в игре вместе зелёный.",
+"Open Two players on the home screen and start.":"На главном экране откройте «Два игрока» и начинайте.",
+"Each player has their own marker.":"У каждого своя метка.",
+"One controller":"Один геймпад",
+"Blue uses the controller. The other player uses touch.":"Синий играет геймпадом. Второй игрок играет пальцами.",
+"Fury!":"Ярость!",
+"A falling star! Hold that tower when its ring runs out to claim the gift.":"Падающая звезда! Держи эту башню, пока кольцо не закончится, и получишь дар.",
+"{} is coming! March out of the marked tower.":"{1} идёт! Выводи войско из отмеченной башни.",
+"The other side breaks!":"Противник сломлен!",
+"They surrender!":"Они сдаются!",
+"Your side breaks":"Твои силы сломлены",
+"The Titan is wounded! # to go.":"Титан ранен! Осталось: #1.",
+"The Titan falls!":"Титан пал!",
+"★ # to spend":"★ Можно потратить: #1",
+"Win within #:#":"Победи за #1:#2",
+"Never lose a tower":"Не потеряй ни одной башни",
+"Fight":"В бой",
+"Brutal{}":"Жёстко{1}",
+"{} fights in person":"{1} сражается лично",
+"Take the tower under the mask # times to win. Prize: {}, a golden chest{}.":"Чтобы победить, захвати башню под маской #1 раз. Приз: {1}, золотой сундук{2}.",
+"and a relic slot":"и место для реликвии",
+"and a second Titan in battle":"и второй титан в бою",
+"Enemy: {}":"Враг: {1}",
+"Drifting isles.":"Плавучие острова.",
+"Some towers float to and fro. March when the gap is short.":"Некоторые башни плавают. Иди, когда они ближе.",
+"Ash storm.":"Пепельная буря.",
+"Armies inside it crawl. Wait for it to pass, or go around.":"Внутри неё армии еле ползут. Пережди или обойди.",
+"Defeat the Titan":"Победи титана",
+"Fight with Thalor’s aid: breed 20% faster":"В бой с помощью Талора: рост на 20% быстрее",
+"♛ won":"♛ выиграно",
+": tougher enemy, wins a crown":": враг сильнее, приз корона",
+"Stars from battles and riddles make you stronger in the campaign and in hunts. Resetting is free.":"Звёзды из боёв и загадок делают тебя сильнее в походе и на охоте. Сброс бесплатный.",
+"Reset upgrades":"Сбросить улучшения",
+"Upgrades":"Улучшения",
+"{} per rank":"{1} за ранг",
+"Max":"Макс",
+"Nothing grows and nobody fights back. Take every tower before you run out of marches. Each riddle is worth a star.":"Ничего не растёт, никто не отвечает. Захвати все башни, пока не кончились отряды. Каждая загадка даёт звезду.",
+"Every floor is a new battlefield. Pick your road, win, and choose a blessing. You may lose once. The second loss ends the climb. Upgrades and relics stay behind. Every fifth floor holds a Titan and a chest.":"Каждый этаж: новое поле. Выбери дорогу, победи и возьми дар. Проиграть можно один раз, второй раз закончит подъём. Улучшения и реликвии остаются внизу. На каждом пятом этаже титан и сундук.",
+"Floor #":"Этаж #1",
+"Start over from floor 1":"Начать с этажа 1",
+"You can still lose once.":"Один раз ещё можно проиграть.",
+"One loss ends the climb.":"Поражение закончит подъём.",
+"Blessings:":"Дары:",
+"Choose your blessing":"Выбрать дар",
+"The Titan waits":"Титан ждёт",
+"Steep road":"Крутая дорога",
+"Gentle road":"Лёгкая дорога",
+"boss fight":"бой с боссом",
+"Stronger enemy, more amber, rare blessings":"Враг сильнее, больше янтаря, редкие дары",
+"Chest and rare blessings":"Сундук и редкие дары",
+"Normal blessings":"Обычные дары",
+"Start climbing":"Начать подъём",
+"Best floor:":"Лучший этаж: {1}",
+"Controller buttons":"Кнопки геймпада",
+"Journey":"Путь",
+"Duel":"Дуэль",
+"Team up":"Вместе",
+"The phone lies flat between you. Blue plays from the bottom, red from the top. The map is a perfect mirror. Drag to march. When your Titan glows, tap it, or drag it onto a tower if its power needs a target.":"Телефон лежит между вами. Синий играет снизу, красный сверху. Поле одинаковое с обеих сторон. Веди пальцем, чтобы послать войско. Когда титан светится, нажми на него или перетащи на башню, если нужна цель.",
+"Red’s Titan":"Титан красных",
+"Battlefield":"Поле боя",
+"Head start (faster breeding)":"Фора (рост быстрее)",
+"Falling stars":"Падающие звёзды",
+"Blessing":"Дар",
+"Seats":"Места",
+"Blue # : # Red":"Синий #1 : #2 Красный",
+"Small":"Малое",
+"Medium":"Среднее",
+"Large":"Большое",
+"Blue +30%":"Синий +30%",
+"Even":"Поровну",
+"Red +30%":"Красн. +30%",
+"On":"Вкл",
+"Off":"Выкл",
+"None":"Нет",
+"Same surprise for both":"Одинаковый сюрприз",
+"Face to face":"Лицом к лицу",
+"Side by side":"Рядом",
+"Blue and green share one army of allies against red. Send troops to your partner’s towers to help. Every win earns a chest.":"Синий и зелёный вместе против красного. Помогайте друг другу войском. За каждую победу сундук.",
+"Enemy":"Враг",
+"Fair":"Обычно",
+"Hard":"Сложно",
+"Brutal":"Жёстко",
+"Play":"Играть",
+"# controller{} ready":"Геймпадов готово: #1",
+"Touch works on its own. To use PS5 controllers, pair them and press any button.":"Можно играть пальцами. Для геймпадов PS5 подключи их и нажми любую кнопку.",
+"Touch":"Касания",
+"Drag from your tower to a target. Drag through several of your towers to send them together. Or tap your tower, then the target (in a duel, always drag to attack). Double tap your tower to select them all.":"Веди пальцем от своей башни к цели. Проведи через несколько своих башен, чтобы послать их вместе. Или нажми на башню, потом на цель (в дуэли всегда веди пальцем). Двойное касание выберет все твои башни.",
+"Raise towers":"Поднимай башни",
+"Tap your tower, then the arrow. It costs troops, but taller towers breed faster, hold more and defend better.":"Нажми на башню, потом на стрелку. Это стоит воинов, но высокие башни быстрее растут, больше вмещают и лучше защищены.",
+"Changing shape":"Смена облика",
+"Troops become the creature of the tower they enter. Fauns marched into a Quarry leave as golems.":"Войско становится тем, кто живёт в башне. Фавны, вошедшие в Карьер, выйдут големами.",
+"Fighting fills your Titan’s ring. When it glows, tap it. If the power needs a target, tap a tower next, or drag the Titan onto one.":"Бой наполняет кольцо титана. Когда оно светится, нажми. Если нужна цель, нажми на башню или перетащи титана на неё.",
+"PS5 controller buttons":"Кнопки геймпада PS5",
+"A star lands on a tower. Whoever holds the tower when its ring runs out gets the gift: troops, fury, Titan power or amber. On a gray tower it waits for the first to take it.":"На башню падает звезда. Кто держит башню, когда кольцо закончится, получает дар: воинов, ярость, силу титана или янтарь. На серой башне она ждёт первого, кто её займёт.",
+"When a battle is decided":"Когда бой решён",
+"Once one side holds over 80% of the troops and twice the towers, the other side surrenders.":"Если у одной стороны больше 80% войска и вдвое больше башен, другая сдаётся.",
+"If you fall behind":"Если отстаёшь",
+"Your Titan charges faster, up to two and a half times. This is off in duels.":"Твой титан заряжается быстрее, до двух с половиной раз. В дуэлях это выключено.",
+"After four minutes every attack slowly gets stronger, so battles always end.":"После четырёх минут атаки понемногу усиливаются, поэтому бой всегда закончится.",
+"Paused":"Пауза",
+"Resume":"Продолжить",
+"Leave battle":"Выйти из боя",
+"Give up and collect your pay":"Сдаться и забрать награду",
+"Restart":"Заново",
+"Music on":"Музыка вкл",
+"Music off":"Музыка выкл",
+"The enemy held the marked tower for # seconds. You had #. Take it early and keep it full.":"Враг держал отмеченную башню #1 секунд. Ты: #2. Займи её раньше и держи полной.",
+"The enemy reached # towers first. Speed counts here: take the cheapest gray towers, then steal theirs.":"Враг первым собрал #1 башен. Важна скорость: бери самые дешёвые серые башни, потом отнимай чужие.",
+"Your crowned tower fell. Keep troops at home, and strike theirs when it empties.":"Твоя башня с короной пала. Держи войско дома и бей по их короне, когда она пустеет.",
+"You held out for # of # seconds. Keep your towers close together and raise them.":"Ты продержался #1 из #2 секунд. Держи башни рядом и поднимай их.",
+"{} had # of # wounds left. Strike the tower under the mask right after the Titan leaps there.":"{1}: осталось ран #1 из #2. Бей по башне под маской сразу, как титан туда прыгнет.",
+"You took only # tower{}. Grab the gray towers near you in the first seconds.":"Захвачено башен: #1. Бери ближние серые башни в первые секунды.",
+"You raised no towers. A tall rear tower breeds twice as fast.":"Ты не поднимал башен. Высокая башня в тылу растёт вдвое быстрее.",
+"You never used your Titan. Tap it when the ring is full.":"Титан не помог. Нажми на него, когда кольцо полное.",
+"The enemy is {}. {}":"Враг: {1}. {2}",
+"Strike a tower right after its army marches out, from several of your towers at once.":"Бей по башне сразу, как её войско ушло, и сразу из нескольких своих.",
+"{} wins":"{1}: победа",
+"New battlefield":"Новое поле",
+"Same battlefield":"То же поле",
+"Change setup":"Сменить настройки",
+"Towers taken: Blue #, Green #.":"Захвачено башен: синий #1, зелёный #2.",
+"You won together":"Вы победили вместе",
+"Red holds the land":"Красный удержал землю",
+"Try again":"Ещё раз",
+"Home":"На главную",
+"The road is won":"Дорога пройдена",
+"Stage # of 12 is yours":"Этап #1 из 12 ваш",
+"Pushed back together":"Вас отбросили",
+"Walk a harder road":"Дорога труднее",
+"Nothing is lost. Next time you both breed #% faster.":"Ничего не потеряно. В следующий раз вы оба растёте на #1% быстрее.",
+"Solved":"Решено",
+"All riddles":"Все загадки",
+"Next riddle":"Следующая загадка",
+"Out of marches":"Отряды кончились",
+"Undo last march":"Отменить последний ход",
+"Start over":"Сначала",
+"Floor # cleared":"Этаж #1 пройден",
+"The climb ends on floor #":"Подъём закончен на этаже #1",
+"Best floor cleared: #":"Лучший этаж: #1",
+"Climb again":"Подняться снова",
+"Floor # pushed you back":"Этаж #1 тебя отбросил",
+"That was your spare loss. The next one ends the climb.":"Это была запасная попытка. Следующее поражение закончит подъём.",
+"Try this floor again":"Ещё раз этот этаж",
+"Hunt won":"Охота удалась",
+"The hunt got away":"Добыча ушла",
+"Next hunts":"Другие охоты",
+"Hunts are open. Harder hunts carry better chests.":"Охота открыта. Чем труднее, тем лучше сундук.",
+"You can now wear two relics.":"Теперь можно надеть две реликвии.",
+"You can now take two Titans into battle.":"Теперь можно брать в бой двух титанов.",
+"You can now wear three relics. Three of one set wake its full power.":"Теперь можно надеть три реликвии. Три из одного набора дают полную силу.",
+"{}, towers taken: #, lost: #":"{1}, взято башен: #1, потеряно: #2",
+"Replay":"Повтор",
+"Map":"Карта",
+"Brutal victory ♛":"Жёсткая победа ♛",
+"Victory":"Победа",
+"{} joins you":"{1} теперь с тобой",
+"New":"Новое",
+"The Titans sleep again. Brutal battles, legendary hunts and the Ascent are still waiting.":"Титаны снова спят. Но ждут жёсткие бои, легендарная охота и Подъём.",
+"Next:":"Дальше: {1}",
+"Upgrade ★ #":"Улучшить ★ #1",
+"Your towers have fallen":"Твои башни пали",
+"Try with Thalor’s aid: breed 20% faster":"С помощью Талора: рост на 20% быстрее",
+"Choose a blessing for the climb.":"Выбери дар для подъёма.",
+"{} chooses a blessing":"{1}: выбор дара",
+"Then your partner picks from what is left, so talk it over.":"Потом партнёр выберет из оставшихся. Обсудите вместе.",
+"Pick one of these.":"Выбери один.",
+"Settings":"Настройки",
+"Reset progress":"Начать с нуля",
+"Start from zero?":"Начать с нуля?",
+"You lose your stars, relics, creatures, amber and records in Titan Towers. This cannot be undone.":"Звёзды, реликвии, существа, янтарь и рекорды в этой игре исчезнут. Вернуть их нельзя.",
+"Delete my progress":"Стереть всё",
+"Keep my progress":"Не стирать",
+"or":"или",
+"Close":"Закрыть",
+"all":"всё",
+"then":"потом",
+"Start":"Начать",
+"Win within #":"Победи за #1",
+"you own level #":"у тебя уровень #1",
+"level # of #":"уровень #1 из #2",
+"{} and #":"{1} и #1",
+"Raise to level # for #":"Поднять до уровня #1 за #2",
+"Play stage #":"Играть этап #1",
+"Be the first to hold enough towers at once.":"Первым удержи нужное число башен сразу.",
+"Press Cross on your blue tower, move to a gray one, press Cross again.":"Нажми Крестик на синей башне, перейди к серой, нажми Крестик снова.",
+"Press R2 to pick all your towers, then send them with Cross.":"Нажми R2, чтобы выбрать все свои башни, и пошли их Крестиком.",
+"Stand on your tower and press Square to raise it. Tall towers breed faster.":"Встань на свою башню и нажми Квадрат, чтобы поднять её. Высокие башни растут быстрее.",
+"Fill Thalor’s meter by fighting, then press Triangle to drown marching enemies.":"Сражайся, чтобы наполнить шкалу Талора, потом нажми Треугольник и утопи врагов в пути.",
+"Move to one of your towers, then press the Titan button":"Перейди к своей башне и нажми кнопку титана",
+"Move to an enemy tower, then press the Titan button":"Перейди к вражеской башне и нажми кнопку титана"});
+</script><script>
 // Titan Towers rules. No drawing here, so the same code runs the game and the balance tests.
 const W = 400, H = 640, SPEED = 34;
 const TYPES = {
@@ -740,13 +1527,13 @@ const badge = on => on ? '<i class="dot"></i>' : '';
 const META = {
   home() {
     if (B) leave(); stock(); const i = nextLevel(), done = wins() >= 30, tile = (a, ic, t, d, on) => `<button class="tile" data-act="${a}">${ic}<b>${t}</b><small>${d}</small>${badge(on)}</button>`;
-    ui(`<div class="screen" id="home"><div class="top"><button class="back" data-act="menu" aria-label="All games">‹</button><b style="flex:1">All games</b>${wallet()}</div>
+    ui(`<div class="screen" id="home"><div class="top"><button class="back" data-act="menu" aria-label="All games">‹</button><b style="flex:1">All games</b><button class="ic" data-act="lang">EN / РУ</button>${wallet()}</div>
       <h1>Titan Towers</h1>${skyline()}
       ${S.hold ? `<button class="btn primary" data-act="resumeHold">Resume your battle</button>` : S.chests.length ? `<button class="btn primary glow" data-act="chests">Open ${S.chests.length > 1 ? S.chests.length + ' chests' : 'your chest'}</button>` : `<button class="btn primary" data-act="level:${i}">${done ? 'Replay the final battle' : `${i ? 'Continue' : 'Start'}: ${LEVELS[i].n}`}</button>`}
       ${wins() ? goalCard() : ''}
       <div class="tiles">${tile('campaign', icon('f', PCOL[1][1], 28), 'Campaign', `★ ${earned()} earned`)}${tile('hunts', icon('p', PCOL[2][1], 28), 'Hunts', wins() < 4 ? 'After battle 4' : 'Win better chests')}${tile('two', icon('g', PCOL[4][1], 28), 'Two players', S.duo ? `Journey: stage ${S.duo.stage + 1}` : 'Journey, duel, team')}${tile('ascent', icon('h', PCOL[3][1], 28), 'Ascent', S.run ? 'Floor ' + S.run.floor : S.best ? 'Best ' + S.best : 'Endless climb')}</div>
       <div class="tiles three">${tile('creatures', evoSvg('f', PCOL[1][1], { p: 0, l: 1 }, 34), 'Creatures', 'Evolve', needEvolve().length)}${tile('relics', relicSvg(RELICS[0], 34), 'Relics', `${Object.keys(S.relics).length}/${RELICS.length}`, S.gear.length < Math.min(slots(), Object.keys(S.relics).length))}${tile('titans', titanSvg(S.titan, 34), 'Titans', 'Level up')}${tile('smith', amberSvg(30), 'Smith', 'Buy relics', (S.smith || []).some(id => id && S.amber >= PRICE[relic(id).r]))}${tile('quests', '<span class="stars" style="font-size:24px">★</span>', 'Quests', 'Earn chests', S.quests.some(q => q.p >= QUESTS[q.i].n))}${tile('riddles', icon('s', PCOL[3][1], 28), 'Riddles', `${Object.keys(S.rid).length}/${RIDDLES.length}`)}</div>
-      <div class="row"><button class="btn" data-act="guide">How to play</button><button class="btn" data-act="snd">${S.snd ? 'Sound on' : 'Sound off'}</button></div></div>`);
+      <div class="row"><button class="btn" data-act="guide">How to play</button><button class="btn" data-act="padg">Controller</button><button class="btn" data-act="settings">Settings</button></div></div>`);
   },
   relics() {
     stock(); const n = slots(), on = S.gear.slice(0, n), sets = setsOn(on);
@@ -775,6 +1562,118 @@ const META = {
     ui(`<div class="screen">${head('Hunts', 'home', wallet())}<p>A new battlefield each time, with twists. Harder hunts carry better chests. All three change after a win.</p>${titanPick('titan', S.titan, true)}${S.hunts.map((h, i) => `<div class="card" style="align-items:flex-start">${chestSvg(HUNT[h.d].chest, false, 62)}<div><h3>${HUNT[h.d].name}: ${goalName(h.goal ? { k: h.goal } : null).toLowerCase()}</h3>${h.tw.map(k => `<p><b>${TWISTS[k].name}.</b> ${TWISTS[k].info}</p>`).join('')}${h.trait ? `<p><b>Enemy: ${TRAITS[h.trait].name}.</b> ${TRAITS[h.trait].info}</p>` : ''}<p>${TIER[HUNT[h.d].chest]} and ${HUNT[h.d].amber} ${amberSvg()}</p><button class="btn primary" style="margin-top:8px" data-act="hunt:${i}">Hunt</button></div></div>`).join('')}<button class="btn" data-act="newhunts">Show other hunts</button></div>`);
   },
 };
+</script><script>
+'use strict';
+// Controller guide shared by every game that reads a controller. Source: games-src/shared/padguide.js; each build gets a copy.
+// PadGuide.setup({ game, host, inset, rot, theme, pages, who }) once, then PadGuide.open(). While PadGuide.busy() is true the game must ignore controllers.
+// A row is [keys, action, note]. In keys: X O S T L1 R1 L2 R2 L3 R3 LS RS DP DU DD DL DR OP CR are drawn as buttons, '>' means "then", anything else is plain text (_ for a space).
+const PadGuide = (() => {
+  const IDX = ['X', 'O', 'S', 'T', 'L1', 'R1', 'L2', 'R2', 'CR', 'OP', 'L3', 'R3', 'DU', 'DD', 'DL', 'DR'];
+  const NAME = { X: 'Cross', O: 'Circle', S: 'Square', T: 'Triangle', L1: 'L1', R1: 'R1', L2: 'L2', R2: 'R2', CR: 'Create', OP: 'Options', L3: 'L3 (click the left stick)', R3: 'R3 (click the right stick)', DU: 'Up', DD: 'Down', DL: 'Left', DR: 'Right', LS: 'Left stick', RS: 'Right stick', DP: 'Direction pad' };
+  const FACE = { X: ['#8db8ff', 'M-5-5 5 5M5-5-5 5'], O: ['#ff8a8a', 'M-6 0a6 6 0 1 0 12 0a6 6 0 1 0-12 0'], S: ['#f0a6e4', 'M-5-5H5V5H-5Z'], T: ['#6fe0ba', 'M0-6.500 6.200 4.800H-6.200Z'] };
+  const ARM = { DU: 'M-3-3V-9H3V-3L0 0Z', DD: 'M-3 3V9H3V3L0 0Z', DL: 'M-3-3H-9V3H-3L0 0Z', DR: 'M3-3H9V3H3L0 0Z' };
+  const MENU = 'M-5-4H5M-5 0H5M-5 4H5', RAYS = 'M0-6V-1M-6-4-3 1M6-4 3 1';
+  const svg = (w, b) => `<svg viewBox="${-w / 2} -13 ${w} 26" width="${w}" height="26" aria-hidden="true">${b}</svg>`, dark = '#262a33';
+  function key(t) {
+    let s = ''; if (FACE[t]) s = svg(26, `<circle r="12.500" fill="${dark}"/><path d="${FACE[t][1]}" fill="none" stroke="${FACE[t][0]}" stroke-width="2.400" stroke-linejoin="round" stroke-linecap="round"/>`);
+    else if (t === 'LS' || t === 'RS' || t === 'L3' || t === 'R3') s = svg(28, `<circle r="12.500" fill="${dark}"/><circle r="8.500" fill="none" stroke="#fff" stroke-width="1.500"/><text y="4" text-anchor="middle" fill="#fff" font-size="${t[1] === 'S' ? 11 : 9.5}" font-weight="700" font-family="system-ui,sans-serif">${t[1] === 'S' ? t[0] : t}</text>`);
+    else if (t === 'DP' || ARM[t]) s = svg(26, `<circle r="12.500" fill="${dark}"/>${Object.keys(ARM).map(k => `<path d="${ARM[k]}" fill="${t === 'DP' || t === k ? '#fff' : '#646b7a'}" stroke="${dark}" stroke-width=".8"/>`).join('')}`);
+    else if (t === 'OP' || t === 'CR') s = svg(22, `<rect x="-10" y="-12.500" width="20" height="25" rx="9" fill="${dark}"/><path d="${t === 'OP' ? MENU : RAYS}" stroke="#fff" stroke-width="1.800" stroke-linecap="round" fill="none"/>`);
+    else if (/^[LR][12]$/.test(t)) s = svg(34, `<rect x="-16.500" y="-11.500" width="33" height="23" rx="7" fill="${dark}"/><text y="4.500" text-anchor="middle" fill="#fff" font-size="13" font-weight="700" font-family="system-ui,sans-serif">${t}</text>`);
+    return s && `<span class="pgk" data-k="${t}" role="img" aria-label="${NAME[t]}">${s}</span>`;
+  }
+  const toks = s => s.split(' ').filter(Boolean), keys = s => toks(s).map(t => key(t) || `<span class="pgw">${L_(t === '>' ? 'then' : t.replace(/_/g, ' '))}</span>`).join('');
+  const L_ = s => window.Lang ? Lang.t(s) : s, inline = s => L_(s).replace(/\[(\w+)\]/g, (m, t) => key(t) || m); // [X] inside a sentence draws the button
+  const DRAW = () => {
+    const face = (t, x, y) => `<g class="pgb" data-b="${t}" transform="translate(${x} ${y})"><circle r="12.500"/><path d="${FACE[t][1]}" fill="none" stroke="${FACE[t][0]}" stroke-width="2.200" stroke-linejoin="round" stroke-linecap="round"/></g>`;
+    const sh = (t, x, y, w, h) => `<g class="pgb" data-b="${t}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8"/><text x="${x + w / 2}" y="${y + h / 2 + 4.5}">${t}</text></g>`, stick = (t, x) => `<g class="pgb" data-b="${t}" transform="translate(${x} 128)"><circle r="23"/><g class="pgs" data-s="${t}"><circle r="15.500" fill="none" stroke="#8b93a5" stroke-width="2"/><text y="4.500">${t === 'L3' ? 'L' : 'R'}</text></g></g>`;
+    return `<svg class="pgpad" viewBox="0 0 360 232" aria-hidden="true">${sh('L2', 52, 4, 62, 24)}${sh('R2', 246, 4, 62, 24)}${sh('L1', 46, 31, 74, 17)}${sh('R1', 240, 31, 74, 17)}
+      <path d="M62 50C38 54 26 84 16 132C6 178 10 224 36 226C60 228 72 196 92 178C106 166 122 164 180 164C238 164 254 166 268 178C288 196 300 228 324 226C350 224 354 178 344 132C334 84 322 54 298 50C270 45 250 52 236 52H124C110 52 90 45 62 50Z" fill="#eef0f4" stroke="#aab1bf" stroke-width="1.500"/><path d="M126 52H234L226 100C224 108 220 110 214 110H146C140 110 136 108 134 100Z" fill="#dfe3ea" stroke="#aab1bf" stroke-width="1.500"/>
+      <g class="pgb" data-b="CR" transform="translate(114 70)"><rect x="-6" y="-11" width="12" height="22" rx="6"/><path d="${RAYS}" transform="scale(.7)" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none"/></g><g class="pgb" data-b="OP" transform="translate(246 70)"><rect x="-6" y="-11" width="12" height="22" rx="6"/><path d="${MENU}" transform="scale(.7)" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none"/></g>
+      <g transform="translate(73 94) scale(2.300)">${Object.keys(ARM).map(k => `<path class="pgb" data-b="${k}" d="${ARM[k]}" stroke="#eef0f4" stroke-width="1"/>`).join('')}</g>${face('T', 287, 69)}${face('X', 287, 119)}${face('S', 262, 94)}${face('O', 312, 94)}${stick('L3', 128)}${stick('R3', 232)}<circle cx="180" cy="134" r="8" fill="#c9ced8"/><text x="180" y="137.500" style="font-size:8px;fill:#4a5160">PS</text></svg>`;
+  };
+  const CONNECT = ['Connect', [
+    { h: 'First time', steps: ['Turn the controller off: hold the PS button until its lights go out.', 'Hold [CR] Create and the PS button together until the light bar flashes. Create is the small button left of the touchpad.', 'On the iPhone, open Settings, then Bluetooth. Tap DualSense Wireless Controller.', 'Come back to the game and press any button.'] },
+    { h: 'On the plane', steps: ['Turn on airplane mode.', 'If Bluetooth went off, turn it on again in Settings.', 'Press the PS button once to wake the controller.'] },
+    { h: 'Good to know', p: ['Pair at home and charge the controller before you leave.', 'In a game, leave the PS button alone. The iPhone may use it for itself.', 'Not reacting? Press any button once more. The game only sees a controller after a press.', 'To use it with your PS5 again, plug it into the console with a USB cable and press PS.'] }]];
+  const CSS = `.pg{position:absolute;inset:0;z-index:80;display:flex;flex-direction:column;background:var(--pgbg);color:var(--pgink);font:500 16px/1.3 var(--pgfont);text-align:left;touch-action:none;-webkit-user-select:none;user-select:none;padding:var(--pgi)}.pg *{box-sizing:border-box;touch-action:none}
+.pg button{all:unset;box-sizing:border-box;cursor:pointer;touch-action:none}.pgtop{display:flex;align-items:center;gap:10px;padding:6px 0 8px;flex:none}.pgtop h2{all:unset;flex:1;font:700 26px/1 var(--pghead);white-space:nowrap}.pg .pgx{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:22px;background:var(--pgcard);font-weight:700}
+.pgtabs{display:flex;gap:4px;align-items:center;flex:none;margin-bottom:10px}.pg .pgtabs button{flex:1;min-height:44px;display:flex;align-items:center;justify-content:center;text-align:center;border-radius:10px;background:var(--pgcard);font-weight:700;font-size:15px;line-height:1.05;padding:0 6px}.pg .pgtabs button.on{background:var(--pgink);color:var(--pgbg)}
+.pgbody{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px}.pgleft{flex:none;display:flex;flex-direction:column;align-items:center;gap:6px}.pgpad{width:100%;max-width:330px;display:block}.pgpad text{font:700 11px system-ui,sans-serif;fill:#fff;text-anchor:middle}.pgb{fill:#3a404d}.pgb text{fill:#fff}.pgb.on{fill:var(--pghot)}
+.pgsay{width:100%;min-height:58px;border-radius:12px;background:var(--pgcard);padding:8px 14px;text-align:center;display:flex;flex-direction:column;justify-content:center}.pgsay b{font-size:18px}.pgsay span{font-size:14px;opacity:.85}.pgscroll{flex:1;min-height:0;overflow:hidden;-webkit-mask:linear-gradient(#000 calc(100% - 26px),transparent);mask:linear-gradient(#000 calc(100% - 26px),transparent);padding-bottom:26px}
+.pg h3{all:unset;display:block;font:700 19px/1.1 var(--pghead);margin:16px 0 4px}.pg h3:first-child{margin-top:0}.pgr{display:grid;grid-template-columns:var(--pgc,118px) 1fr;gap:12px;align-items:center;padding:6px 8px;margin:0 -8px;border-radius:9px;min-height:40px;border-bottom:1px solid var(--pgline)}.pgr.on{background:var(--pghot);color:#fff}.pgr>div:first-child{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.pgr b{display:block;font-weight:700}.pgr small{display:block;font-size:14px;line-height:1.25;opacity:.85}
+.pgk{display:inline-flex;vertical-align:middle}.pgk svg{display:block}.pgw{font-size:14px;font-weight:600}.pgn{margin:4px 0;opacity:.9}.pg ol{margin:2px 0;padding:0;list-style:none;counter-reset:a}.pg li{counter-increment:a;display:grid;grid-template-columns:28px 1fr;padding:5px 0}.pg li:before{content:counter(a);font-weight:700}
+.pg.wide .pgbody.two{flex-direction:row;gap:26px}.pg.wide .two .pgleft{width:40%}.pg.wide .pgtop{padding:0 0 6px}.pg.wide .pgtabs{flex:none;margin:0}.pg.wide .pgtabs button{padding:0 14px}.pg.wide .pgcols{columns:2;column-gap:30px}.pg.wide .pgcols>section{break-inside:avoid;padding-bottom:12px}
+.pgask{background:rgba(0,0,0,.6)!important;align-items:center;justify-content:center;padding:20px!important;z-index:90}.pgask>div{background:var(--pgbg);border-radius:16px;padding:22px 20px;width:100%;max-width:400px;display:flex;flex-direction:column;gap:12px}.pgask h2{all:unset;font:700 25px/1.1 var(--pghead)}.pgask p{margin:0}.pg.pgask button{min-height:50px;border-radius:12px;background:var(--pgcard);text-align:center;font-weight:700;padding:8px 14px}.pg.pgask [data-yes]{background:#b3261e;color:#fff}.pg.pgask .pgsel{outline:3px solid var(--pghot);outline-offset:2px}
+.pgpill{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%);z-index:79;display:flex;gap:8px;align-items:center;white-space:nowrap;background:#14161c;color:#fff;font:600 15px/1 system-ui,sans-serif;padding:8px 14px;border-radius:22px;pointer-events:none;transition:opacity .4s}`;
+  let C = null, root = null, page = 0, wait = false, was = {}, raf = 0, sc = null, drag = null, dragged = false, stickOff = 0;
+  const pads = () => { try { return [...navigator.getGamepads()].filter(g => g && g.connected !== false); } catch (e) { return []; } }, down = (g, i) => !!(g.buttons[i] && (g.buttons[i].pressed || g.buttons[i].value > .4));
+  const mem = v => { const k = C.game + '.padguide'; try { if (v === undefined) return +localStorage.getItem(k) || 0; localStorage.setItem(k, v); } catch (e) { return 9; } };
+  const host = () => typeof C.host === 'function' ? C.host() : C.host || document.body, list = () => C.pages().concat([CONNECT]);
+  const css = () => { if (document.getElementById('pgcss')) return; const s = document.createElement('style'); s.id = 'pgcss'; s.textContent = CSS; document.head.append(s); };
+  const row = r => `<div class="pgr" data-t="${toks(r[0]).filter(t => NAME[t]).join(' ')}"><div>${keys(r[0])}</div><div><b>${L_(r[1])}</b>${r[2] ? `<small>${inline(r[2])}</small>` : ''}</div></div>`;
+  const sect = s => `<section${s.w ? ` style="--pgc:${s.w}px"` : ''}>${s.h ? `<h3>${L_(s.h)}</h3>` : ''}${(s.p || []).map(t => `<p class="pgn" style="margin-top:4px">${inline(t)}</p>`).join('')}${s.steps ? `<ol>${s.steps.map(t => `<li><span>${inline(t)}</span></li>`).join('')}</ol>` : ''}${(s.rows || []).map(row).join('')}</section>`;
+  function render() {
+    const L = list(); page = (page + L.length) % L.length; const [, S] = L[page], first = page === 0, wide = host().clientWidth > host().clientHeight; root.classList.toggle('wide', wide);
+    const tabs = `<div class="pgtabs">${L.map((q, i) => `<button data-pg="${i}" class="${i === page ? 'on' : ''}">${q[0]}</button>`).join('')}${key('CR')}</div>`;
+    root.innerHTML = `<div class="pgtop"><h2>${wide ? 'Controller' : 'PS5 controller'}</h2>${wide ? tabs : ''}<button class="pgx" data-pg="x">${key('OP')}Close</button></div>${wide ? '' : tabs}<div class="pgbody ${first ? 'two' : ''}">${first ? `<div class="pgleft">${DRAW()}<div class="pgsay" role="status"></div></div>` : ''}<div class="pgscroll"><div class="${first ? '' : 'pgcols'}">${S.map(sect).join('')}</div></div></div>`;
+    sc = root.querySelector('.pgscroll'); if (first) say();
+  }
+  function say(t, g) {
+    const e = root.querySelector('.pgsay'); if (!e) return; if (!t) { e.innerHTML = pads().length ? '<b>Press any button</b><span>It lights up and shows what it does</span>' : '<b>No controller yet</b><span>Press any button on it, or open the Connect page</span>'; return; }
+    const r = [...root.querySelectorAll('.pgr')].filter(q => q.dataset.t.split(' ').includes(t)); root.querySelectorAll('.pgr.on').forEach(q => q.classList.remove('on')); const who = C.who && g ? C.who(g.index) : ''; let q = r.find(q => q.dataset.t.split(' ').length === 1) || r[0]; if (!q && t[0] === 'D') q = [...root.querySelectorAll('.pgr')].find(q => q.dataset.t.split(' ').includes('DP'));
+    e.innerHTML = `<b>${q ? q.querySelector('b').textContent : 'Not used in this game'}</b><span>${who ? who + ': ' : ''}${NAME[t]}</span>`; if (q) { q.classList.add('on'); const a = q.offsetTop - sc.offsetTop; if (a < sc.scrollTop) sc.scrollTop = a; else if (a + q.offsetHeight > sc.scrollTop + sc.clientHeight - 30) sc.scrollTop = a + q.offsetHeight - sc.clientHeight + 30; }
+  }
+  function tick() {
+    if (!root) return; raf = requestAnimationFrame(tick); const P = pads(), lit = {}; let any = false;
+    for (const g of P) {
+      const w = was[g.index], now = IDX.map((_, i) => down(g, i)); was[g.index] = now; const hit = i => w ? now[i] && !w[i] : now[i]; now.forEach((v, i) => { if (v) { lit[IDX[i]] = 1; any = true; } });
+      if (!wait) { if (hit(9)) return close(); if (hit(8)) { page++; render(); continue; } if (hit(1) && page) return close(); if (!page) for (let i = 0; i < 16; i++) if (hit(i)) say(IDX[i], g); }
+      const y = g.axes[1] || 0, y2 = g.axes[3] || 0, m = Math.abs(y) > Math.abs(y2) ? y : y2; if (Math.abs(m) > .3) sc.scrollTop += m * 11; else if (page && (now[12] || now[13])) sc.scrollTop += now[13] ? 9 : -9;
+      root.querySelectorAll('.pgs').forEach(e => { const a = e.dataset.s === 'L3' ? 0 : 2; e.setAttribute('transform', `translate(${((g.axes[a] || 0) * 7).toFixed(1)} ${((g.axes[a + 1] || 0) * 7).toFixed(1)})`); }); for (const [t, a] of [['LS', 0], ['RS', 2]]) { const on = Math.hypot(g.axes[a] || 0, g.axes[a + 1] || 0) > .6, k = g.index + t; if (on && !was[k] && !page) say(t, g); was[k] = on; }
+    }
+    if (wait && !any) wait = false; root.querySelectorAll('.pgb').forEach(e => e.classList.toggle('on', !!lit[e.dataset.b])); if (!page && P.length !== stickOff) { stickOff = P.length; say(); }
+  }
+  function open(p = 0) {
+    if (root || q || !C) return; mem(9); page = p; const H = host(), T = C.theme; root = document.createElement('div'); root.className = 'pg'; if (H === document.body) root.style.position = 'fixed';
+    for (const k in T) root.style.setProperty('--pg' + k, T[k]); root.style.setProperty('--pgi', C.inset || 'max(12px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))');
+    css();
+    // the finger scrolls the page here, because the browser scrolls the wrong way when the whole game is turned sideways
+    const along = e => C.rot && C.rot() ? -e.clientX : e.clientY; root.addEventListener('pointerdown', e => { dragged = false; drag = { y: along(e) }; }); root.addEventListener('pointermove', e => { if (!drag) return; const y = along(e), d = drag.y - y; if (!dragged && Math.abs(d) < 7) return; dragged = true; sc.scrollTop += d; drag.y = y; });
+    for (const n of ['pointerup', 'pointercancel']) root.addEventListener(n, () => { drag = null; }); for (const n of ['pointerdown', 'pointermove', 'pointerup', 'touchstart', 'touchmove', 'touchend', 'mousedown', 'keydown']) root.addEventListener(n, e => e.stopPropagation());
+    root.addEventListener('wheel', e => { sc.scrollTop += e.deltaY; e.stopPropagation(); }, { passive: true }); root.addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('[data-pg]'); if (!b || dragged) return; if (b.dataset.pg === 'x') return close(); page = +b.dataset.pg; render(); });
+    was = {}; stickOff = pads().length; wait = true; H.append(root); render(); hide(); cancelAnimationFrame(raf); raf = requestAnimationFrame(tick);
+  }
+  function close() { if (!root) return; root.remove(); root = sc = drag = null; cancelAnimationFrame(raf); wait = true; }
+  // true while the guide is open, and after it until every button is let go, so the closing press does nothing in the game
+  function busy() { if (root || q) return true; if (wait && pads().some(g => IDX.some((_, i) => down(g, i)))) return true; wait = false; return false; }
+  // A yes or no question that works by touch and by controller. The safe answer is chosen first.
+  let q = null; function ask({ title, text, yes, no, onYes }) {
+    if (q || root) return; css(); const H = host(), e = document.createElement('div'); e.className = 'pg pgask'; if (H === document.body) e.style.position = 'fixed'; for (const k in C.theme) e.style.setProperty('--pg' + k, C.theme[k]);
+    e.innerHTML = `<div><h2>${title}</h2><p>${text}</p><button data-no class="pgsel">${no}</button><button data-yes>${yes}</button></div>`; for (const n of ['pointerdown', 'pointermove', 'pointerup', 'touchstart', 'touchmove', 'touchend', 'mousedown', 'keydown']) e.addEventListener(n, v => v.stopPropagation());
+    const end = ok => { e.remove(); q = null; wait = true; if (ok) onYes(); }; e.addEventListener('click', v => { v.stopPropagation(); if (v.target.closest('[data-yes]')) end(true); else if (v.target.closest('[data-no]')) end(false); }); H.append(e); q = e; wait = true; was = {}; let ax = {};
+    const step = () => { if (q !== e) return; requestAnimationFrame(step); let any = false; for (const g of pads()) { const w = was[g.index] || [], now = IDX.map((_, i) => down(g, i)); was[g.index] = now; const y = Math.abs(g.axes[1] || 0) > .5; any = any || now.some(Boolean); if (!wait) { if (now[12] && !w[12] || now[13] && !w[13] || y && !ax[g.index]) e.querySelectorAll('button').forEach(b => b.classList.toggle('pgsel')); if (now[1] && !w[1]) return end(false); if (now[0] && !w[0]) return end(e.querySelector('.pgsel').hasAttribute('data-yes')); } ax[g.index] = y; } if (wait && !any) wait = false; }; requestAnimationFrame(step);
+  }
+  // menu() without a screen only remembers what is held, call it that way while the game is being played. o.id names a screen that is rebuilt on every change, so the choice stays in place.
+  // Moves through any menu with a controller: stick or direction pad picks the nearest control, X presses it, sliders move left and right, the right stick scrolls.
+  const nav = { was: {}, at: {} }; function menu(box, o = {}) {
+    if (busy()) return; const now0 = performance.now(), sel = o.cls || 'sel'; for (const g of pads()) {
+      const w = nav.was[g.index], b = IDX.map((_, i) => down(g, i)), ax = g.axes[0] || 0, ay = g.axes[1] || 0, m = Math.hypot(ax, ay); nav.was[g.index] = b; if (!box) { nav.id = null; continue; } const hit = i => w && b[i] && !w[i];
+      const d = m > .55 ? (Math.abs(ax) > Math.abs(ay) ? [Math.sign(ax), 0] : [0, Math.sign(ay)]) : b[12] ? [0, -1] : b[13] ? [0, 1] : b[14] ? [-1, 0] : b[15] ? [1, 0] : null, a = nav.at[g.index] || (nav.at[g.index] = { t: 0 }), fresh = d && (!a.d || now0 > a.t); if (d && !a.d) a.t = now0 + 380; else if (fresh) a.t = now0 + 130; a.d = d;
+      const L = [...box.querySelectorAll('button,input[type=range]')].filter(e => !e.disabled && !e.hidden && e.getClientRects().length), rs = g.axes[3] || 0, scr = o.scroll || box; if (Math.abs(rs) > .25) scr.scrollTop += rs * 14; if (!L.length) { if (hit(1) && o.back) o.back(); continue; }
+      let cur = box.querySelector('.' + sel); if (!L.includes(cur)) { if (cur) cur.classList.remove(sel); cur = null; } const id = o.id || box; if (nav.id !== id) { nav.id = id; nav.i = -1; } else if (!cur && nav.i >= 0 && L.length) { cur = L[Math.min(nav.i, L.length - 1)]; cur.classList.add(sel); } nav.i = L.indexOf(cur); const pick = e => { if (cur) cur.classList.remove(sel); e.classList.add(sel); cur = e; e.scrollIntoView({ block: 'nearest', inline: 'nearest' }); if (o.sound) o.sound(); };
+      if (fresh) { if (!cur) pick(o.first && L.find(e => e.matches(o.first)) || L[0]); else if (cur.type === 'range' && d[0]) { cur.value = +cur.value + d[0] * (cur.max - cur.min) / 10; cur.dispatchEvent(new Event('input', { bubbles: true })); } else {
+        const c = cur.getBoundingClientRect(); let best = null, bs = 1e9; for (const e of L) { if (e === cur) continue; const r = e.getBoundingClientRect(), gap = d[0] ? (d[0] > 0 ? r.left - c.right : c.left - r.right) : d[1] > 0 ? r.top - c.bottom : c.top - r.bottom; if (gap < -8) continue; const off = d[0] ? Math.max(0, r.top - c.bottom, c.top - r.bottom) + Math.abs(r.top + r.height / 2 - c.top - c.height / 2) * .2 : Math.max(0, r.left - c.right, c.left - r.right) + Math.abs(r.left + r.width / 2 - c.left - c.width / 2) * .2, s = Math.max(0, gap) + off * 2.4; if (s < bs) { bs = s; best = e; } }
+        if (best) pick(best); else if (d[1]) scr.scrollTop += d[1] * 90; } }
+      if (hit(0)) { if (cur) return cur.click(); pick(o.first && L.find(e => e.matches(o.first)) || L[0]); } else if (hit(1) && o.back) return o.back(); else if (hit(9) && o.menu) return o.menu(); else if (hit(8)) return open();
+    }
+  }
+  let pill = null; const hide = () => { if (pill) pill.remove(); pill = null; };
+  function hint() { const n = mem(); if (n >= 3 || root || pill) return; mem(n + 1); css(); const e = pill = document.createElement('div'); e.className = 'pgpill'; e.innerHTML = `${key('CR')}Create shows what every button does`; if (host() === document.body) e.style.position = 'fixed'; host().append(e); setTimeout(() => { e.style.opacity = 0; }, 6000); setTimeout(() => { if (pill === e) hide(); }, 6500); }
+  addEventListener('resize', () => { if (root) setTimeout(() => root && render(), 60); });
+  return { setup(c) { C = c; }, open, close, busy, hint, ask, menu, get on() { return !!root; } };
+})();
+window.PadGuide = PadGuide;
 </script><script>
 'use strict';
 const $ = s => document.querySelector(s), KEY = 'titan-towers.save';
@@ -863,7 +1762,8 @@ function start(g, snap) {
   document.documentElement.style.setProperty('--bg', realm.sea); $('#ui').innerHTML = ''; hud(); layout(); paused = !!snap;
   $('#tip').style.opacity = 0; if (snap) sheetPause(); else if (g.kind === 'camp' && g.i < 3) tip(LEVELS[g.i].tip, 9000); else if (B.boss) tip(`${TITANS[B.boss.kind].name} fights in person. Take the tower under the mask ${B.boss.hp} times.`, 7000); else if (B.goal) tip(goalText(B.goal), 6000); else if (g.kind === 'ascent') tip('Floor ' + S.run.floor); else if (g.bless !== undefined) tip('Both sides: ' + BOONS[g.bless].info, 5000); else if (g.kind === 'riddle') tip(`Take every tower in ${RIDDLES[g.i].k} marches`, 4000);
 }
-let tipT; function tip(t, ms = 2500) { $('#tip').innerHTML = `<span>${t}</span>`; $('#tip').classList.toggle('low', !!(B?.boss || B?.goal)); $('#tip').style.opacity = 1; clearTimeout(tipT); tipT = setTimeout(() => $('#tip').style.opacity = 0, ms); }
+let tipT; const PADTIP = { 'Drag from your blue tower to a gray one.': 'Press Cross on your blue tower, move to a gray one, press Cross again.', 'Drag through several of your towers to send them all at once.': 'Press R2 to pick all your towers, then send them with Cross.', 'Tap your tower, then the arrow, to raise it. Tall towers breed faster.': 'Stand on your tower and press Square to raise it. Tall towers breed faster.', 'Fill Thalor’s meter by fighting, then tap him to drown marching enemies.': 'Fill Thalor’s meter by fighting, then press Triangle to drown marching enemies.', 'Tap one of your towers': 'Move to one of your towers, then press the Titan button', 'Tap an enemy tower': 'Move to an enemy tower, then press the Titan button' };
+function tip(t, ms = 2500) { if (seats.length) t = PADTIP[t] || t; $('#tip').innerHTML = `<span>${t}</span>`; $('#tip').classList.toggle('low', !!(B?.boss || B?.goal)); $('#tip').style.opacity = 1; clearTimeout(tipT); tipT = setTimeout(() => $('#tip').style.opacity = 0, ms); }
 function hold() { // iOS may close the app at any time, so an unfinished battle is kept
   if (B && cfg && B.winner === null && !endT) { const { look, ...g } = cfg; S.hold = { g, t: B.t, towers: B.towers, units: B.units, energy: B.energy, slow: B.slow, gale: B.gale, fury: B.fury, stats: B.stats, stars: B.stars, starAt: B.starAt, amber: B.amber, boss: B.boss, goal: B.goal, rout: B.rout, routAt: B.routAt, marches, history }; } save();
 }
@@ -951,17 +1851,25 @@ function setShare(o, i) { P[o].fr = i; document.querySelectorAll(`[data-fr^="${o
 // ---------- controllers ----------
 const half = () => cfg.kind === 'riddle' || isCo();
 const seats = [], held = {};
+// The guide: keep it in step with pollPads below
+PadGuide.setup({ game: 'titan-towers', who: i => { const o = B && twoUp() ? padPlayer(i) : 0; return { 1: 'Blue', 2: 'Red', 4: 'Green' }[o] || ''; }, theme: { bg: '#dcebe2', ink: '#1d2738', card: '#fff', line: '#bdd3c7', hot: '#2d6cdf', font: 'ui-rounded,-apple-system,system-ui,sans-serif', head: 'ui-rounded,-apple-system,system-ui,sans-serif' },
+  pages: () => [['Buttons', [{ rows: [['LS or DP', 'Move from tower to tower', 'The first press shows your marker'], ['X', 'Pick, then send', 'Press on your tower, move to a target, press again'], ['O', 'Cancel', 'Lets go of the towers you picked'], ['S', 'Raise your tower', 'Costs troops. Taller towers breed faster'], ['T', 'Titan power', 'When its ring is full'], ['L2', 'Second Titan', 'If you brought two'], ['L1', 'Send fewer troops'], ['R1', 'Send more troops'], ['R2', 'Pick all your towers'], ['L3', 'Add this tower to your pick', 'Click the left stick'], ['R3', 'Game speed', 'Click the right stick. In riddles: undo'], ['OP', 'Pause'], ['CR', 'This guide']] }, { h: 'In menus', rows: [['LS or DP', 'Move'], ['X', 'Choose'], ['O', 'Back'], ['RS', 'Scroll'], ['OP', 'Back to the battle', 'While paused']] }]],
+    ['Combos', [{ w: 150, h: 'Marching', rows: [['X > LS > X', 'March', 'Pick your tower, move to the target, send'], ['R2 > LS > X', 'Attack with everything', 'All your towers march on one target'], ['X > LS > L3 > LS > X', 'Attack from two towers', 'Press L3 on each tower you want to add'], ['L1 > X > LS > X', 'Keep some at home', 'Fewer troops leave, so your tower stays safe'], ['R1 > R2 > LS > X', 'Final blow', 'Press R1 until it says all, then attack with everything']] },
+      { w: 150, h: 'Titans', rows: [['LS > T', 'Aim the power', 'Move to the tower it should reach, then press'], ['LS > L2', 'Aim the second Titan']], p: ['Some powers hit an enemy tower, some help one of yours, some need no target. Titans in the menu says which.'] },
+      { w: 150, h: 'Towers', rows: [['LS > S', 'Raise', 'Stand on your own tower. Do it at the back, away from enemies']] }]],
+    ['Two players', [{ h: 'Two controllers', steps: ['Before the battle, player one presses any button. That player is Blue.', 'Player two presses any button. That player is Red in a duel, Green when you play together.', 'Open Two players on the home screen and start.'], p: ['Each player has their own marker.'] }, { h: 'One controller', p: ['Blue uses the controller. The other player uses touch.'] }]]] });
 function padPlayer(i) { const s = seats.indexOf(i); return s < 0 ? 0 : isCo() ? [1, 4][s] : cfg?.kind === 'versus' ? s + 1 : 1; }
 function pollPads() {
-  if (!navigator.getGamepads) return;
+  if (!navigator.getGamepads || PadGuide.busy()) return;
   for (const g of navigator.getGamepads()) {
     if (!g) continue; const was = held[g.index] || {}, now = {}; g.buttons.forEach((b, i) => now[i] = b.pressed);
     const ax = g.axes[0] || 0, ay = g.axes[1] || 0, m = Math.hypot(ax, ay);
     now.dir = m > .55 ? [ax / m, ay / m] : now[12] ? [0, -1] : now[13] ? [0, 1] : now[14] ? [-1, 0] : now[15] ? [1, 0] : null;
-    const hit = i => now[i] && !was[i]; if (seats.indexOf(g.index) < 0 && seats.length < 2 && Object.values(now).some(v => v === true)) { seats.push(g.index); if (cfg?.kind === 'versus' && S.face) { S.face = false; save(); hud(); } held[g.index] = now; continue; }
-    const press = !!now.dir && (!was.dir || clock - (was.at || 0) > .26); now.at = press ? clock : was.at; held[g.index] = now; const o = padPlayer(g.index);
-    if (!B || paused || endT || !P[o]) { if (hit(0)) { const b = [...document.querySelectorAll('.primary')].pop(); b?.click(); } else if (hit(9) && B && !endT) $('[data-act="resume"]')?.click(); continue; }
-    const s = P[o]; if (hit(9)) { sheetPause(); continue; }
+    const hit = i => now[i] && !was[i]; if (seats.indexOf(g.index) < 0 && seats.length < 2 && Object.values(now).some(v => v === true)) { seats.push(g.index); PadGuide.hint(); if (cfg?.kind === 'versus' && S.face) { S.face = false; save(); hud(); } held[g.index] = now; continue; }
+    const press = !!now.dir && (!was.dir || clock - (was.at || 0) > .26); now.at = press ? clock : was.at; held[g.index] = now; const o = padPlayer(g.index); if (!B || paused || endT) continue; if (hit(8)) { sheetPause(); PadGuide.open(); return; }
+    if (!P[o]) continue;
+    const s = P[o]; if (hit(9)) { sheetPause(); PadGuide.menu(null); return; }
+    if (hit(11)) { if (cfg.kind === 'riddle') undo(); else $('[data-act="speed"]')?.click(); }
     if (s.cur < 0 && (press || hit(0))) { s.cur = (B.towers.find(t => t.owner === o) || B.towers[0]).id; continue; } if (s.cur < 0) continue;
     if (press) { const a = B.towers[s.cur]; let best = null, bs = 1e9; for (const t of B.towers) { if (t === a) continue; const dx = t.x - a.x, dy = t.y - a.y, d = Math.hypot(dx, dy), cs = (dx * now.dir[0] + dy * now.dir[1]) / d; if (cs < .5) continue; const v = d * (2.2 - cs); if (v < bs) { bs = v; best = t; } } if (best) { s.cur = best.id; sfx.pick(); } }
     const t = B.towers[s.cur];
@@ -969,7 +1877,14 @@ function pollPads() {
     if (hit(1)) s.sel.clear(); if (hit(2) && t.owner === o && !B.upgrade(t.id)) sfx.no(); if (hit(3)) power(o, B.titan[o], t.id); if (hit(6) && B.titan2?.[o]) power(o, B.titan2[o], t.id);
     if (hit(4) && s.fr > 0) setShare(o, half() ? 1 : s.fr - 1); if (hit(5) && s.fr < 3) setShare(o, half() ? 3 : s.fr + 1);
     if (hit(7) && cfg.kind !== 'riddle') { B.towers.forEach(k => k.owner === o && s.sel.add(k.id)); sfx.pick(); }
+    if (hit(10) && cfg.kind !== 'riddle') { if (t.owner !== o) sfx.no(); else { s.sel.has(t.id) ? s.sel.delete(t.id) : s.sel.add(t.id); sfx.pick(); } }
   }
+  padMenu();
+}
+// every screen and every sheet by controller
+function padMenu() {
+  const box = [...document.querySelectorAll('.sheet')].pop() || (B ? null : $('.screen')), act = q => { const b = box.querySelector(q); return b ? () => b.click() : null; }; if (!box || B && !paused && !endT) return PadGuide.menu(null);
+  const home = box.id === 'home', resume = act('[data-act="resume"]'); PadGuide.menu(box, { cls: 'padsel', id: box.className + (box.querySelector('h2')?.textContent || 'home') + (box.querySelector('.seg .on')?.textContent || ''), first: '.primary', back: resume || act('[data-act="close"]') || (home || box.className === 'sheet' ? null : act('.back')), menu: resume });
 }
 addEventListener('gamepaddisconnected', e => { const i = seats.indexOf(e.gamepad.index); if (i >= 0) { seats.splice(i, 1); if (B && !paused && !endT) sheetPause(); } });
 
@@ -1140,6 +2055,9 @@ const SC = {
   upgrades() {
     ui(`<div class="screen">${head('Upgrades', 'campaign', `<b class="stars">★ ${purse()}</b>`)}<p>Stars from battles and riddles make you stronger in the campaign and in hunts. Resetting is free.</p>${UPGRADES.map(u => { const r = S.up[u.k] || 0; return `<div class="card"><div><h3>${u.name}</h3><p>${u.info} per rank</p><div class="pips">${[0, 1, 2, 3, 4].map(i => `<i class="${i < r ? 'on' : ''}"></i>`).join('')}</div></div><button class="btn ${r < 5 && purse() > r ? 'primary' : ''}" style="width:84px" data-act="buy:${u.k}" ${r >= 5 || purse() < r + 1 ? 'disabled' : ''}>${r >= 5 ? 'Max' : '★ ' + (r + 1)}</button></div>`; }).join('')}<button class="btn" data-act="respec">Reset upgrades</button></div>`);
   },
+  settings() {
+    ui(`<div class="screen">${head('Settings')}<div class="row"><button class="btn" data-act="snd">${S.snd ? 'Sound on' : 'Sound off'}</button><button class="btn" data-act="mus">${S.music ? 'Music on' : 'Music off'}</button></div><button class="btn" data-act="lang">English / Русский</button><button class="btn" data-act="padg">PS5 controller buttons</button><button class="btn" data-act="wipe">Reset progress</button></div>`);
+  },
   riddles() {
     ui(`<div class="screen">${head('Riddles')}<p>Nothing grows and nobody fights back. Take every tower before you run out of marches. Each riddle is worth a star.</p><div class="nodes">${RIDDLES.map((r, i) => `<button class="node" data-act="riddle:${i}" ${i < Object.keys(S.rid).length + 3 || S.rid[i] ? '' : 'disabled'}>${i + 1}<small>${S.rid[i] ? '★' : ''}</small></button>`).join('')}</div></div>`);
   },
@@ -1149,14 +2067,14 @@ const SC = {
   },
   two(tab = SC.tab || 'road') {
     SC.tab = tab; const v = S.vs, k = S.co, seg = (key, list, cur) => `<div class="seg">${list.map(([a, t]) => `<button class="${a === cur ? 'on' : ''}" data-act="${key}:${a}">${t}</button>`).join('')}</div>`, pads = seats.length;
-    ui(`<div class="screen">${head('Two players')}${seg('two', [['road', 'Journey'], ['vs', 'Duel'], ['co', 'Team up']], tab)}${tab === 'road' ? duoHtml() : tab === 'vs' ? `<p>The phone lies flat between you. Blue plays from the bottom, red from the top. The map is a perfect mirror. Drag to march. When your Titan glows, tap it, or drag it onto a tower if its power needs a target.</p><h3 style="color:var(--p1)">Blue’s Titan</h3>${titanPick('vsa', v.a)}<h3 style="color:var(--p2)">Red’s Titan</h3>${titanPick('vsb', v.b)}<h3>Battlefield</h3>${seg('size', [[7, 'Small'], [9, 'Medium'], [13, 'Large']], v.size)}<h3>Head start (faster breeding)</h3>${seg('hand', [[-30, 'Blue +30%'], [0, 'Even'], [30, 'Red +30%']], v.hand)}<h3>Falling stars</h3>${seg('fall', [[1, 'On'], [0, 'Off']], v.stars === 0 ? 0 : 1)}<h3>Blessing</h3>${seg('bless', [[0, 'None'], [1, 'Same surprise for both']], v.bless || 0)}<h3>Seats</h3>${seg('face', [[1, 'Face to face'], [0, 'Side by side']], S.face ? 1 : 0)}<p style="text-align:center">Blue ${S.score[0]} : ${S.score[1]} Red</p>` : `<p>Blue and green share one army of allies against red. Send troops to your partner’s towers to help. Every win earns a chest.</p><h3 style="color:var(--p1)">Blue’s Titan</h3>${titanPick('coa', k.a)}<h3 style="color:var(--p4)">Green’s Titan</h3>${titanPick('cob', k.b)}<h3>Enemy</h3>${seg('hard', [[0, 'Fair'], [1, 'Hard'], [2, 'Brutal']], k.hard)}`}${tab === 'road' ? '' : `<button class="btn primary" data-act="${tab === 'vs' ? 'duel' : 'team'}">Play</button>`}<p style="text-align:center">${pads ? `${pads} controller${pads > 1 ? 's' : ''} ready` : 'Touch works on its own. To use PS5 controllers, pair them and press any button.'}</p></div>`);
+    ui(`<div class="screen">${head('Two players')}${seg('two', [['road', 'Journey'], ['vs', 'Duel'], ['co', 'Team up']], tab)}${tab === 'road' ? duoHtml() : tab === 'vs' ? `<p>The phone lies flat between you. Blue plays from the bottom, red from the top. The map is a perfect mirror. Drag to march. When your Titan glows, tap it, or drag it onto a tower if its power needs a target.</p><h3 style="color:var(--p1)">Blue’s Titan</h3>${titanPick('vsa', v.a)}<h3 style="color:var(--p2)">Red’s Titan</h3>${titanPick('vsb', v.b)}<h3>Battlefield</h3>${seg('size', [[7, 'Small'], [9, 'Medium'], [13, 'Large']], v.size)}<h3>Head start (faster breeding)</h3>${seg('hand', [[-30, 'Blue +30%'], [0, 'Even'], [30, 'Red +30%']], v.hand)}<h3>Falling stars</h3>${seg('fall', [[1, 'On'], [0, 'Off']], v.stars === 0 ? 0 : 1)}<h3>Blessing</h3>${seg('bless', [[0, 'None'], [1, 'Same surprise for both']], v.bless || 0)}<h3>Seats</h3>${seg('face', [[1, 'Face to face'], [0, 'Side by side']], S.face ? 1 : 0)}<p style="text-align:center">Blue ${S.score[0]} : ${S.score[1]} Red</p>` : `<p>Blue and green share one army of allies against red. Send troops to your partner’s towers to help. Every win earns a chest.</p><h3 style="color:var(--p1)">Blue’s Titan</h3>${titanPick('coa', k.a)}<h3 style="color:var(--p4)">Green’s Titan</h3>${titanPick('cob', k.b)}<h3>Enemy</h3>${seg('hard', [[0, 'Fair'], [1, 'Hard'], [2, 'Brutal']], k.hard)}`}${tab === 'road' ? '' : `<button class="btn primary" data-act="${tab === 'vs' ? 'duel' : 'team'}">Play</button>`}<p style="text-align:center">${pads ? `${pads} controller${pads > 1 ? 's' : ''} ready` : 'Touch works on its own. To use PS5 controllers, pair them and press any button.'}</p><button class="btn" data-act="padg">Controller buttons</button></div>`);
   },
   guide() {
-    ui(`<div class="screen">${head('How to play')}<div class="card"><div><h3>Touch</h3><p>Drag from your tower to a target. Drag through several of your towers to send them together. Or tap your tower, then the target (in a duel, always drag to attack). Double tap your tower to select them all.</p></div></div><div class="card"><div><h3>Raise towers</h3><p>Tap your tower, then the arrow. It costs troops, but taller towers breed faster, hold more and defend better.</p></div></div><div class="card"><div><h3>Changing shape</h3><p>Troops become the creature of the tower they enter. Fauns marched into a Quarry leave as golems.</p></div></div>${Object.entries(TYPES).map(([k, t]) => `<div class="card">${icon(k, PCOL[1][1], 34)}<div><h3>${t.place}: ${t.unit}s</h3><p>${t.info}</p></div></div>`).join('')}<h2>Titans</h2><p>Fighting fills your Titan’s ring. When it glows, tap it. If the power needs a target, tap a tower next, or drag the Titan onto one.</p>${TITAN_KEYS.map(k => `<div class="card">${titanSvg(k, 54)}<div><h3>${TITANS[k].name}: ${TITANS[k].power}</h3><p>${TITANS[k].info}</p></div></div>`).join('')}<div class="card"><div><h3>PS5 controller in battle</h3><p>Stick: move. Cross: select, then send. Circle: cancel. Square: raise tower. Triangle: Titan power. L2: second Titan. L1 and R1: how many to send. R2: select all. Options: pause.</p></div></div><div class="card"><div><h3>Falling stars</h3><p>A star lands on a tower. Whoever holds the tower when its ring runs out gets the gift: troops, fury, Titan power or amber. On a gray tower it waits for the first to take it.</p></div></div><div class="card"><div><h3>When a battle is decided</h3><p>Once one side holds over 80% of the troops and twice the towers, the other side surrenders.</p></div></div><div class="card"><div><h3>If you fall behind</h3><p>Your Titan charges faster, up to two and a half times. This is off in duels.</p></div></div><p>After four minutes every attack slowly gets stronger, so battles always end.</p></div>`);
+    ui(`<div class="screen">${head('How to play')}<div class="card"><div><h3>Touch</h3><p>Drag from your tower to a target. Drag through several of your towers to send them together. Or tap your tower, then the target (in a duel, always drag to attack). Double tap your tower to select them all.</p></div></div><div class="card"><div><h3>Raise towers</h3><p>Tap your tower, then the arrow. It costs troops, but taller towers breed faster, hold more and defend better.</p></div></div><div class="card"><div><h3>Changing shape</h3><p>Troops become the creature of the tower they enter. Fauns marched into a Quarry leave as golems.</p></div></div>${Object.entries(TYPES).map(([k, t]) => `<div class="card">${icon(k, PCOL[1][1], 34)}<div><h3>${t.place}: ${t.unit}s</h3><p>${t.info}</p></div></div>`).join('')}<h2>Titans</h2><p>Fighting fills your Titan’s ring. When it glows, tap it. If the power needs a target, tap a tower next, or drag the Titan onto one.</p>${TITAN_KEYS.map(k => `<div class="card">${titanSvg(k, 54)}<div><h3>${TITANS[k].name}: ${TITANS[k].power}</h3><p>${TITANS[k].info}</p></div></div>`).join('')}<button class="btn" data-act="padg">PS5 controller buttons</button><div class="card"><div><h3>Falling stars</h3><p>A star lands on a tower. Whoever holds the tower when its ring runs out gets the gift: troops, fury, Titan power or amber. On a gray tower it waits for the first to take it.</p></div></div><div class="card"><div><h3>When a battle is decided</h3><p>Once one side holds over 80% of the troops and twice the towers, the other side surrenders.</p></div></div><div class="card"><div><h3>If you fall behind</h3><p>Your Titan charges faster, up to two and a half times. This is off in duels.</p></div></div><p>After four minutes every attack slowly gets stronger, so battles always end.</p></div>`);
   },
 };
 function titanPick(key, cur, locked) { return `<div><div class="titans">${TITAN_KEYS.map(k => `<button class="${k === cur ? 'on' : ''}" data-act="${key}:${k}" ${locked && !hasTitan(k) ? 'disabled' : ''} aria-label="${TITANS[k].name}">${titanSvg(k)}</button>`).join('')}</div><p style="font-size:15px;margin-top:6px"><b>${TITANS[cur].name}, ${TITANS[cur].power}.</b> ${TITANS[cur].info}</p></div>`; }
-function sheetPause() { if (!B || endT) return; paused = true; ptr.clear(); document.querySelectorAll('.sheet').forEach(e => e.remove()); sheet(`<h2>Paused</h2><button class="btn primary" data-act="resume">Resume</button>${B.goal ? `<p>${goalText(B.goal)}</p>` : ''}${['camp', 'hunt', 'ascent'].includes(cfg.kind) ? '<button class="btn" data-act="retreat">Give up and collect your pay</button>' : ''}${cfg.kind === 'ascent' ? '' : '<button class="btn" data-act="again">Restart</button>'}<div class="row"><button class="btn" data-act="snd">${S.snd ? 'Sound on' : 'Sound off'}</button><button class="btn" data-act="mus">${S.music ? 'Music on' : 'Music off'}</button></div><button class="btn" data-act="quit">Leave battle</button>`); }
+function sheetPause() { if (!B || endT) return; paused = true; ptr.clear(); document.querySelectorAll('.sheet').forEach(e => e.remove()); sheet(`<h2>Paused</h2><button class="btn primary" data-act="resume">Resume</button>${B.goal ? `<p>${goalText(B.goal)}</p>` : ''}${['camp', 'hunt', 'ascent'].includes(cfg.kind) ? '<button class="btn" data-act="retreat">Give up and collect your pay</button>' : ''}${cfg.kind === 'ascent' ? '' : '<button class="btn" data-act="again">Restart</button>'}<div class="row"><button class="btn" data-act="snd">${S.snd ? 'Sound on' : 'Sound off'}</button><button class="btn" data-act="mus">${S.music ? 'Music on' : 'Music off'}</button></div><div class="row"><button class="btn" data-act="padg">Controller</button><button class="btn" data-act="quit">Leave battle</button></div>`); }
 const showResult = () => { document.querySelectorAll('.sheet').forEach(e => e.remove()); sheet(resultView()); };
 function why() { // one honest reason and one fix
   const st = B.stats[1], T = LEVEL_TRAITS[cfg.i], G = B.quit ? null : B.goal, foe = Math.max(0, ...Object.entries(G?.held || {}).filter(([m]) => +m !== 1).map(([, v]) => v)); if (G?.k === 'hold' && foe >= G.need) return `The enemy held the marked tower for ${G.need} seconds. You had ${Math.floor(G.held[1] || 0)}. Take it early and keep it full.`; if (G?.k === 'race' && B.winner !== null && st.taken) return `The enemy reached ${G.need} towers first. Speed counts here: take the cheapest gray towers, then steal theirs.`; if (G?.k === 'crown' && B.towers[G.crowns[0].id].owner !== 1) return 'Your crowned tower fell. Keep troops at home, and strike theirs when it empties.'; if (G?.k === 'survive') return `You held out for ${Math.floor(B.t)} of ${G.need} seconds. Keep your towers close together and raise them.`; if (cfg.kind === 'camp' && B.boss) return `${TITANS[B.boss.kind].name} had ${B.boss.hp} of ${B.boss.max} wounds left. Strike the tower under the mask right after the Titan leaps there.`;
@@ -1214,7 +2132,7 @@ const ACT = {
   bles(i) { const d = S.duo; if (!d?.offer) return; d[d.turn].push(+i); d.offer = d.offer.filter(q => q !== +i); if (d.offer.length > 2) { d.turn = d.turn === 'a' ? 'b' : 'a'; save(); return ACT.duoPick(); } d.offer = null; d.stage++; save(); SC.two('road'); },
   climb() { if (S.run?.offer) { if (B) leave(); ui('<div class="screen"></div>'); sheet(boonSheet()); return; } if (!S.run) S.run = { floor: 1, lives: 2, boons: [], seed: seed() }; save(); if (B) leave(); SC.ascent(); },
   newrun() { S.run = null; S.hold = null; ACT.climb(); }, boon(i) { const r = S.run; if (!r?.offer) return; r.boons.push(+i); r.offer = null; r.floor++; r.roads = null; save(); if (B) leave(); SC.ascent(); },
-  pause: sheetPause, resume() { document.querySelector('.sheet')?.remove(); paused = false; }, again() { const { look, ...g } = cfg; start(g); }, quit() { const k = cfg.kind; S.hold = null; save(); leave(); SC[k === 'camp' ? 'campaign' : k === 'riddle' ? 'riddles' : k === 'ascent' ? 'ascent' : k === 'hunt' ? 'hunts' : 'two'](k === 'duo' ? 'road' : undefined); },
+  padg: () => PadGuide.open(), lang: () => Lang.toggle(), wipe: () => PadGuide.ask({ title: 'Start from zero?', text: 'You lose your stars, relics, creatures, amber and records in Titan Towers. This cannot be undone.', yes: 'Delete my progress', no: 'Keep my progress', onYes: () => Lang.wipe('titan-towers.') }), pause: sheetPause, resume() { document.querySelector('.sheet')?.remove(); paused = false; }, again() { const { look, ...g } = cfg; start(g); }, quit() { const k = cfg.kind; S.hold = null; save(); leave(); SC[k === 'camp' ? 'campaign' : k === 'riddle' ? 'riddles' : k === 'ascent' ? 'ascent' : k === 'hunt' ? 'hunts' : 'two'](k === 'duo' ? 'road' : undefined); },
   resumeHold() { const h = S.hold; try { start(h.g, h); } catch { S.hold = null; SC.home(); } },
   speed(_, el) { speedUp = speedUp === 1 ? 2 : 1; el.textContent = speedUp + 'x'; }, undo, undoEnd() { document.querySelector('.sheet')?.remove(); paused = false; undo(); },
   buy(k) { const r = S.up[k] || 0; if (r < 5 && purse() >= r + 1) { S.up[k] = r + 1; sfx.up(); save(); keep(SC.upgrades); } }, respec() { S.up = {}; save(); keep(SC.upgrades); },

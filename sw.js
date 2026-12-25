@@ -1,5 +1,5 @@
 // CACHE and FILES are filled in by build.mjs. FILES maps each path to a hash of its contents.
-const CACHE = 'plane-games-ve9dae925d8';
+const CACHE = 'plane-games-vd0001b7e1a';
 const FILES = {
  "check/": "4529c0e583a03e5f",
  "common.js": "d1a8d360ae3aa83d",
@@ -113,8 +113,8 @@ const FILES = {
  "games/spell-draw/sound.js": "250a33268e0d3274",
  "games/spell-draw/story.js": "724762b282ddab73",
  "games/titan-towers/cover.jpg": "34c95a0bf8017ce1",
- "games/titan-towers/game.json": "b3dc6bdd97f89e5e",
- "games/titan-towers/": "baf5d434bfba9703",
+ "games/titan-towers/game.json": "b6a8385e49f07cc3",
+ "games/titan-towers/": "8dde33d4b108f2bf",
  "games/twinlock/core.js": "e4c84a4cc6f56827",
  "games/twinlock/cover.jpg": "f4a5864a449f5bf7",
  "games/twinlock/devices.js": "0e0a172bc31758dc",
@@ -135,10 +135,10 @@ const FILES = {
  "games/twinlock/story.js": "750c8d1f510613fe",
  "games/twinlock/style.css": "2e222eb772e42146",
  "icon.png": "ed3491eb9d0fac0a",
- "./": "a5c22713d5b6ad5d",
+ "./": "b5d39f4397120722",
  "manifest.webmanifest": "980ade8d6c0e943b",
  "offline.js": "3eaa28ea876c2efd",
- "build.json": "plane-games-ve9dae925d8"
+ "build.json": "plane-games-vd0001b7e1a"
 };
 const sha = async b => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 16);
 const url = f => new URL(f, self.registration.scope).href;
