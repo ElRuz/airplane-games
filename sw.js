@@ -1,5 +1,5 @@
 // CACHE and FILES are filled in by build.mjs. FILES maps each path to a hash of its contents.
-const CACHE = 'plane-games-v376155f220';
+const CACHE = 'plane-games-v45530c6247';
 const FILES = {
  "check/": "4529c0e583a03e5f",
  "common.js": "d1a8d360ae3aa83d",
@@ -48,6 +48,8 @@ const FILES = {
  "games/city-story/ch2.js": "1429bf850a1e78f2",
  "games/city-story/ch3.js": "5e7b602fa549144e",
  "games/city-story/ch4.js": "584205277fdb7e50",
+ "games/city-story/ch5.js": "2075ef47d5d11c4f",
+ "games/city-story/ch6.js": "f0bc8e641b56e474",
  "games/city-story/core.js": "af78c1d3f9253876",
  "games/city-story/cover.jpg": "f0f3a00fb4421941",
  "games/city-story/fonts/b500-cyrillic.woff2": "0c34b19185217346",
@@ -58,7 +60,7 @@ const FILES = {
  "games/city-story/fonts/t-latin.woff2": "1f486411fd520f64",
  "games/city-story/game.js": "2ded00d7ff7cee3e",
  "games/city-story/game.json": "79b2cd3dc5212c66",
- "games/city-story/": "d2e5f248abd5c76b",
+ "games/city-story/": "3d0f02bbf5adce0c",
  "games/city-story/kinds.js": "28ee976c61f20d84",
  "games/city-story/kit.js": "125c6201626a78c8",
  "games/city-story/lib/three-LICENSE.txt": "bfe119ea4fd413f5",
@@ -203,7 +205,7 @@ const FILES = {
  "./": "54b12b26cc9de048",
  "manifest.webmanifest": "980ade8d6c0e943b",
  "offline.js": "3eaa28ea876c2efd",
- "build.json": "plane-games-v376155f220"
+ "build.json": "plane-games-v45530c6247"
 };
 const sha = async b => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 16);
 const url = f => new URL(f, self.registration.scope).href;
