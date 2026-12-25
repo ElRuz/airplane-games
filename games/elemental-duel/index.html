@@ -12,7 +12,7 @@ html,body{position:fixed;inset:0;overflow:hidden;background:#04070d;color:#f4f1e
 .scr.on{display:flex}
 #fight{pointer-events:none}
 h1,h2{font-family:Optima,Candara,"Noto Sans",sans-serif;font-weight:500;line-height:1}
-h1{font-size:68px;letter-spacing:-.01em}h2{font-size:34px}
+:lang(ru) #title h1{font-size:48px!important}h1{font-size:68px;letter-spacing:-.01em}h2{font-size:34px}
 p{max-width:46ch;color:#d9d6cf}
 button{font:600 17px/1.2 "Avenir Next","Helvetica Neue",sans-serif;color:#f4f1ea;background:#0b0f18cc;border:1px solid #ffffff3a;border-radius:3px;min-height:46px;padding:10px 20px;touch-action:manipulation;cursor:pointer}
 button:active{background:#f4f1ea;color:#0b0f18}
@@ -21,8 +21,8 @@ button:focus{outline:none}.foc0{outline:3px solid #ffd479!important;outline-offs
 .shade{background:linear-gradient(90deg,#04070df2 0 34%,#04070d99 62%,#04070d33)}
 .full{background:#04070dd9}
 #title{flex-direction:column;justify-content:space-between;background:linear-gradient(90deg,#04070de0,#04070d66 48%,#04070d00)}
-#tm{display:grid;grid-template-columns:repeat(2,176px);gap:9px}
-#tm button{text-align:left}
+#tm{display:grid;grid-template-columns:repeat(2,186px);gap:8px}
+#tm button{text-align:left;padding:8px 12px;white-space:nowrap}
 .col{display:flex;flex-direction:column;gap:12px;min-width:0}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .back{align-self:flex-start;background:none;border:0;padding:8px 14px 8px 0;min-height:44px;color:#d9d6cf}
@@ -79,6 +79,1003 @@ button:disabled{opacity:.38}.sm{font-size:14px;color:#d9d6cf}h3{font:500 20px/1.
 <section class="scr" id="result"><h1 id="rh"></h1><p id="rt"></p><div class="row" id="rb"></div></section>
 <div id="toast"></div></div>
 <script>'use strict';
+// English / Russian for a whole game. Source: games-src/shared/lang.js. Load it before the game's scripts, then the game's words file, which calls Lang.add({ english: russian }).
+// Nothing in the game has to change: text on the page and text drawn on a canvas is swapped just before it appears.
+// Keys: numbers become # ("Level #. # coins"), {} stands for any other text and is translated too ("Next rival: {}.").
+// Values: # puts the numbers back in order (#2 = the second one), {1} {2} the texts, [монета|монеты|монет] picks the form for the number before it.
+const Lang = (() => {
+  const KEY = 'plane-games-lang'; let ru = false; try { ru = localStorage.getItem(KEY) === 'ru'; } catch (e) {} if (/[?&]lang=ru/.test(location.search)) ru = true;
+  const D = new Map(), PAT = [], missing = new Set(); let cache = new Map();
+  const NUM = /\d+(?:[.,:]\d+)*/g, esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  function add(o) { for (const k in o) if (k.includes('{}')) PAT.push([new RegExp('^' + k.split('{}').map(p => esc(p).replace(/#/g, '(\\d+(?:[.,:]\\d+)*)')).join('([\\s\\S]*?)') + '$'), k, o[k]]); else D.set(k, o[k]); cache = new Map(); if (ru) { missing.clear(); node(document.documentElement); } }
+  const form = (n, f) => { const v = parseFloat(String(n).replace(',', '.')), a = Math.abs(v) % 100, b = a % 10; return f[v % 1 ? 1 : a > 10 && a < 20 ? 2 : b === 1 ? 0 : b > 1 && b < 5 ? 1 : 2]; };
+  const fill = (v, nums, txt) => { let i = 0, last = nums[0]; return v.replace(/#(\d)?|\{(\d)\}|\[([^\]|]*\|[^\]]*)\]/g, (m, n, t, f) => t ? txt[t - 1] : f ? form(last, f.split('|')) : last = nums[n ? n - 1 : i++]); };
+  function core(s) { // s has no spaces around it. Returns undefined when unknown
+    let v = exact(s), m; if (v !== undefined) return v;
+    if (/^[a-z]/.test(s) && (v = exact(s[0].toUpperCase() + s.slice(1))) !== undefined) return v[0].toLowerCase() + v.slice(1);
+    if ((m = /^([,.;:(•+]+\s*)([\s\S]+)$/.exec(s)) && (v = join(m[2])) !== undefined) return m[1] + v;
+    if ((m = /^([\s\S]*[^,.;:!?)•\s])(\s*[,.;:!?)•]+)$/.exec(s)) && (v = core(m[1])) !== undefined) return v + m[2];
+  }
+  function exact(s) {
+    if (!/[A-Za-z]/.test(s) || /^([LR][123]?|PS)$/.test(s) || /[а-яё]/i.test(s)) return s; let v = D.get(s); if (v !== undefined) return /[#[]/.test(v) ? fill(v, [], []) : v;
+    const nums = s.match(NUM) || []; if (nums.length && (v = D.get(s.replace(NUM, '#'))) !== undefined) return fill(v, nums, []);
+    for (const [r, k, val] of PAT) { const m = r.exec(s); if (!m) continue; const n = [], t = []; let i = 1; for (const c of k.match(/#|\{\}/g)) c === '#' ? n.push(m[i++]) : t.push(m[i++]); const T = t.map(x => join(x)); if (T.some(x => x === undefined)) continue; return fill(val, n, T); }
+  }
+  function join(s) { // a sentence at a time, then the parts of a list
+    const a = /^\s*/.exec(s)[0], b = /\s*$/.exec(s)[0], x = s.trim(); if (!x) return s; let v = core(x); if (v !== undefined) return a + v + b;
+    for (const cut of [/(?<=[.!?]['’"”]?)\s+/, /(?<=:)\s+/, /(?<=,)\s+/]) { const p = x.split(cut); if (p.length < 2) continue; const q = p.map(y => { let w = core(y); if (w === undefined && /[,:.]$/.test(y)) { w = core(y.slice(0, -1)); if (w !== undefined) w += y.slice(-1); } if (w === undefined && cut !== p && /[.!?]\s|[,:]\s/.test(y) && y.length < x.length) w = join(y); return w; }); if (q.every(y => y !== undefined)) return a + q.join(' ') + b; }
+  }
+  function t(s) { if (!ru || typeof s !== 'string' || !s) return s; let v = cache.get(s); if (v === undefined) { v = join(s); if (v === undefined) { missing.add(s.trim()); v = s; } if (cache.size > 4000) cache.clear(); cache.set(s, v); } return v; }
+  const node = n => { if (n.nodeType === 3) { const p = n.parentNode; if (p && (p.nodeName === 'SCRIPT' || p.nodeName === 'STYLE')) return; const v = t(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; } else if (n.nodeType === 1 && n.nodeName !== 'SCRIPT' && n.nodeName !== 'STYLE') for (const c of n.childNodes) node(c); };
+  function start() { document.documentElement.lang = 'ru'; new MutationObserver(L => { for (const m of L) m.type === 'characterData' ? node(m.target) : m.addedNodes.forEach(node); }).observe(document.documentElement, { childList: true, subtree: true, characterData: true }); node(document.documentElement);
+    const P = CanvasRenderingContext2D.prototype; for (const k of ['fillText', 'strokeText', 'measureText']) { const f = P[k]; P[k] = function (s, ...a) { return f.call(this, t(typeof s === 'string' ? s : String(s)), ...a); }; } }
+  if (ru) start();
+  const set = v => { try { localStorage.setItem(KEY, v); } catch (e) {} location.reload(); };
+  // removes only this game's own saves. Writing is switched off first, because games save once more when the page closes
+  const wipe = (...pre) => { try { const L = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k !== KEY && pre.some(p => k.startsWith(p))) L.push(k); } L.forEach(k => localStorage.removeItem(k)); Storage.prototype.setItem = () => {}; } catch (e) {} location.reload(); };
+  return { get ru() { return ru; }, t, add, set, toggle: () => set(ru ? 'en' : 'ru'), label: () => ru ? 'English / <b>Русский</b>' : '<b>English</b> / Русский', wipe, missing };
+})();
+window.Lang = Lang;
+
+// Russian words for this game. Made by games-src/shared/mkru.js from the words file: edit that, not this
+Lang.add({"Cross":"Крестик",
+"Circle":"Круг",
+"Square":"Квадрат",
+"Triangle":"Треугольник",
+"Create":"Create",
+"Options":"Options",
+"L3 (click the left stick)":"L3 (нажми левый стик)",
+"R3 (click the right stick)":"R3 (нажми правый стик)",
+"Up":"Вверх",
+"Down":"Вниз",
+"Left":"Влево",
+"Right":"Вправо",
+"Left stick":"Левый стик",
+"Right stick":"Правый стик",
+"Direction pad":"Крестовина",
+"Connect":"Подключить",
+"First time":"В первый раз",
+"Turn the controller off: hold the PS button until its lights go out.":"Выключи геймпад: держи кнопку PS, пока он не погаснет.",
+"Hold [CR] Create and the PS button together until the light bar flashes. Create is the small button left of the touchpad.":"Держи вместе [CR] Create и кнопку PS, пока подсветка не замигает. Create это маленькая кнопка слева от сенсорной панели.",
+"On the iPhone, open Settings, then Bluetooth. Tap DualSense Wireless Controller.":"На iPhone открой Настройки, затем Bluetooth. Нажми DualSense Wireless Controller.",
+"Come back to the game and press any button.":"Вернись в игру и нажми любую кнопку.",
+"On the plane":"В самолёте",
+"Turn on airplane mode.":"Включи авиарежим.",
+"If Bluetooth went off, turn it on again in Settings.":"Если Bluetooth выключился, включи его снова в Настройках.",
+"Press the PS button once to wake the controller.":"Нажми кнопку PS один раз, чтобы разбудить геймпад.",
+"Good to know":"Полезно знать",
+"Pair at home and charge the controller before you leave.":"Подключи и заряди геймпад дома, до вылета.",
+"In a game, leave the PS button alone. The iPhone may use it for itself.":"В игре не трогай кнопку PS. iPhone может забрать её себе.",
+"Not reacting? Press any button once more. The game only sees a controller after a press.":"Не реагирует? Нажми любую кнопку ещё раз. Игра видит геймпад только после нажатия.",
+"To use it with your PS5 again, plug it into the console with a USB cable and press PS.":"Чтобы снова играть на PS5, подключи геймпад к консоли по USB и нажми PS.",
+"Controller":"Геймпад",
+"PS5 controller":"Геймпад PS5",
+"Press any button":"Нажми любую кнопку",
+"It lights up and shows what it does":"Она загорится, и ты увидишь, что она делает",
+"No controller yet":"Геймпад пока не найден",
+"Press any button on it, or open the Connect page":"Нажми на нём любую кнопку или открой страницу «Подключить»",
+"Not used in this game":"В этой игре не используется",
+"{}Create shows what every button does":"Create покажет, что делает каждая кнопка",
+"then":"потом"});
+
+// Russian words for this game. Made by games-src/shared/mkru.js from the words file: edit that, not this
+Lang.add({"Jab":"Джеб",
+"Hammer Hook":"Хук-молот",
+"Driving Palm":"Толчок ладонью",
+"Gut Punch":"В корпус",
+"Rising Fist":"Апперкот",
+"Spinning Backfist":"Кулак с разворота",
+"Temple Elbow":"Локоть храма",
+"Lifting Palm":"Ладонь вверх",
+"Shoulder Check":"Удар плечом",
+"Snap Kick":"Быстрый пинок",
+"Driving Knee":"Удар коленом",
+"Turning Kick":"Удар с поворота",
+"Wheel Kick":"Колесо",
+"Axe Kick":"Удар-топор",
+"Gate Crusher":"Таран",
+"Reaping Sweep":"Подсечка",
+"Crescent Flip":"Сальто-месяц",
+"Side Kick":"Боковой удар",
+"Slide Tackle":"Подкат",
+"Rising Sweep":"Подсечка с земли",
+"Falling Fist":"Кулак с неба",
+"Flying Kick":"Удар в полёте",
+"Hawk Dive":"Падение ястреба",
+"Throw":"Бросок",
+"Straight Hands":"Прямые руки",
+"Wheel Finish":"Финал колесом",
+"Temple Strike":"Удар храма",
+"Falling Axe":"Падающий топор",
+"Three Kicks":"Три пинка",
+"Turnabout":"Разворот",
+"Low to High":"Снизу вверх",
+"Rising Hunt":"Охота в небе",
+"Lift and Drop":"Поднял и бросил",
+"Undertow":"Водоворот",
+"Geyser Hunt":"Охота гейзера",
+"Deep Freeze":"Мороз",
+"Stone Fist":"Каменный кулак",
+"Upheaval":"Разлом",
+"Avalanche":"Лавина",
+"Blast Palm":"Взрыв ладони",
+"Backdraft":"Обратная тяга",
+"Wheel of Fire":"Огненное колесо",
+"Hundred Palms":"Сто ладоней",
+"Skyward":"К небу",
+"Cyclone":"Циклон",
+"Fists":"Кулаки",
+"Twin blades":"Парные клинки",
+"Quick cuts from both hands":"Быстрые удары с двух рук",
+"Sword":"Меч",
+"Good reach, good speed":"Хорошая длина и скорость",
+"Staff":"Посох",
+"Keeps rivals away":"Держит соперника на расстоянии",
+"Hammer":"Молот",
+"Slow, crushing, breaks guards":"Медленный, мощный, ломает блок",
+"Chain blade":"Клинок на цепи",
+"Longest reach, slow to recover":"Самый длинный, но медленно возвращается",
+"War fans":"Боевые веера",
+"Bending hits 10% harder":"Стихия бьёт на 10% сильнее",
+"Rushing Fists":"Град кулаков",
+"Crossing Cut":"Сквозной разрез",
+"Drawn Moon":"Лунный разрез",
+"Vault Strike":"Прыжок с шестом",
+"Earthbreaker":"Крушитель земли",
+"Hook and Drag":"Крюк и рывок",
+"Turning Leaves":"Кружение листьев",
+"Riposte":"Ответный удар",
+"Water Whip":"Водяной кнут",
+"Wave Rush":"Волна",
+"Black Ice":"Чёрный лёд",
+"Mend":"Лечение",
+"Mist Step":"Шаг в туман",
+"Icicle Rain":"Дождь сосулек",
+"Geyser":"Гейзер",
+"Frost Heel":"Ледяная пятка",
+"Breaking Wave":"Прибой",
+"Drowning Moon":"Тонущая луна",
+"Boulder":"Валун",
+"Landslide":"Оползень",
+"Fault Line":"Трещина",
+"Rampart":"Стена",
+"Stone Skin":"Каменная кожа",
+"Falling Mountain":"Падающая гора",
+"Avalanche Heel":"Пятка-лавина",
+"Stand Firm":"Стойкость",
+"Mountain Wakes":"Гора проснулась",
+"Fire Bolt":"Огненный шар",
+"Comet Kick":"Удар кометы",
+"Scorched Earth":"Выжженная земля",
+"Rising Sun":"Восход",
+"Flashfire":"Вспышка",
+"Cinder Rain":"Дождь искр",
+"Flare":"Пламя",
+"Sunfall":"Падение солнца",
+"Gust":"Порыв ветра",
+"Slipstream":"Сквозняк",
+"Eye of the Storm":"Глаз бури",
+"Updraft":"Взлёт",
+"Crescent Wind":"Ветер-серп",
+"Cloud Step":"Шаг по облаку",
+"Cyclone Kick":"Удар-циклон",
+"Exhale":"Выдох",
+"Hollow Sky":"Пустое небо",
+"The river swells and slows your steps. Water fighters ignore it":"Река разливается и замедляет. Бойцам воды это не мешает",
+"Rocks fall where dust rises. Earth fighters ignore them":"Камни падают туда, где поднялась пыль. Бойцам земли это не мешает",
+"Gusts push you around. Guard to stand firm. Air fighters ignore them":"Ветер толкает тебя. Блок помогает устоять. Бойцам воздуха ветер не мешает",
+"The floor glows, then erupts. Fire fighters ignore it":"Пол светится, потом взрывается. Бойцам огня это не мешает",
+"The ice is slick. Start stopping early":"Лёд скользкий. Тормози заранее",
+"Lightning strikes where the floor glows. Guard it to fill your Surge":"Молния бьёт туда, где светится пол. Прими её в блок и наполни Всплеск",
+"The river swells":"Река разливается",
+"The wind rises":"Ветер крепчает",
+"Common":"Обычное",
+"Rare":"Редкое",
+"Epic":"Эпическое",
+"Legendary":"Легенда",
+"Weapon":"Оружие",
+"Armor":"Броня",
+"Helmet":"Шлем",
+"Charm":"Амулет",
+"Punches and kicks have a 14% chance to hit critically":"Удары с шансом 14% бьют особенно сильно",
+"Punches and kicks leave a bleeding wound":"Удары оставляют кровоточащую рану",
+"Heals 7% of the damage you deal":"Лечит на 7% от твоего урона",
+"Breaks guards 40% faster":"Ломает блок на 40% быстрее",
+"Every hit refills a little of your bend charge":"Каждое попадание чуть пополняет заряды стихии",
+"Surge fills 25% faster":"Всплеск копится на 25% быстрее",
+"+30% damage to rivals below 30% health":"+30% урона, когда у соперника меньше 30% здоровья",
+"The first hit of every combo is 35% stronger":"Первый удар каждого комбо на 35% сильнее",
+"Long combos lose less power":"Длинные комбо меньше теряют силу",
+"Throws hit 50% harder":"Броски на 50% сильнее",
+"Returns 14% of close-range damage":"Возвращает 14% урона ближнего боя",
+"Slowly heals when you have not been hit for a while":"Понемногу лечит, если тебя давно не били",
+"Once per round, survive a knockout with 12% health":"Раз за раунд спасает от нокаута и оставляет 12% здоровья",
+"Your guard lasts 35% longer":"Блок держится на 35% дольше",
+"Move and dash 12% faster":"Шаг и рывок на 12% быстрее",
+"Ice holds you for half as long":"Лёд держит тебя вдвое меньше",
+"Fire burns you for a third of the time":"Огонь жжёт тебя втрое меньше",
+"Bending does 18% less damage to you":"Стихия ранит тебя на 18% слабее",
+"Begin each round with Stone Skin":"Начинаешь раунд с Каменной кожей",
+"Bend charges refill 25% faster":"Заряды стихии копятся на 25% быстрее",
+"+1 bend charge":"+1 заряд стихии",
+"Perfect guards are easier and heal 5":"Точный блок легче и лечит 5",
+"Begin each round with 40 Surge":"Начинаешь раунд с 40 Всплеска",
+"Your first two bends each round are free":"Первые две стихии в раунде бесплатны",
+"Perfect guards strike back for 8 damage":"Точный блок бьёт в ответ на 8 урона",
+"Once per round, when you are nearly beaten, Kesh throws your rival back and you heal":"Раз за раунд, когда ты почти проиграл, Кеш отбрасывает соперника, а ты лечишься",
+"Critical hits 16% more often, and combos open 20% stronger":"Критические удары на 16% чаще, комбо начинаются на 20% сильнее",
+"Elemental Form lasts 3 seconds longer":"Форма стихии на 3 секунды дольше",
+"Bare Hands":"Голые руки",
+"River Wraps":"Речные обмотки",
+"Tiger Claws":"Когти тигра",
+"Fishing Knives":"Рыбацкие ножи",
+"Moth Daggers":"Кинжалы мотылька",
+"Widow Fangs":"Клыки вдовы",
+"Militia Blade":"Клинок ополченца",
+"Heron Sabre":"Сабля цапли",
+"Oathcutter":"Рассекатель клятв",
+"Ferry Pole":"Шест паромщика",
+"Lantern Staff":"Посох с фонарём",
+"Pilgrim Spear":"Копьё пилигрима",
+"Quarry Maul":"Кувалда",
+"Bell Breaker":"Дробитель колоколов",
+"Anvil of Vey":"Наковальня Вей",
+"Well Chain":"Колодезная цепь",
+"Kite Sickle":"Серп змея",
+"Gravetide Hook":"Крюк отлива",
+"Paper Fans":"Бумажные веера",
+"Cloudsplitters":"Рассекатели облаков",
+"Ash Fans":"Веера пепла",
+"Traveller Cloth":"Дорожная одежда",
+"Reed Cloak":"Плащ из камыша",
+"Militia Plates":"Латы ополченца",
+"Thorn Mantle":"Мантия шипов",
+"Carp Scales":"Чешуя карпа",
+"Quarry Armor":"Каменная броня",
+"Kite Runner Coat":"Куртка ловца змеев",
+"Cinder Harness":"Доспех из углей",
+"Shroud of Second Dawn":"Покров второй зари",
+"No Helmet":"Без шлема",
+"Straw Hat":"Соломенная шляпа",
+"Night Hood":"Ночной капюшон",
+"Wolf Hood":"Волчий капюшон",
+"Watch Captain Helm":"Шлем капитана стражи",
+"Antler Crown":"Корона из рогов",
+"Oni Mask":"Маска они",
+"Pilgrim Halo":"Нимб пилигрима",
+"River Pebble":"Речной камешек",
+"Jade Bead":"Нефритовая бусина",
+"Warm Coal":"Тёплый уголёк",
+"Tide Pearl":"Жемчужина прилива",
+"Amber Beetle":"Янтарный жук",
+"Storm Bell":"Колокол бури",
+"Red Thread":"Красная нить",
+"Empty Mirror":"Пустое зеркало",
+"Half a Copper Coin":"Половина медной монеты",
+"Unsent Letter":"Неотправленное письмо",
+"Drowning Rope":"Верёвка утопленника",
+"Drowned Vestments":"Одеяние утопших",
+"Veil of the Drowned":"Вуаль утопших",
+"Mountain Tooth":"Зуб горы",
+"Halden Bedrock":"Скала Халдена",
+"Stone Antlers":"Каменные рога",
+"Nameless Wings":"Безымянные крылья",
+"Coat of No One":"Пальто никого",
+"The Empty Face":"Пустое лицо",
+"Dawnbrand":"Клеймо зари",
+"Sun Eater Harness":"Доспех Пожирателя солнца",
+"Horns of Noon":"Рога полудня",
+"Last Light":"Последний свет",
+"Umbra":"Тень",
+"Crown of the Eclipse":"Корона затмения",
+"Drowned":"Утопшие",
+"Perfect guards call a wave for 12 damage":"Точный блок поднимает волну на 12 урона",
+"Mountain":"Гора",
+"Begin each round with Stone Skin, +20 health":"Начинаешь раунд с Каменной кожей, +20 здоровья",
+"Nameless":"Безымянные",
+"Critical hits 18% more often":"Критические удары на 18% чаще",
+"Sun Eater":"Пожиратель солнца",
+"Your burns last twice as long, bending hits 12% harder":"Твои ожоги вдвое дольше, стихия бьёт на 12% сильнее",
+"Eclipse":"Затмение",
+"Two extra bend charges, and Form lasts longer":"Ещё два заряда стихии, Форма длится дольше",
+"Punch right after a perfect guard: a critical counter that cannot be rushed":"Удар сразу после точного блока: критический ответ, от которого не уйти",
+"Air Dash":"Рывок в воздухе",
+"Double tap a side while jumping. Air fighters get two":"Дважды нажми в сторону в прыжке. Бойцы воздуха могут два раза",
+"Breakaway":"Освобождение",
+"Tap Surge while being hit to burst free. Costs half a Surge bar":"Нажми Всплеск, пока тебя бьют. Стоит половину шкалы",
+"Elemental Form":"Форма стихии",
+"Down + Surge: seven seconds of free bending and stronger hits":"Вниз + Всплеск: семь секунд бесплатной стихии и сильных ударов",
+"The Reed Crossing":"Камышовая переправа",
+"The river takes a toll from everyone.":"Река берёт плату со всех.",
+"The Broken Quarry":"Разбитый карьер",
+"Something under the hill has started walking.":"Под холмом кто-то начал ходить.",
+"The Paper Sky":"Бумажное небо",
+"Nobody remembers who built the temple. That is the problem.":"Никто не помнит, кто построил храм. В этом и беда.",
+"The Widow Forges":"Кузницы вдовы",
+"The fires have burned since the sun went pale.":"Огонь горит с тех пор, как солнце побледнело.",
+"The Eclipse":"Затмение",
+"Four masters fell. Their shadows did not.":"Четыре мастера пали. Их тени остались.",
+"Rushes in swinging. Guard first, then hit back.":"Бежит и бьёт. Сначала блок, потом ответ.",
+"Fine. Cross. The sun went pale the night your temple burned, you know.":"Ладно, проходи. А знаешь, солнце побледнело в ту ночь, когда сгорел твой храм.",
+"Pokes from far away. Dash in between pokes.":"Колет издалека. Делай рывок между ударами.",
+"Someone with your stance crossed an hour ago. They paid double.":"Час назад тут шёл кто-то с твоей стойкой. Заплатил вдвойне.",
+"Cuts at your feet. Hold down to guard low, or jump.":"Бьёт по ногам. Держи вниз с блоком или прыгай.",
+"Your friend stepped on my reeds too.":"Твой друг тоже топтал мой камыш.",
+"Throws fire and backs away. Walk in behind your guard.":"Бросает огонь и отходит. Подходи, закрываясь блоком.",
+"I only steal lanterns. Someone else stole the light.":"Я краду только фонари. Свет украл кто-то другой.",
+"Grabs coats and people. Tap Throw to slip free.":"Хватает и бросает. Нажми Бросок, чтобы вырваться.",
+"Keep the coat. The Monk is cold company.":"Оставь пальто себе. Монах холодная компания.",
+"I held one piece of the sun so nobody would drown for it. Now you hold it.":"Я хранил кусок солнца, чтобы никто за него не утонул. Теперь он у тебя.",
+"Winds up huge swings. Step back, then punish.":"Долго замахивается. Отойди, потом бей.",
+"My lunch is still under you.":"Мой обед всё ещё под тобой.",
+"Hides behind a wall, then kicks it at you. Jump it.":"Прячется за стеной и пинает её в тебя. Перепрыгни.",
+"Halden was a kind man before the hill gave him that thing.":"Халден был добрым, пока холм не дал ему эту штуку.",
+"Always in the air. Up + Punch brings them down.":"Всё время в воздухе. Вверх + Рука собьёт.",
+"I sang your name. Kesh taught me the tune.":"Я пою твоё имя. Мелодии меня научил Кеш.",
+"Waits for you to swing first. Do not.":"Ждёт, пока ты ударишь. Не спеши.",
+"The bell was a warning. I broke it because nobody listened.":"Колокол предупреждал. Но никто не слушал, вот я его и разбил.",
+"Slides and flying kicks. Guard, then throw.":"Подкаты и удары в полёте. Блок, потом бросок.",
+"Tell my brother I lost to someone good.":"Скажи брату, что я проиграл достойному.",
+"So light. I had forgotten. Take it, before I miss the weight.":"Так легко. Я и забыл. Возьми, пока я не затосковал по этой тяжести.",
+"Hooks you in, then throws you. Guard the hook.":"Подтягивает и бросает. Ставь блок против крюка.",
+"Strings go up as well as down. Look who holds yours.":"Нити тянутся и вверх, и вниз. Посмотри, кто держит твои.",
+"Slips past and hits from behind. Turn with them.":"Проскальзывает и бьёт сзади. Поворачивайся.",
+"Kesh flew past here laughing. Then crying.":"Кеш пролетает тут со смехом. Потом в слезах.",
+"Heals when left alone. Stay close.":"Лечится, если дать время. Держись рядом.",
+"Such manners, at the end. Finish your soup.":"Какие манеры под конец. Доедай суп.",
+"Freezes the ground, then charges. Jump the ice.":"Замораживает землю и бежит. Прыгай через лёд.",
+"I wanted one night that never ended. It was too quiet.":"Я хотела ночь без конца. Но было слишком тихо.",
+"One hand, two legs: kicks only. Get in close.":"Одна рука, две ноги: только пинки. Подойди вплотную.",
+"The hand? I shook on a deal with Rusk.":"Рука? Мы с Раском ударили по рукам.",
+"You looked at me. Nobody has looked at me in years.":"Ты смотришь на меня. Уже много лет никто не смотрел.",
+"Lights the ground and waits behind it. Jump over.":"Поджигает землю и ждёт. Перепрыгни.",
+"It does hurt less, standing still. I lied about nothing.":"Стоять и правда не так больно. Я не вру.",
+"Breaks guards. Dash away from the hammer.":"Ломает блок. Уходи от молота рывком.",
+"I forged the blade that cut the sun. I would melt it if I could.":"Я выковала клинок, что рассёк солнце. Если бы могла, расплавила бы его.",
+"Never stops coming. Push away with Away + Kick.":"Не останавливается. Оттолкни: Назад + Нога.",
+"Forty years late. Go and put it out for me.":"На сорок лет опоздал. Иди и потуши его за меня.",
+"Walls and stone skin. Throws go straight through.":"Стены и каменная кожа. Броски проходят насквозь.",
+"Then the door is open. Mind the step.":"Тогда дверь открыта. Осторожно, порог.",
+"Leaps with fire. Guard, then punish the landing.":"Прыгает с огнём. Блок, потом бей при приземлении.",
+"Kindling burns twice, little one.":"Хворост горит дважды, малыш.",
+"I ate the dawn because I was afraid of the dark. It is in here with me.":"Я съел рассвет, потому что боялся темноты. Она здесь, внутри, со мной.",
+"The shadow comes apart. Somewhere, its owner sleeps better.":"Тень рассыпается. Где-то её хозяину спится спокойнее.",
+"Light, all at once. Then birds.":"Свет, сразу весь. Потом птицы.",
+"Kesh shared your bowl, your bruises and your teacher. On the night the sun went pale, Kesh ran and never said why.":"У вас с Кешем были одна миска, одни синяки и один учитель. В ночь, когда солнце побледнело, Кеш исчезает без объяснений.",
+"You followed me. Of course you did.":"Ты идёшь за мной. Ну конечно.",
+"\"You still drop your left hand.\" Kesh is gone before you can answer.":"«Ты всё так же опускаешь левую руку». Кеш исчезает раньше, чем ты отвечаешь.",
+"Someone reaches every master a day before you and asks for the piece of the sun. They all say no. They all describe Kesh.":"Кто-то приходит к каждому мастеру на день раньше тебя и просит кусок солнца. Все отказывают. Все описывают Кеша.",
+"Go home. Please.":"Иди домой. Прошу.",
+"\"Four masters, four pieces. When they come together the Eclipse wakes. Stop collecting them.\"":"«Четыре мастера, четыре куска. Когда они соберутся вместе, проснётся Затмение. Не собирай их».",
+"You carry two pieces now, and at night they hum. Kesh waits on the ice with both hands empty.":"У тебя два куска, и по ночам они гудят. Кеш ждёт на льду с пустыми руками.",
+"I am not here to win. I am here to slow you down.":"Я здесь не ради победы. Я хочу тебя задержать.",
+"\"Our teacher made the Eclipse. I saw it. That is why I ran.\" The ice holds, just.":"«Затмение создал наш учитель. Я всё видел. Поэтому я убежал». Лёд едва держит.",
+"Kesh has stopped asking. The forges are loud, and neither of you wants to hear the other.":"Кеш больше не просит. Кузницы гремят, и никто из вас не хочет слышать другого.",
+"Then let it be us who end it.":"Тогда закончим это мы.",
+"\"If you must wake it, wake it with me beside you.\" Kesh does not leave this time.":"«Если тебе надо его разбудить, я буду рядом». На этот раз Кеш не уходит.",
+"One door left. Kesh wants to go through it first, and so do you. There is only one way you two ever settled anything.":"Осталась одна дверь. Кеш хочет войти первым, и ты тоже. Вы всегда решали споры только одним способом.",
+"Like the old days. No holding back.":"Как раньше. Бьём в полную силу.",
+"You both lie on the ground, laughing. Then Kesh sits up and holds out two gifts. You can carry one.":"Вы оба лежите на земле и смеётесь. Потом Кеш садится и протягивает два подарка. Унести можно один.",
+"Kesh,":"Кеш,",
+"who ran":"беглец",
+"a day ahead":"на день впереди",
+"on the ice":"на льду",
+"with no answers":"без ответов",
+"one last time":"в последний раз",
+"Pell, toll boy":"Пелл, сборщик платы",
+"Two coins. Or your teeth.":"Две монеты. Или зубы.",
+"Oru, ferry guard":"Ору, страж парома",
+"The crossing is closed tonight.":"Сегодня переправа закрыта.",
+"Nib, reed cutter":"Ниб, резчик камыша",
+"Mind the edges.":"Осторожно, острые края.",
+"Sefa, lantern thief":"Сефа, похитительница фонарей",
+"Mind your sleeves. They catch.":"Береги рукава. Загорятся.",
+"Two-Coat Marlo":"Марло Два Пальто",
+"One coat for you, one for me.":"Одно пальто тебе, одно мне.",
+"The Drowned Monk":"Утопший монах",
+"The river kept my name. It wants yours.":"Река забрала моё имя. Теперь ей нужно твоё.",
+"Ice keeps forming on the ground. Jump over it, or wear something that resists ice.":"На земле появляется лёд. Перепрыгивай его или надень вещь, которая защищает ото льда.",
+"Dob, cart hand":"Доб, возчик",
+"You are standing on my lunch.":"Ты стоишь на моём обеде.",
+"Brakk, quarry hand":"Бракк, каменолом",
+"I move hills for a living.":"Я двигаю холмы. Работа такая.",
+"Ysolt, dust singer":"Изольт, певица пыли",
+"Listen. That hum is you, falling.":"Слышишь гул? Это ты падаешь.",
+"Tavik, bell breaker":"Тавик, разбивший колокол",
+"One strike. Then silence.":"Один удар. Потом тишина.",
+"Cobb the Lesser":"Кобб Младший",
+"My brother was the good one.":"Хорошим был мой брат.",
+"Halden, mountain son":"Халден, сын горы",
+"I have outlasted rivers.":"Я пережил реки.",
+"Cracks show where the ground will rise. Keep moving, and throw him when his skin turns to stone.":"Трещины показывают, где поднимется земля. Не стой на месте. Когда его кожа станет каменной, бросай его.",
+"Wren, string puller":"Рен, кукловод",
+"Up is easy. Down is the trick.":"Вверх легко. Вниз сложнее.",
+"Ilin, kite runner":"Илин, ловец змеев",
+"You look slow from up here.":"Отсюда ты кажешься медленным.",
+"Mother Sill":"Матушка Силл",
+"Wipe your feet, dear.":"Вытри ноги, дорогуша.",
+"Yuna, the black tide":"Юна, чёрный прилив",
+"Breathe while it is allowed.":"Дыши, пока можно.",
+"Tam Hollowhand":"Там Пустая Рука",
+"I sold the other one.":"Вторую я продал.",
+"Quill, the faceless":"Квилл, безликий",
+"He steps behind you. When he vanishes, turn and guard. Below half health he is hard to see.":"Он заходит за спину. Когда исчезнет, повернись и ставь блок. Когда у него меньше половины здоровья, его плохо видно.",
+"Ember Joss":"Уголёк Джосс",
+"Stand still. It hurts less.":"Стой спокойно. Будет не так больно.",
+"Vey, the forge widow":"Вей, вдова кузнеца",
+"Everything I love is ash. Come closer.":"Всё, что я люблю, стало пеплом. Подойди.",
+"Old Pike":"Старый Пайк",
+"I came to put it out.":"Я пришёл это потушить.",
+"Bastion Rue":"Бастион Рю",
+"I am the door.":"Я и есть дверь.",
+"Sister Flint":"Сестра Флинт",
+"You brought kindling. How kind.":"Хворост принёс. Как мило.",
+"Rusk, the sun eater":"Раск, пожиратель солнца",
+"Dawn is mine to give.":"Рассвет дарю я.",
+"Fire breaks out at the edges, so fight in the middle. He takes Elemental Form when hurt.":"По краям вспыхивает огонь, дерись в середине. Раненый, он принимает Форму стихии.",
+"Shadow of the Monk":"Тень монаха",
+"Shadow of Halden":"Тень Халдена",
+"Shadow of Quill":"Тень Квилла",
+"Shadow of Rusk":"Тень Раска",
+"Four gifts. All of them stolen.":"Четыре дара. Все краденые.",
+"It changes element every few seconds. Watch the color of its sash, and save your Surge for the end.":"Оно меняет стихию каждые несколько секунд. Смотри на цвет пояса и береги Всплеск для конца.",
+"Victory":"Победа",
+"Land # perfect guards":"Точных блоков: #1",
+"Land # elemental finishers":"Финалов стихией: #1",
+"Hit a rival # times in the air":"Попаданий в воздухе: #1",
+"Throw rivals # times":"Бросков: #1",
+"Break # guards":"Сломанных блоков: #1",
+"Hit with your weapon art # times":"Попаданий приёмом оружия: #1",
+"Use Surge # times":"Всплесков: #1",
+"Land # kicks":"Ударов ногой: #1",
+"Land # bending hits":"Попаданий стихией: #1",
+"Win # rounds without losing health":"Раундов без урона: #1",
+"Land # critical hits":"Критических ударов: #1",
+"Win # fights":"Побед: #1",
+"Win # fights with a {}":"Побед (оружие: {1}): #1",
+"Win # fights as {}":"Побед (стихия: {1}): #1",
+"fist weapon":"кастеты",
+"pair of twin blades":"парные клинки",
+"chain blade":"клинок на цепи",
+"pair of war fans":"боевые веера",
+"sword":"меч",
+"staff":"посох",
+"hammer":"молот",
+"Hold":"Держи",
+"Ready":"Готовься",
+"Last round":"Последний раунд",
+"Round":"Раунд",
+"Fight":"Бой",
+"Time":"Время",
+"Double knockout":"Двойной нокаут",
+"Knockout":"Нокаут",
+": flawless":": без урона",
+"takes the round":"берёт раунд",
+"Round shared":"Ничья в раунде",
+"Water":"Вода",
+"Earth":"Земля",
+"Fire":"Огонь",
+"Air":"Воздух",
+"Long reach and flow. Landing hits heals recent wounds, and ice locks a rival in place.":"Плавный и дальний бой. Попадания лечат свежие раны, лёд держит соперника.",
+"Slow and heavy. Shrugs off a hit mid-swing, raises walls and kicks them at people.":"Медленный и тяжёлый. Терпит удар во время замаха, ставит стены и пинает их в соперника.",
+"Fast pressure. Every flame leaves a burn, and it hits harder when nearly beaten.":"Быстрый напор. Огонь оставляет ожог и бьёт сильнее, когда ты почти проиграл.",
+"Hardest to catch. Double jumps, slips straight through rivals and turns shots around.":"Самый неуловимый. Двойной прыжок, проход сквозь соперника, возврат снарядов.",
+"Iron Heart":"Железное сердце",
+"+18 health":"+18 здоровья",
+"Heavy Hands":"Тяжёлые руки",
+"Strikes hit 12% harder":"Удары на 12% сильнее",
+"Deep Focus":"Сосредоточенность",
+"Bending hits 12% harder":"Стихия бьёт на 12% сильнее",
+"Second Well":"Второй источник",
+"Steady Breath":"Ровное дыхание",
+"Charges refill 25% faster":"Заряды копятся на 25% быстрее",
+"Unmoved":"Скала",
+"Your guard lasts 30% longer":"Блок держится на 30% дольше",
+"Gate Breaker":"Взлом ворот",
+"Break guards 35% faster":"Ломаешь блок на 35% быстрее",
+"Gathering Storm":"Надвигается буря",
+"Still Mirror":"Тихое зеркало",
+"Perfect guards heal 6 and are easier to time":"Точный блок лечит 6 и получается легче",
+"Heal 8% of the damage you deal":"Лечишь 8% от своего урона",
+"Light Feet":"Лёгкие ноги",
+"Move and dash 10% faster":"Шаг и рывок на 10% быстрее",
+"Unbroken Chain":"Прочная цепь",
+"Iron Grip":"Железная хватка",
+"Throws hit 40% harder":"Броски на 40% сильнее",
+"Long River":"Длинная река",
+"Water Whip reaches much further":"Водяной кнут бьёт намного дальше",
+"Deep Winter":"Глубокая зима",
+"Wider ice that holds rivals longer":"Лёд шире и держит дольше",
+"Clear Spring":"Чистый родник",
+"Mend heals 5 more":"Лечение даёт ещё 5",
+"Granite Skin":"Гранитная кожа",
+"Shrug off one more hit mid-swing, and Stone Skin lasts longer":"Терпишь ещё один удар в замахе, Каменная кожа держится дольше",
+"Twin Boulders":"Два валуна",
+"Boulder throws a second rock":"Валун бросает второй камень",
+"Old Stone":"Старый камень",
+"Walls survive 2 more hits":"Стены держат ещё 2 удара",
+"Long Burn":"Долгий ожог",
+"Burns last much longer":"Ожоги держатся намного дольше",
+"Twin Flames":"Два огня",
+"Fire Bolt sends a second, lower bolt":"Огненный шар пускает второй, пониже",
+"+20% damage when nearly beaten":"+20% урона, когда ты почти проиграл",
+"Wide Storm":"Большая буря",
+"Eye of the Storm lasts longer":"Глаз бури держится дольше",
+"Plume":"Перо",
+"Fair":"Честно",
+"Hard":"Сложно",
+"Brutal":"Жестоко",
+"You":"Ты",
+"Controller # connected":"Геймпад #1 подключён",
+"Controller # disconnected":"Геймпад #1 отключён",
+"low punches":"удары снизу",
+"side kicks":"боковые пинки",
+"your weapon art":"приём оружия",
+"plain bends":"простая стихия",
+"rushing bends":"стихия вперёд",
+"ground bends":"стихия вниз",
+"rising bends":"стихия вверх",
+"retreating bends":"стихия назад",
+"jumping in":"прыжки",
+"dashing in":"рывки",
+"Player":"Игрок",
+"any place":"любое место",
+"Reed marsh":"Болото",
+"Quarry":"Карьер",
+"Sky temple":"Небесный храм",
+"Forge":"Кузница",
+"Frozen lake":"Озеро льда",
+"Storm roof":"Крыша в бурю",
+"Bamboo, calm":"Бамбук, тихо",
+"One match":"Один матч",
+"Best of three rounds. Equal strength, every technique open.":"До двух побед. Силы равны, все приёмы открыты.",
+"Duel night":"Ночь дуэлей",
+"First to win five short duels. The loser of each draws a scroll, the winner is handed a new weapon.":"Кто первым выиграет пять коротких дуэлей. Проигравший берёт свиток, победитель получает новое оружие.",
+"Side by side":"Вместе",
+"You two against an endless line of rivals, taking turns. If one falls, the other can win them back.":"Вы вдвоём против бесконечных соперников, по очереди. Если один упал, другой может его вернуть.",
+"Slide the left pad to walk. Push up to jump.":"Веди пальцем слева, чтобы идти. Вверх: прыжок.",
+"Tap Punch three times.":"Нажми Рука три раза.",
+"Mix them: Punch, Punch, Kick.":"Смешай: Рука, Рука, Нога.",
+"Hold toward your rival and tap Kick. It is slow, but it crushes guards.":"Держи к сопернику и нажми Нога. Медленно, но ломает блок.",
+"Hold Guard and block two hits.":"Держи Блок и прими два удара.",
+"Perfect guard: tap Guard just before the hit lands.":"Точный блок: нажми Блок прямо перед ударом.",
+"Your partner is guarding. Step in close and tap Throw.":"Партнёр закрылся. Подойди вплотную и нажми Бросок.",
+"Tap Bend to use your element. It spends one diamond.":"Нажми Стихия. Это тратит один ромб.",
+"Direction changes the bend. Try toward + Bend, then down + Bend.":"Направление меняет стихию. Попробуй вперёд + Стихия, потом вниз + Стихия.",
+"Finish a combo with your element: Punch, Punch, Bend.":"Закончи комбо стихией: Рука, Рука, Стихия.",
+"Hold up and tap Punch to launch. Keep holding up, then tap Punch and Kick in the air.":"Держи вверх и нажми Рука. Не отпускай вверх и в воздухе нажми Рука, Нога.",
+"Double tap toward your rival to dash.":"Дважды быстро нажми к сопернику: это рывок.",
+"Your Surge is full. Tap it.":"Всплеск полон. Нажми его.",
+"The left stick walks. Cross jumps.":"Левый стик: ходьба. Крестик: прыжок.",
+"Square is Punch. Tap it three times.":"Квадрат бьёт рукой. Нажми три раза.",
+"Triangle is Kick. Mix them: Square, Square, Triangle.":"Треугольник бьёт ногой. Смешай: Квадрат, Квадрат, Треугольник.",
+"Hold toward your rival and tap Triangle. It is slow, but it crushes guards.":"Держи к сопернику и нажми Треугольник. Медленно, но ломает блок.",
+"L1 is Guard. Hold it and block two hits.":"L1 это блок. Держи и прими два удара.",
+"Perfect guard: tap L1 just before the hit lands.":"Точный блок: нажми L1 прямо перед ударом.",
+"R2 is Throw. Your partner is guarding, so step in close and tap it.":"R2 это бросок. Партнёр закрылся, подойди вплотную и нажми.",
+"Circle is Bend. It uses your element and spends one diamond.":"Круг это стихия. Она тратит один ромб.",
+"Direction changes the bend. Try toward + Circle, then down + Circle.":"Направление меняет стихию. Попробуй вперёд + Круг, потом вниз + Круг.",
+"Finish a combo with your element: Square, Square, Circle.":"Закончи комбо стихией: Квадрат, Квадрат, Круг.",
+"Hold up and tap Square to launch. Keep holding up, then tap Square and Triangle in the air.":"Держи вверх и нажми Квадрат. Не отпускай вверх и в воздухе нажми Квадрат, Треугольник.",
+"Press L2 to dash toward your rival.":"Нажми L2: рывок к сопернику.",
+"R1 is Surge. It is full. Tap it.":"R1 это Всплеск. Он полон. Нажми.",
+"Training partner":"Партнёр",
+"Lightning caught":"Молния поймана",
+"Kesh steps in":"Кеш помогает",
+"Not yet":"Ещё нет",
+"The river rises":"Река встаёт",
+"The mountain wakes":"Гора проснулась",
+"It fades":"Исчезает",
+"The sun burns":"Солнце горит",
+"The sky goes dark":"Небо темнеет",
+"Enraged":"В ярости",
+"Throw escaped":"Вырвался",
+"Critical":"Крит",
+"Counter":"Ответ",
+"Unshaken":"Устоял",
+"Perfect guard":"Точный блок",
+"Guard broken":"Блок сломан",
+"Frozen":"Заморожен",
+"No charge":"Нет заряда",
+"You can buy {} now.":"Теперь можно купить: {1}.",
+"# coins to {}.":"До покупки ({1}) не хватает: #1 [монета|монеты|монет].",
+"{} at level #{}.":"{1}: уровень #1{2}.",
+", # experience away":", осталось #1 опыта",
+"# experience to level #.":"#1 опыта до уровня #2.",
+"{} is behind your level. Upgrade it in the armory.":"{1}: слабовато для твоего уровня. Улучши в оружейной.",
+"Your guard broke. Let go of Guard between hits, or dash away when the thin bar fills.":"Блок сломали. Отпускай Блок между ударами или уходи рывком, когда тонкая шкала почти полна.",
+"You were thrown a lot. Tap Throw as soon as you are grabbed to escape.":"Тебя часто бросали. Нажми Бросок сразу, как схватили, и вырвешься.",
+"You landed no perfect guards. Tap Guard just before a hit to stun your rival.":"Ни одного точного блока. Нажми Блок прямо перед ударом, и соперник замрёт.",
+"You barely used bending. It recharges by itself, so spend it.":"Стихия почти не помогала. Она копится сама, трать её.",
+"Your Surge never came out. Use it as soon as it is full.":"Всплеск не пригодился. Используй его, как только он полон.",
+"Try a weapon with another reach, or finish combos with Bend.":"Попробуй оружие другой длины или заканчивай комбо стихией.",
+"No round lost":"Без проигранных раундов",
+"Flawless round":"Раунд без урона",
+"Perfect guards x#":"Точных блоков: #1",
+"Best combo: # hits":"Лучшее комбо: #1",
+"Defeated":"Поражение",
+"You keep # coins and 35 experience{}.{}{}":"Ты получаешь #1 [монету|монеты|монет] и 35 опыта{1}.{2}{3}",
+"They had #% health left.":"У соперника осталось #1% здоровья.",
+", and reach level #":", новый уровень: #1",
+"Bounty done: {}.":"Задание выполнено: {1}.",
+"Resolve: +#% health against this rival until you win.":"Воля: +#1% здоровья против этого соперника, пока не победишь.",
+"Choose a scroll":"Выбери свиток",
+"Fight again":"Ещё раз",
+"Armory":"Оружейная",
+"The climb":"Восхождение",
+"Switch to {}":"Взять: {1}",
+"You found {}.":"Найдено: {1}.",
+"# coins. You recover to # health.{}{}":"#1 [монета|монеты|монет]. Здоровье восстановлено до #2.{1}{2}",
+"A chest waits after rival #.":"Сундук ждёт после соперника #1.",
+"Next rival":"Дальше",
+"Stop here":"Закончить",
+"The night wins":"Ночь победила",
+"You beat {} and earned # coins{}. Your record is {}.{}":"Побеждено: {1}. Заработано #1 [монета|монеты|монет]{2}. Твой рекорд: {3}.{4}",
+"Try again":"Ещё раз",
+"Menu":"Меню",
+"Player # wins":"Игрок #1 победил",
+"Tonight: Player 1 has #, Player 2 has #. Every match adds 20 coins to the climb.":"Сегодня: Игрок 1: #1, Игрок 2: #2. Каждый матч даёт 20 монет для восхождения.",
+"Rematch":"Реванш",
+"Change fighters":"Сменить бойцов",
+"You are ready":"Всё готово",
+"Every element uses the same buttons, so you can switch any time.":"У всех стихий одни кнопки, их можно менять в любой момент.",
+"Begin the climb":"Начать восхождение",
+"You two beat {} and earned # coins. Your best together is {}.":"Вы вместе победили: {1}. Заработано #1 [монета|монеты|монет]. Ваш рекорд: {2}.",
+"Player # is up. Hand over the controls.":"Очередь игрока #1. Передай управление.",
+"Choose a scroll for both":"Выберите свиток для обоих",
+"Player # is back on their feet.":"Игрок #1 снова в строю.",
+"Player # is down":"Игрок #1 упал",
+"{} Win this one and Player # comes back.":"{1} Победи сейчас, и игрок #1 вернётся.",
+"Stand up for them":"Биться за двоих",
+"Player # wins the night":"Игрок #1 выиграл ночь",
+"# duels to #. Every duel added 10 coins to the climb.":"Дуэли: #1 : #2. Каждая дала 10 монет для восхождения.",
+"Another night":"Ещё одна ночь",
+"Player # takes it":"Игрок #1 берёт дуэль",
+"Player 1 has #, Player 2 has #. First to five. Player # is handed {}.":"Игрок 1: #1, Игрок 2: #2. Играем до пяти. Игрок #3 получает: {1}.",
+"nothing but fists":"только кулаки",
+"twin blades":"парные клинки",
+"a sword":"меч",
+"a staff":"посох",
+"a hammer":"молот",
+"a chain blade":"клинок на цепи",
+"war fans":"боевые веера",
+"Player #: choose a scroll":"Игрок #1: выбери свиток",
+"Player #: choose a scroll for tonight":"Игрок #1: выбери свиток на эту ночь",
+"Plain and reliable":"Простое и надёжное",
+"Already perfect. Sold for # coins":"Уже лучшее. Продано за #1 [монету|монеты|монет]",
+"You had one: now {}, 3% stronger":"Такое уже есть: теперь {1}, на 3% сильнее",
+"Equipped":"Надето",
+"A gift from Kesh":"Подарок Кеша",
+"Set piece: {}":"Часть набора: {1}",
+"Power #{}":"Сила #1{1}",
+"Kesh laughs. \"Again?\"":"Кеш смеётся. «Ещё раз?»",
+"Kesh yields":"Кеш сдаётся",
+"The sun returns":"Солнце вернулось",
+"has fallen":": победа",
+", rematch":", реванш",
+"Bounty: {}":"Задание: {1}",
+"Coins":"Монеты",
+"Level #: you learned {}.":"Уровень #1: новый приём {1}.",
+"Level #.":"Уровень #1.",
+"Your gear can be upgraded further.":"Можно улучшить вещи.",
+"You earned a scroll.":"Ты получаешь свиток.",
+"Level #":"Уровень #1",
+"Next":"Дальше",
+"Equip":"Надеть",
+"On the path ahead stands someone you know.":"Впереди на дороге стоит кто-то знакомый.",
+"{} did not drop.{}":"Не выпало: {1}.{2}",
+"The chance is now #% on the next fighter.":"Теперь шанс #1% на следующем бойце.",
+"Take":"Взять",
+"Choose one. Three pieces unlock:":"Выбери одно. Три части дают:",
+"Level #. # coins. {}":"Уровень #1. #2 [монета|монеты|монет]. {1}",
+"Next rival: {}.":"Следующий: {1}.",
+"The sun is back. A second night waits.":"Солнце вернулось. Ждёт вторая ночь.",
+"Learn to fight":"Научиться драться",
+"Two players":"Два игрока",
+"Endless night":"Бесконечная ночь",
+"Training":"Тренировка",
+"Skills":"Навыки",
+"Settings":"Настройки",
+"Controller":"Геймпад",
+"All games":"Все игры",
+"New climb. Your old progress became levels and coins.":"Новое восхождение. Прошлые успехи стали уровнями и монетами.",
+"Combos":"Комбо",
+"Moves":"Приёмы",
+"Easy":"Легко",
+"Even":"На равных",
+"Deadly":"Смертельно",
+"Kesh":"Кеш",
+"It fights the way you remember.":"Дерётся так, как ты помнишь.",
+"Your power #, theirs #. Fights with {}.":"Твоя сила #1, соперника #2. Оружие: {1}.",
+"bare hands":"голые руки",
+"Prize: choose from the {} set. You have # of 3.":"Приз: вещь из набора «{1}». У тебя #1 из 3.",
+"Carries {}, {}. #% chance you win it.{}":"С собой: {1}, {2}. Шанс забрать #1%.{3}",
+"A second one makes yours stronger.":"Вторая такая усилит твою.",
+"Prize: one of two gifts from Kesh.":"Приз: один из двух подарков Кеша.",
+"Prize: a chest, better than most.":"Приз: хороший сундук.",
+"Kesh has watched you use {}.":"Кеш знает твои привычки: {1}.",
+"Settle things with Kesh in the earlier acts first.":"Сначала разберись с Кешем в прошлых главах.",
+"Beat the first four rivals here first.":"Сначала победи первых четырёх соперников.",
+"Beat the rivals before this one first.":"Сначала победи соперников до этого.",
+"A copy, with the same tricks as before.":"Копия с теми же приёмами.",
+"Difficulty:":"Сложность:",
+"Next night":"Следующая ночь",
+"The rivals return stronger. You keep everything.":"Соперники вернутся сильнее. Всё твоё останется с тобой.",
+"Worn":"Надето",
+"New":"Новое",
+"A gift from Kesh, at the end of the climb":"Подарок Кеша в конце восхождения",
+"Prize for beating {}":"Приз за победу. Соперник: {1}",
+"Carried by {}":"Есть у соперника: {1}",
+"a rival in act":"соперник в главе",
+"For sale in act #":"Продаётся с главы #1",
+"Found from act #":"Встречается с главы #1",
+"punches and kicks":"удары",
+"Level #, power #{}.":"Уровень #1, сила #2{1}.",
+"for #":"за #1",
+"{}. Toward + Punch: {}.":"{1}. Вперёд + Рука: {2}.",
+"Wear all 3 {} pieces (# on): {}.":"Надень все 3 вещи «{1}» (надето #1): {2}.",
+"Upgrade to level #: # coins":"Улучшить до уровня #1: #2 [монета|монеты|монет]",
+"Buy: # coins":"Купить: #1 [монета|монеты|монет]",
+", # short":", не хватает #1",
+"Bounties":"Задания",
+"# of #":"#1 из #2",
+"# coins{}":"#1 [монета|монеты|монет]{1}",
+"and a chest":"и сундук",
+"Techniques":"Приёмы",
+"Learned":"Изучено",
+"Level":"Уровень",
+"Scrolls. You choose one every second level":"Свитки. Один на выбор каждые два уровня",
+"Always":"Всегда",
+"None yet":"Пока нет",
+"Reach level 2 to choose your first":"Дойди до уровня 2, чтобы выбрать первый",
+"Record: {} rivals, with {}.":"Рекорд: {1}, {2}.",
+"No record yet.":"Рекорда пока нет.",
+"Begin":"Начать",
+"Choose a scroll for tonight":"Выбери свиток на эту ночь",
+"Level #: choose a scroll":"Уровень #1: выбери свиток",
+"Weapon:":"Оружие:",
+": Toward + Punch.":": Вперёд + Рука.",
+"Health":"Здоровье",
+"Mode: {}":"Режим: {1}",
+"Arena: {}":"Арена: {1}",
+"Long strike":"Длинный удар",
+"Rushing wave that knocks down":"Волна сбивает с ног",
+"Freezes whoever steps on it":"Замораживает того, кто наступит",
+"Heals you, but leaves you open. Two diamonds":"Лечит, но открывает для удара. Два ромба",
+"Slip back into mist and leave ice behind":"Уход в туман, позади остаётся лёд",
+"Three icicles fall ahead of you":"Три сосульки падают впереди",
+"Drags your rival in for another combo":"Тянет соперника к тебе для нового комбо",
+"A geyser launches them":"Гейзер подбрасывает вверх",
+"Freezes them solid":"Полностью замораживает",
+"A wall of water crosses the arena":"Стена воды идёт через арену",
+"Lobbed rock":"Бросок камня дугой",
+"Charge that shrugs off a hit":"Рывок, который терпит один удар",
+"A pillar rises under your rival":"Столб встаёт под соперником",
+"A wall. Strike it to launch it":"Стена. Ударь, и она полетит",
+"Shrug off several hits for a few seconds":"Несколько секунд терпишь удары",
+"Crash down and shake the ground":"Падаешь и трясёшь землю",
+"One huge punch":"Один огромный удар",
+"The ground throws them up":"Земля подбрасывает вверх",
+"Nearly breaks a guard by itself":"Почти ломает блок сам по себе",
+"Six pillars erupt in a line":"Шесть столбов подряд",
+"Fast shot. Duck under it":"Быстрый выстрел. Под ним можно пригнуться",
+"Flying kick with a burn":"Удар в полёте с ожогом",
+"Sets the ground alight":"Поджигает землю",
+"Leaping uppercut. Risky if it misses":"Апперкот в прыжке. Опасно промахнуться",
+"Fire bursts out on both sides":"Огонь вырывается в обе стороны",
+"Throws fire down from the air":"Бросает огонь сверху",
+"Point-blank explosion":"Взрыв вплотную",
+"Burning launcher":"Огненный подброс",
+"Three burning kicks":"Три огненных пинка",
+"A beam across the arena":"Луч через всю арену",
+"Pushes rivals and turns shots around":"Отталкивает и возвращает снаряды",
+"Pass through your rival":"Проход сквозь соперника",
+"Pulls your rival in":"Притягивает соперника",
+"Launch up and glide":"Взлёт и парение",
+"Backflip that throws a cutting wind":"Сальто назад с режущим ветром",
+"Blast down and bounce back up":"Удар вниз и отскок вверх",
+"Five rapid palms":"Пять быстрых ладоней",
+"You and your rival both fly up":"Вы оба взлетаете",
+"Four spinning kicks":"Четыре удара с вращением",
+"A tornado that hunts":"Смерч, который догоняет",
+"A rush of four punches":"Четыре быстрых удара",
+"Cut straight through and end up behind":"Разрез насквозь, ты окажешься сзади",
+"A long drawn cut that knocks down":"Длинный разрез, сбивает с ног",
+"Vault over low attacks and strike down":"Прыжок над нижним ударом и удар сверху",
+"Shrugs off a hit, nearly breaks a guard, shakes the ground":"Терпит удар, почти ломает блок, трясёт землю",
+"Hooks a far rival and drags them to you":"Цепляет дальнего соперника и тянет к тебе",
+"A spinning dance that also turns shots around":"Танец с вращением, возвращает снаряды",
+"Bend":"Стихия",
+"Toward + Bend":"Вперёд + Стихия",
+"Down + Bend":"Вниз + Стихия",
+"Up + Bend":"Вверх + Стихия",
+"Away + Bend":"Назад + Стихия",
+"Bend in the air":"Стихия в воздухе",
+"Bend while blocking":"Стихия в блоке",
+"Shoves your rival away":"Отталкивает соперника",
+"Surge, when full":"Всплеск, когда полон",
+"Punch, Punch, Bend":"Рука, Рука, Стихия",
+"Punch, Kick, Bend":"Рука, Нога, Стихия",
+"Kick, Kick, Bend":"Нога, Нога, Стихия",
+"Punches":"Руки",
+"Punch x3":"Рука x3",
+"Fast three-hit combo":"Быстрое комбо из трёх ударов",
+"Toward + Punch":"Вперёд + Рука",
+"Weapon art":"Приём оружия",
+"Different for every weapon, see below":"У каждого оружия свой, смотри ниже",
+"Away + Punch":"Назад + Рука",
+"Slower, keeps rivals off you":"Медленнее, держит соперника дальше",
+"Down + Punch":"Вниз + Рука",
+"Starts combos from a crouch":"Начинает комбо сидя",
+"Up + Punch":"Вверх + Рука",
+"Launches. Keep holding up to follow":"Подбрасывает. Держи вверх, чтобы взлететь следом",
+"Dash, Punch":"Рывок, Рука",
+"Knocks down":"Сбивает с ног",
+"Weapon arts: Toward + Punch":"Приёмы оружия: Вперёд + Рука",
+"Techniques you learn":"Приёмы, которые ты изучишь",
+"Kicks":"Ноги",
+"Kick x3":"Нога x3",
+"Heavy finish":"Тяжёлый финал",
+"Toward + Kick":"Вперёд + Нога",
+"Slow. Crushes guards":"Медленно. Ломает блок",
+"Away + Kick":"Назад + Нога",
+"Longest kick":"Самый длинный удар",
+"Down + Kick":"Вниз + Нога",
+"Trips":"Подсекает",
+"Up + Kick":"Вверх + Нога",
+"Beats jumps":"Сбивает прыжки",
+"Dash, Kick":"Рывок, Нога",
+"Slides under high hits":"Проскальзывает под верхними ударами",
+"Kick while getting up":"Нога, когда встаёшь",
+"Clears space":"Отгоняет соперника",
+"In the air":"В воздухе",
+"Punch":"Рука",
+"Then Kick, then Bend":"Потом Нога, потом Стихия",
+"Kick":"Нога",
+"Drops fast":"Быстро падает",
+"Defense":"Защита",
+"Hold Guard, or hold away":"Держи Блок или назад",
+"Guard":"Блок",
+"The thin bar fills as you block. Full means broken":"Тонкая шкала растёт от ударов. Полная: блок сломан",
+"Tap Guard in time":"Нажми Блок вовремя",
+"Stuns the attacker and returns shots":"Оглушает соперника и возвращает снаряды",
+"Throw, up close":"Бросок вплотную",
+"Beats guards. Hold away to throw behind you":"Пробивает блок. Держи назад, чтобы бросить за спину",
+"Throw when grabbed":"Бросок, когда схватили",
+"Be quick":"Нажимай быстро",
+"Double tap a side":"Дважды в сторону",
+"Dash":"Рывок",
+"PS5 controller":"Геймпад PS5",
+"Square, Triangle, Circle":"Квадрат, Треугольник, Круг",
+"Cross jumps":"Крестик: прыжок",
+"Guard, Throw, Surge, Dash":"Блок, Бросок, Всплеск, Рывок",
+"Press Create for the full guide":"Нажми Create, и откроется вся схема",
+"Buttons":"Кнопки",
+"Move":"Идти",
+"Up jumps, down crouches":"Вверх: прыжок, вниз: присесть",
+"Jump":"Прыжок",
+"Your element. Costs one diamond":"Твоя стихия. Тратит один ромб",
+"Hold it down":"Держи нажатой",
+"Toward your rival, or where you push the stick":"К сопернику или туда, куда наклонён стик",
+"Up close. Beats a guard":"Вплотную. Пробивает блок",
+"Surge":"Всплеск",
+"Your strongest attack, when the bar is full":"Самая сильная атака, когда шкала полна",
+"Bend with direction":"Стихия с направлением",
+"Push it up, down, left or right":"Наклони вверх, вниз, влево или вправо",
+"Click the right stick":"Нажми правый стик",
+"Click the left stick when Surge is full. From level 9":"Нажми левый стик, когда Всплеск полон. С уровня 9",
+"Pause":"Пауза",
+"This guide":"Эта схема",
+"In menus":"В меню",
+"Choose":"Выбрать",
+"Back":"Назад",
+"Scroll":"Листать",
+"Punch and kick":"Рука и нога",
+"Keep tapping while your hits land.":"Нажимай дальше, пока удары попадают.",
+"Fast and easy":"Быстро и просто",
+"Sends them flying":"Отбрасывает",
+"Hard on guards":"Бьёт по блоку",
+"Three kicks":"Три пинка",
+"Starts from a kick":"Начинается с ноги",
+"Throws them into the air":"Подбрасывает",
+"Two hits, then bend.":"Два удара, потом стихия.",
+"Into the air":"В воздух",
+"Launch":"Подброс",
+"Throws your rival up":"Подкидывает соперника",
+"Follow and hit":"Догнать и бить",
+"Keep holding up after the launch":"Держи вверх и после подброса",
+"Practice":"Практика",
+"Main menu, Training, Combos. It shows each combo, then you try it.":"Главное меню, Тренировка, Комбо. Игра покажет комбо, потом повтори сам.",
+"Or toward + Square":"Или вперёд + Квадрат",
+"Keeps rivals off you":"Держит соперника дальше",
+"Quick low hit":"Быстрый удар снизу",
+"Longest reach":"Самый длинный",
+"Goes under high hits":"Проходит под верхними ударами",
+"Drops fast from a jump":"Быстро падает из прыжка",
+"Defense and dash":"Защита и рывок",
+"Just before the hit lands. Stuns the attacker":"Прямо перед ударом. Оглушает соперника",
+"Push back":"Оттолкнуть",
+"Bend while you are blocking":"Стихия, пока держишь блок",
+"Break a throw":"Вырваться",
+"Tap it the moment you are grabbed":"Нажми сразу, как тебя схватили",
+"Or push the stick the same way twice":"Или дважды быстро толкни стик в одну сторону",
+"While you are getting up":"Пока встаёшь",
+"Learned on the climb":"Изучаются в восхождении",
+"Open from the start when two people play.":"Для двух игроков открыты сразу.",
+"Level #. Punch after a perfect guard":"Уровень #1. Рука после точного блока",
+"Level #. Dash while jumping":"Уровень #1. Рывок в прыжке",
+"Level #. While being hit. Costs half the bar":"Уровень #1. Пока тебя бьют. Стоит половину шкалы",
+"Level #. Seven seconds of free bending":"Уровень #1. Семь секунд бесплатной стихии",
+"Two controllers":"Два геймпада",
+"Player 1 presses any button. The game says Controller 1 connected.":"Игрок 1 нажимает любую кнопку. Появится «Геймпад 1 подключён».",
+"Player 2 presses any button on the other pad.":"Игрок 2 нажимает любую кнопку на втором.",
+"Choose Two players in the menu. Each player picks an element and a weapon with their own pad.":"Выберите «Два игрока». Каждый сам выбирает стихию и оружие своим геймпадом.",
+"One controller":"Один геймпад",
+"Player 1 uses the controller. Player 2 uses the touch buttons on the right.":"Игрок 1 играет геймпадом. Игрок 2 играет кнопками на экране справа.",
+"You take turns in this mode. Either controller works.":"Здесь вы играете по очереди. Подходит любой геймпад.",
+"Combos: # of # landed":"Комбо: выполнено #1 из #2",
+"hold up":"держи вверх",
+"Up +":"Вверх +",
+"Down +":"Вниз +",
+"Toward +":"Вперёд +",
+"Away +":"Назад +",
+"Everything is open for testing":"Открыто всё для проверки",
+"Sound: {}":"Звук: {1}",
+"Music: {}":"Музыка: {1}",
+"Reset progress":"Начать с нуля",
+"Start from zero?":"Начать с нуля?",
+"You lose your level, gear, coins, scrolls and records in Elemental Duel. This cannot be undone.":"Уровень, вещи, монеты, свитки и рекорды в этой игре исчезнут. Вернуть их нельзя.",
+"Delete my progress":"Стереть всё",
+"Keep my progress":"Не стирать",
+"Resume":"Продолжить",
+"Show me":"Показать",
+"Next combo":"Следующее комбо",
+"All combos":"Все комбо",
+"Change elements":"Сменить стихии",
+"Leave":"Выйти",
+"Landed":"Попал",
+"Watch:":"Смотри:",
+"Your turn":"Твой ход",
+"Good":"Хорошо",
+"Elemental Duel":"Дуэль стихий",
+"Elemental":"Дуэль",
+"Duel":"стихий",
+"One round each, stronger every time. Your wounds carry over, with a little rest between fights. Every second win earns a scroll.":"По одному раунду, соперники всё сильнее. Раны остаются, между боями ты немного отдыхаешь. Каждая вторая победа даёт свиток.",
+"Player 1":"Игрок 1",
+"Player 2":"Игрок 2",
+"Paused":"Пауза",
+"The lesson takes about three minutes. Combos shows each one, then lets you try it.":"Урок займёт около трёх минут. В «Комбо» игра покажет каждое, потом повторишь ты.",
+"on":"вкл",
+"off":"выкл",
+"Fast and close. Nothing slows them down":"Быстро и вблизи. Ничто не замедляет",
+"Health #%":"Здоровье #1%",
+"#% chance you win it.":"Шанс забрать #1%.",
+"Carries {}":"С собой: {1}",
+"{} bending":"Стихия: {1}",
+"{} finishers":"Финалы: {1}",
+"Bending":"Стихия",
+"Punches and kicks":"Удары",
+"Level #, power # for {}":"Уровень #1, сила #2: {1}",
+"Level #, power # ({} {})":"Уровень #1, сила #2 ({1} {2})",
+"{}: Toward + Punch":"{1}: Вперёд + Рука",
+"A rival in act #":"Соперник в главе #1",
+"or":"или",
+"Close":"Закрыть",
+"Buy: # coins, # short":"Купить: #1 [монета|монеты|монет], не хватает #2",
+"Upgrade to level #: # coins, # short":"Улучшить до уровня #1: #2 [монета|монеты|монет], не хватает #3",
+"Round #":"Раунд #1",
+"tap":"нажми",
+"toward":"вперёд",
+"away":"назад",
+"up":"вверх",
+"down":"вниз",
+"rival down":"соперник побеждён",
+"rivals down":"побеждено соперников",
+"Fast and close. Nothing slows them down. {}":"Быстро и вблизи. Ничто не замедляет. {1}",
+"Straight":"Прямой",
+"Escape":"Вырваться"});
+
+'use strict';
 // ---------- Elemental Duel: rules. No drawing here, so matches can be simulated without a screen. ----------
 // Units: 1 step = 1/60 s. x runs 0..W, y is height above the ground.
 const W = 1000, CHI = 3, ROUND = 60 * 60;
@@ -109,7 +1106,7 @@ const STRIKES = {
   // punches
   jab: mv({ t: 'P', name: 'Jab', hs: 22, st: 6, ac: 3, rc: 10, dmg: 4, r: 84, h: 124, hh: 12, kb: 2.6, lunge: 2.4, limb: 0,
     a: [-4, 78, 0, 20, 116, 18, 122, 24, 0, -32, 0, 0], b: [10, 77, 16, 88, 126, 14, 118, 34, 0, -34, 0, 0] }),
-  cross: mv({ t: 'P', name: 'Cross', hs: 25, st: 8, ac: 3, rc: 12, dmg: 5, r: 92, h: 122, kb: 2.6, lunge: 3.2, limb: 1,
+  cross: mv({ t: 'P', name: 'Straight', hs: 25, st: 8, ac: 3, rc: 12, dmg: 5, r: 92, h: 122, kb: 2.6, lunge: 3.2, limb: 1,
     a: [0, 75, 2, 34, 122, -14, 112, 30, 0, -34, 0, 0], b: [18, 73, 26, 22, 112, 96, 122, 40, 0, -38, 0, 0] }),
   hook: mv({ t: 'P', name: 'Hammer Hook', st: 11, ac: 4, rc: 20, dmg: 9, r: 88, h: 122, hh: 24, kb: 8, up: 5, kd: 1, stop: 10, pd: 20, lunge: 3.6, limb: 0,
     a: [-6, 74, -18, -26, 134, 20, 112, 28, 0, -34, 0, 0], b: [20, 72, 24, 82, 112, -30, 104, 44, 0, -36, 0, 0] }),
@@ -372,11 +1369,11 @@ class Sim {
   read(f, i, live) {
     if (!i || !live) i = { x: 0, y: 0 }; f.g = i.g ? 1 : 0;
     const x = Math.sign(i.x || 0), y = Math.sign(i.y || 0), away = -Math.sign(this.opp(f).x - f.x || f.dir);
-    for (const k of ['p', 'k', 'b', 'z', 't']) { if (i[k]) { f.buf[k] = 12; f.bx = x; f.by = y; if (k === 'z' && f.tech.brk && f.surge >= 50 && ['hit', 'tumble', 'broken'].includes(f.st) && f.hp > 0 && (f.st !== 'tumble' || f.jug > 1)) { f.surge -= 50; f.buf.z = 0; f.y = 0; f.vy = 0; f.jug = 0; f.post = Math.min(f.post, 50); f.inv = 14; const c = f.chi; this.opp(f).combo = 0; this.start(f, BENDS[f.el].r); f.chi = c; this.freeze = 8; this.emit('breakaway', { f }); } } else if (f.buf[k] > 0 && !this.freeze) f.buf[k]--; }
+    for (const k of ['p', 'k', 'b', 'z', 't']) { if (i[k]) { f.buf[k] = 12; f.bx = i.fx ?? (i.art && k === 'p' ? -away : x); f.by = i.fy ?? (i.art && k === 'p' ? 0 : y); if (k === 'z' && f.tech.brk && f.surge >= 50 && ['hit', 'tumble', 'broken'].includes(f.st) && f.hp > 0 && (f.st !== 'tumble' || f.jug > 1)) { f.surge -= 50; f.buf.z = 0; f.y = 0; f.vy = 0; f.jug = 0; f.post = Math.min(f.post, 50); f.inv = 14; const c = f.chi; this.opp(f).combo = 0; this.start(f, BENDS[f.el].r); f.chi = c; this.freeze = 8; this.emit('breakaway', { f }); } } else if (f.buf[k] > 0 && !this.freeze) f.buf[k]--; }
     f.back = f.g || (x !== 0 && x === away) ? f.back + 1 : 0;
     if (f.tap.t > 0) f.tap.t--;
     if (x && x !== f.px) { if (f.tap.t > 0 && f.tap.d === x) { f.wantDash = 6; f.dashD = x; f.tap.t = 0; } else f.tap = { d: x, t: 15 }; }
-    if (f.wantDash > 0) f.wantDash--;
+    if (i.d) { f.wantDash = 6; f.dashD = x || -away; } else if (f.wantDash > 0) f.wantDash--;
     f.jumpP = y > 0 && f.py <= 0 ? 7 : Math.max(0, (f.jumpP || 0) - 1);
     f.px = x; f.py = y; f.inX = f.g ? 0 : x; f.inY = y;
   }
@@ -1188,10 +2185,10 @@ function drawWorld(c, S, rigs, scene, V, tick) { // V: {w,h,ground,zoom}
   c.textAlign = 'center'; if (!V.off) for (const w of FX.words) { const q = w.a / 52, X = V.w / 2 + (w.x - cam.x) * cam.s, Y = Math.max(92, G - w.y * cam.s - w.a * .5); c.globalAlpha = Math.min(1, (1 - q) * 3); c.font = `700 ${w.s * (1 + Math.max(0, 6 - w.a) * .1)}px ${FONT}`; c.lineWidth = 4; c.strokeStyle = '#000a'; c.strokeText(w.t, X, Y); c.fillStyle = w.col; c.fillText(w.t, X, Y); } c.globalAlpha = 1;
   if (FX.flash > 0) { c.fillStyle = `rgba(255,255,255,${FX.flash * .55})`; c.fillRect(0, 0, V.w, V.h); }
 }
-function chips(c, steps, x, y, pos, el, ok) { // the buttons to press, lit as you land them
+function chips(c, steps, x, y, pos, el, ok, pad) { // the buttons to press, lit as you land them
   const list = steps.map(([k]) => k), A = { u: -Math.PI / 2, d: Math.PI / 2, f: 0, b: Math.PI }, W1 = k => k === 'J' ? 62 : k.length > 1 ? 58 : 36, gap = 8; let X = x - (list.reduce((a, k) => a + W1(k) + gap, -gap)) / 2;
   list.forEach((k, i) => { const w = W1(k), done = i < pos || ok, on = i === pos && !ok, B = k.slice(-1), C = COL[el]; c.globalAlpha = done || on ? 1 : .8; c.fillStyle = done ? '#9ff0b8' : on ? '#fff' : '#0b0f18e6'; c.fillRect(X, y, w, 34); c.strokeStyle = B === 'B' ? C.c : B === 'K' ? '#ffb3a0' : '#ffffff99'; c.lineWidth = on ? 3 : 1.6; c.strokeRect(X, y, w, 34); const ink = done || on ? '#0b0f18' : '#fff'; c.fillStyle = c.strokeStyle = ink; c.textAlign = 'center'; c.font = `700 17px ${FONT}`; let cx = X + w / 2; const arrow = (ax, r) => { c.save(); c.translate(ax, y + 17); c.rotate(r); c.lineWidth = 2.6; c.lineCap = 'round'; c.beginPath(); c.moveTo(-6, 0); c.lineTo(6, 0); c.moveTo(1, -5); c.lineTo(6, 0); c.lineTo(1, 5); c.stroke(); c.restore(); };
-    if (k === 'J') { c.font = `600 13px ${FONT}`; c.fillText('Hold', X + 21, y + 22); arrow(X + 48, -Math.PI / 2); } else { if (k.length > 1) { arrow(X + 17, A[k[0]]); cx = X + 41; } c.fillText(B, cx, y + 23); } X += w + gap; }); c.globalAlpha = 1;
+    if (k === 'J') { c.font = `600 13px ${FONT}`; c.fillText('Hold', X + 21, y + 22); arrow(X + 48, -Math.PI / 2); } else { if (k.length > 1) { arrow(X + 17, A[k[0]]); cx = X + 41; } if (pad) { c.lineWidth = 2.6; c.lineJoin = 'round'; c.beginPath(); const Y = y + 17; if (B === 'P') c.rect(cx - 7, Y - 7, 14, 14); else if (B === 'K') { c.moveTo(cx, Y - 8); c.lineTo(cx + 8, Y + 6); c.lineTo(cx - 8, Y + 6); c.closePath(); } else c.arc(cx, Y, 7.5, 0, 7); c.stroke(); } else c.fillText(B, cx, y + 23); } X += w + gap; }); c.globalAlpha = 1;
 }
 const FONT = '"Avenir Next Condensed","Arial Narrow","Helvetica Neue",sans-serif', TITLE = 'Optima,Candara,"Noto Sans",sans-serif';
 const GLYPH = { // simple marks, distinct by shape as well as color
@@ -1251,6 +2248,117 @@ const SND = {
       const pat = [0, 9, 2, 9, 9, 4, 9, 3, 9, 2, 9, 5, 9, 4, 1, 9][(s + bar * 3) % 16]; if (pat < 9 && (fight ? bar % 4 > 0 : s % 2 === 0)) { this.tone(t, .55, nt(pat), nt(pat) * .997, .14, 'triangle', o); this.tone(t, .2, nt(pat) * 2, nt(pat) * 2, .04, 'sine', o); } if (s === 0 && bar % 2 === 0) { this.tone(t, sp * 30, root, root, .11, 'triangle', o); this.tone(t, sp * 30, root * 1.5, root * 1.5, .05, 'sine', o); } this.next += sp; }
   }
 };
+
+'use strict';
+// Controller guide shared by every game that reads a controller. Source: games-src/shared/padguide.js; each build gets a copy.
+// PadGuide.setup({ game, host, inset, rot, theme, pages, who }) once, then PadGuide.open(). While PadGuide.busy() is true the game must ignore controllers.
+// A row is [keys, action, note]. In keys: X O S T L1 R1 L2 R2 L3 R3 LS RS DP DU DD DL DR OP CR are drawn as buttons, '>' means "then", anything else is plain text (_ for a space).
+const PadGuide = (() => {
+  const IDX = ['X', 'O', 'S', 'T', 'L1', 'R1', 'L2', 'R2', 'CR', 'OP', 'L3', 'R3', 'DU', 'DD', 'DL', 'DR'];
+  const NAME = { X: 'Cross', O: 'Circle', S: 'Square', T: 'Triangle', L1: 'L1', R1: 'R1', L2: 'L2', R2: 'R2', CR: 'Create', OP: 'Options', L3: 'L3 (click the left stick)', R3: 'R3 (click the right stick)', DU: 'Up', DD: 'Down', DL: 'Left', DR: 'Right', LS: 'Left stick', RS: 'Right stick', DP: 'Direction pad' };
+  const FACE = { X: ['#8db8ff', 'M-5-5 5 5M5-5-5 5'], O: ['#ff8a8a', 'M-6 0a6 6 0 1 0 12 0a6 6 0 1 0-12 0'], S: ['#f0a6e4', 'M-5-5H5V5H-5Z'], T: ['#6fe0ba', 'M0-6.500 6.200 4.800H-6.200Z'] };
+  const ARM = { DU: 'M-3-3V-9H3V-3L0 0Z', DD: 'M-3 3V9H3V3L0 0Z', DL: 'M-3-3H-9V3H-3L0 0Z', DR: 'M3-3H9V3H3L0 0Z' };
+  const MENU = 'M-5-4H5M-5 0H5M-5 4H5', RAYS = 'M0-6V-1M-6-4-3 1M6-4 3 1';
+  const svg = (w, b) => `<svg viewBox="${-w / 2} -13 ${w} 26" width="${w}" height="26" aria-hidden="true">${b}</svg>`, dark = '#262a33';
+  function key(t) {
+    let s = ''; if (FACE[t]) s = svg(26, `<circle r="12.500" fill="${dark}"/><path d="${FACE[t][1]}" fill="none" stroke="${FACE[t][0]}" stroke-width="2.400" stroke-linejoin="round" stroke-linecap="round"/>`);
+    else if (t === 'LS' || t === 'RS' || t === 'L3' || t === 'R3') s = svg(28, `<circle r="12.500" fill="${dark}"/><circle r="8.500" fill="none" stroke="#fff" stroke-width="1.500"/><text y="4" text-anchor="middle" fill="#fff" font-size="${t[1] === 'S' ? 11 : 9.5}" font-weight="700" font-family="system-ui,sans-serif">${t[1] === 'S' ? t[0] : t}</text>`);
+    else if (t === 'DP' || ARM[t]) s = svg(26, `<circle r="12.500" fill="${dark}"/>${Object.keys(ARM).map(k => `<path d="${ARM[k]}" fill="${t === 'DP' || t === k ? '#fff' : '#646b7a'}" stroke="${dark}" stroke-width=".8"/>`).join('')}`);
+    else if (t === 'OP' || t === 'CR') s = svg(22, `<rect x="-10" y="-12.500" width="20" height="25" rx="9" fill="${dark}"/><path d="${t === 'OP' ? MENU : RAYS}" stroke="#fff" stroke-width="1.800" stroke-linecap="round" fill="none"/>`);
+    else if (/^[LR][12]$/.test(t)) s = svg(34, `<rect x="-16.500" y="-11.500" width="33" height="23" rx="7" fill="${dark}"/><text y="4.500" text-anchor="middle" fill="#fff" font-size="13" font-weight="700" font-family="system-ui,sans-serif">${t}</text>`);
+    return s && `<span class="pgk" data-k="${t}" role="img" aria-label="${NAME[t]}">${s}</span>`;
+  }
+  const toks = s => s.split(' ').filter(Boolean), keys = s => toks(s).map(t => key(t) || `<span class="pgw">${L_(t === '>' ? 'then' : t.replace(/_/g, ' '))}</span>`).join('');
+  const L_ = s => window.Lang ? Lang.t(s) : s, inline = s => L_(s).replace(/\[(\w+)\]/g, (m, t) => key(t) || m); // [X] inside a sentence draws the button
+  const DRAW = () => {
+    const face = (t, x, y) => `<g class="pgb" data-b="${t}" transform="translate(${x} ${y})"><circle r="12.500"/><path d="${FACE[t][1]}" fill="none" stroke="${FACE[t][0]}" stroke-width="2.200" stroke-linejoin="round" stroke-linecap="round"/></g>`;
+    const sh = (t, x, y, w, h) => `<g class="pgb" data-b="${t}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8"/><text x="${x + w / 2}" y="${y + h / 2 + 4.5}">${t}</text></g>`, stick = (t, x) => `<g class="pgb" data-b="${t}" transform="translate(${x} 128)"><circle r="23"/><g class="pgs" data-s="${t}"><circle r="15.500" fill="none" stroke="#8b93a5" stroke-width="2"/><text y="4.500">${t === 'L3' ? 'L' : 'R'}</text></g></g>`;
+    return `<svg class="pgpad" viewBox="0 0 360 232" aria-hidden="true">${sh('L2', 52, 4, 62, 24)}${sh('R2', 246, 4, 62, 24)}${sh('L1', 46, 31, 74, 17)}${sh('R1', 240, 31, 74, 17)}
+      <path d="M62 50C38 54 26 84 16 132C6 178 10 224 36 226C60 228 72 196 92 178C106 166 122 164 180 164C238 164 254 166 268 178C288 196 300 228 324 226C350 224 354 178 344 132C334 84 322 54 298 50C270 45 250 52 236 52H124C110 52 90 45 62 50Z" fill="#eef0f4" stroke="#aab1bf" stroke-width="1.500"/><path d="M126 52H234L226 100C224 108 220 110 214 110H146C140 110 136 108 134 100Z" fill="#dfe3ea" stroke="#aab1bf" stroke-width="1.500"/>
+      <g class="pgb" data-b="CR" transform="translate(114 70)"><rect x="-6" y="-11" width="12" height="22" rx="6"/><path d="${RAYS}" transform="scale(.7)" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none"/></g><g class="pgb" data-b="OP" transform="translate(246 70)"><rect x="-6" y="-11" width="12" height="22" rx="6"/><path d="${MENU}" transform="scale(.7)" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none"/></g>
+      <g transform="translate(73 94) scale(2.300)">${Object.keys(ARM).map(k => `<path class="pgb" data-b="${k}" d="${ARM[k]}" stroke="#eef0f4" stroke-width="1"/>`).join('')}</g>${face('T', 287, 69)}${face('X', 287, 119)}${face('S', 262, 94)}${face('O', 312, 94)}${stick('L3', 128)}${stick('R3', 232)}<circle cx="180" cy="134" r="8" fill="#c9ced8"/><text x="180" y="137.500" style="font-size:8px;fill:#4a5160">PS</text></svg>`;
+  };
+  const CONNECT = ['Connect', [
+    { h: 'First time', steps: ['Turn the controller off: hold the PS button until its lights go out.', 'Hold [CR] Create and the PS button together until the light bar flashes. Create is the small button left of the touchpad.', 'On the iPhone, open Settings, then Bluetooth. Tap DualSense Wireless Controller.', 'Come back to the game and press any button.'] },
+    { h: 'On the plane', steps: ['Turn on airplane mode.', 'If Bluetooth went off, turn it on again in Settings.', 'Press the PS button once to wake the controller.'] },
+    { h: 'Good to know', p: ['Pair at home and charge the controller before you leave.', 'In a game, leave the PS button alone. The iPhone may use it for itself.', 'Not reacting? Press any button once more. The game only sees a controller after a press.', 'To use it with your PS5 again, plug it into the console with a USB cable and press PS.'] }]];
+  const CSS = `.pg{position:absolute;inset:0;z-index:80;display:flex;flex-direction:column;background:var(--pgbg);color:var(--pgink);font:500 16px/1.3 var(--pgfont);text-align:left;touch-action:none;-webkit-user-select:none;user-select:none;padding:var(--pgi)}.pg *{box-sizing:border-box;touch-action:none}
+.pg button{all:unset;box-sizing:border-box;cursor:pointer;touch-action:none}.pgtop{display:flex;align-items:center;gap:10px;padding:6px 0 8px;flex:none}.pgtop h2{all:unset;flex:1;font:700 26px/1 var(--pghead);white-space:nowrap}.pg .pgx{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:22px;background:var(--pgcard);font-weight:700}
+.pgtabs{display:flex;gap:4px;align-items:center;flex:none;margin-bottom:10px}.pg .pgtabs button{flex:1;min-height:44px;display:flex;align-items:center;justify-content:center;text-align:center;border-radius:10px;background:var(--pgcard);font-weight:700;font-size:15px;line-height:1.05;padding:0 6px}.pg .pgtabs button.on{background:var(--pgink);color:var(--pgbg)}
+.pgbody{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px}.pgleft{flex:none;display:flex;flex-direction:column;align-items:center;gap:6px}.pgpad{width:100%;max-width:330px;display:block}.pgpad text{font:700 11px system-ui,sans-serif;fill:#fff;text-anchor:middle}.pgb{fill:#3a404d}.pgb text{fill:#fff}.pgb.on{fill:var(--pghot)}
+.pgsay{width:100%;min-height:58px;border-radius:12px;background:var(--pgcard);padding:8px 14px;text-align:center;display:flex;flex-direction:column;justify-content:center}.pgsay b{font-size:18px}.pgsay span{font-size:14px;opacity:.85}.pgscroll{flex:1;min-height:0;overflow:hidden;-webkit-mask:linear-gradient(#000 calc(100% - 26px),transparent);mask:linear-gradient(#000 calc(100% - 26px),transparent);padding-bottom:26px}
+.pg h3{all:unset;display:block;font:700 19px/1.1 var(--pghead);margin:16px 0 4px}.pg h3:first-child{margin-top:0}.pgr{display:grid;grid-template-columns:var(--pgc,118px) 1fr;gap:12px;align-items:center;padding:6px 8px;margin:0 -8px;border-radius:9px;min-height:40px;border-bottom:1px solid var(--pgline)}.pgr.on{background:var(--pghot);color:#fff}.pgr>div:first-child{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.pgr b{display:block;font-weight:700}.pgr small{display:block;font-size:14px;line-height:1.25;opacity:.85}
+.pgk{display:inline-flex;vertical-align:middle}.pgk svg{display:block}.pgw{font-size:14px;font-weight:600}.pgn{margin:4px 0;opacity:.9}.pg ol{margin:2px 0;padding:0;list-style:none;counter-reset:a}.pg li{counter-increment:a;display:grid;grid-template-columns:28px 1fr;padding:5px 0}.pg li:before{content:counter(a);font-weight:700}
+.pg.wide .pgbody.two{flex-direction:row;gap:26px}.pg.wide .two .pgleft{width:40%}.pg.wide .pgtop{padding:0 0 6px}.pg.wide .pgtabs{flex:none;margin:0}.pg.wide .pgtabs button{padding:0 14px}.pg.wide .pgcols{columns:2;column-gap:30px}.pg.wide .pgcols>section{break-inside:avoid;padding-bottom:12px}
+.pgask{background:rgba(0,0,0,.6)!important;align-items:center;justify-content:center;padding:20px!important;z-index:90}.pgask>div{background:var(--pgbg);border-radius:16px;padding:22px 20px;width:100%;max-width:400px;display:flex;flex-direction:column;gap:12px}.pgask h2{all:unset;font:700 25px/1.1 var(--pghead)}.pgask p{margin:0}.pg.pgask button{min-height:50px;border-radius:12px;background:var(--pgcard);text-align:center;font-weight:700;padding:8px 14px}.pg.pgask [data-yes]{background:#b3261e;color:#fff}.pg.pgask .pgsel{outline:3px solid var(--pghot);outline-offset:2px}
+.pgpill{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%);z-index:79;display:flex;gap:8px;align-items:center;white-space:nowrap;background:#14161c;color:#fff;font:600 15px/1 system-ui,sans-serif;padding:8px 14px;border-radius:22px;pointer-events:none;transition:opacity .4s}`;
+  let C = null, root = null, page = 0, wait = false, was = {}, raf = 0, sc = null, drag = null, dragged = false, stickOff = 0;
+  const pads = () => { try { return [...navigator.getGamepads()].filter(g => g && g.connected !== false); } catch (e) { return []; } }, down = (g, i) => !!(g.buttons[i] && (g.buttons[i].pressed || g.buttons[i].value > .4));
+  const mem = v => { const k = C.game + '.padguide'; try { if (v === undefined) return +localStorage.getItem(k) || 0; localStorage.setItem(k, v); } catch (e) { return 9; } };
+  const host = () => typeof C.host === 'function' ? C.host() : C.host || document.body, list = () => C.pages().concat([CONNECT]);
+  const css = () => { if (document.getElementById('pgcss')) return; const s = document.createElement('style'); s.id = 'pgcss'; s.textContent = CSS; document.head.append(s); };
+  const row = r => `<div class="pgr" data-t="${toks(r[0]).filter(t => NAME[t]).join(' ')}"><div>${keys(r[0])}</div><div><b>${L_(r[1])}</b>${r[2] ? `<small>${inline(r[2])}</small>` : ''}</div></div>`;
+  const sect = s => `<section${s.w ? ` style="--pgc:${s.w}px"` : ''}>${s.h ? `<h3>${L_(s.h)}</h3>` : ''}${(s.p || []).map(t => `<p class="pgn" style="margin-top:4px">${inline(t)}</p>`).join('')}${s.steps ? `<ol>${s.steps.map(t => `<li><span>${inline(t)}</span></li>`).join('')}</ol>` : ''}${(s.rows || []).map(row).join('')}</section>`;
+  function render() {
+    const L = list(); page = (page + L.length) % L.length; const [, S] = L[page], first = page === 0, wide = host().clientWidth > host().clientHeight; root.classList.toggle('wide', wide);
+    const tabs = `<div class="pgtabs">${L.map((q, i) => `<button data-pg="${i}" class="${i === page ? 'on' : ''}">${q[0]}</button>`).join('')}${key('CR')}</div>`;
+    root.innerHTML = `<div class="pgtop"><h2>${wide ? 'Controller' : 'PS5 controller'}</h2>${wide ? tabs : ''}<button class="pgx" data-pg="x">${key('OP')}Close</button></div>${wide ? '' : tabs}<div class="pgbody ${first ? 'two' : ''}">${first ? `<div class="pgleft">${DRAW()}<div class="pgsay" role="status"></div></div>` : ''}<div class="pgscroll"><div class="${first ? '' : 'pgcols'}">${S.map(sect).join('')}</div></div></div>`;
+    sc = root.querySelector('.pgscroll'); if (first) say();
+  }
+  function say(t, g) {
+    const e = root.querySelector('.pgsay'); if (!e) return; if (!t) { e.innerHTML = pads().length ? '<b>Press any button</b><span>It lights up and shows what it does</span>' : '<b>No controller yet</b><span>Press any button on it, or open the Connect page</span>'; return; }
+    const r = [...root.querySelectorAll('.pgr')].filter(q => q.dataset.t.split(' ').includes(t)); root.querySelectorAll('.pgr.on').forEach(q => q.classList.remove('on')); const who = C.who && g ? C.who(g.index) : ''; let q = r.find(q => q.dataset.t.split(' ').length === 1) || r[0]; if (!q && t[0] === 'D') q = [...root.querySelectorAll('.pgr')].find(q => q.dataset.t.split(' ').includes('DP'));
+    e.innerHTML = `<b>${q ? q.querySelector('b').textContent : 'Not used in this game'}</b><span>${who ? who + ': ' : ''}${NAME[t]}</span>`; if (q) { q.classList.add('on'); const a = q.offsetTop - sc.offsetTop; if (a < sc.scrollTop) sc.scrollTop = a; else if (a + q.offsetHeight > sc.scrollTop + sc.clientHeight - 30) sc.scrollTop = a + q.offsetHeight - sc.clientHeight + 30; }
+  }
+  function tick() {
+    if (!root) return; raf = requestAnimationFrame(tick); const P = pads(), lit = {}; let any = false;
+    for (const g of P) {
+      const w = was[g.index], now = IDX.map((_, i) => down(g, i)); was[g.index] = now; const hit = i => w ? now[i] && !w[i] : now[i]; now.forEach((v, i) => { if (v) { lit[IDX[i]] = 1; any = true; } });
+      if (!wait) { if (hit(9)) return close(); if (hit(8)) { page++; render(); continue; } if (hit(1) && page) return close(); if (!page) for (let i = 0; i < 16; i++) if (hit(i)) say(IDX[i], g); }
+      const y = g.axes[1] || 0, y2 = g.axes[3] || 0, m = Math.abs(y) > Math.abs(y2) ? y : y2; if (Math.abs(m) > .3) sc.scrollTop += m * 11; else if (page && (now[12] || now[13])) sc.scrollTop += now[13] ? 9 : -9;
+      root.querySelectorAll('.pgs').forEach(e => { const a = e.dataset.s === 'L3' ? 0 : 2; e.setAttribute('transform', `translate(${((g.axes[a] || 0) * 7).toFixed(1)} ${((g.axes[a + 1] || 0) * 7).toFixed(1)})`); }); for (const [t, a] of [['LS', 0], ['RS', 2]]) { const on = Math.hypot(g.axes[a] || 0, g.axes[a + 1] || 0) > .6, k = g.index + t; if (on && !was[k] && !page) say(t, g); was[k] = on; }
+    }
+    if (wait && !any) wait = false; root.querySelectorAll('.pgb').forEach(e => e.classList.toggle('on', !!lit[e.dataset.b])); if (!page && P.length !== stickOff) { stickOff = P.length; say(); }
+  }
+  function open(p = 0) {
+    if (root || q || !C) return; mem(9); page = p; const H = host(), T = C.theme; root = document.createElement('div'); root.className = 'pg'; if (H === document.body) root.style.position = 'fixed';
+    for (const k in T) root.style.setProperty('--pg' + k, T[k]); root.style.setProperty('--pgi', C.inset || 'max(12px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))');
+    css();
+    // the finger scrolls the page here, because the browser scrolls the wrong way when the whole game is turned sideways
+    const along = e => C.rot && C.rot() ? -e.clientX : e.clientY; root.addEventListener('pointerdown', e => { dragged = false; drag = { y: along(e) }; }); root.addEventListener('pointermove', e => { if (!drag) return; const y = along(e), d = drag.y - y; if (!dragged && Math.abs(d) < 7) return; dragged = true; sc.scrollTop += d; drag.y = y; });
+    for (const n of ['pointerup', 'pointercancel']) root.addEventListener(n, () => { drag = null; }); for (const n of ['pointerdown', 'pointermove', 'pointerup', 'touchstart', 'touchmove', 'touchend', 'mousedown', 'keydown']) root.addEventListener(n, e => e.stopPropagation());
+    root.addEventListener('wheel', e => { sc.scrollTop += e.deltaY; e.stopPropagation(); }, { passive: true }); root.addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('[data-pg]'); if (!b || dragged) return; if (b.dataset.pg === 'x') return close(); page = +b.dataset.pg; render(); });
+    was = {}; stickOff = pads().length; wait = true; H.append(root); render(); hide(); cancelAnimationFrame(raf); raf = requestAnimationFrame(tick);
+  }
+  function close() { if (!root) return; root.remove(); root = sc = drag = null; cancelAnimationFrame(raf); wait = true; }
+  // true while the guide is open, and after it until every button is let go, so the closing press does nothing in the game
+  function busy() { if (root || q) return true; if (wait && pads().some(g => IDX.some((_, i) => down(g, i)))) return true; wait = false; return false; }
+  // A yes or no question that works by touch and by controller. The safe answer is chosen first.
+  let q = null; function ask({ title, text, yes, no, onYes }) {
+    if (q || root) return; css(); const H = host(), e = document.createElement('div'); e.className = 'pg pgask'; if (H === document.body) e.style.position = 'fixed'; for (const k in C.theme) e.style.setProperty('--pg' + k, C.theme[k]);
+    e.innerHTML = `<div><h2>${title}</h2><p>${text}</p><button data-no class="pgsel">${no}</button><button data-yes>${yes}</button></div>`; for (const n of ['pointerdown', 'pointermove', 'pointerup', 'touchstart', 'touchmove', 'touchend', 'mousedown', 'keydown']) e.addEventListener(n, v => v.stopPropagation());
+    const end = ok => { e.remove(); q = null; wait = true; if (ok) onYes(); }; e.addEventListener('click', v => { v.stopPropagation(); if (v.target.closest('[data-yes]')) end(true); else if (v.target.closest('[data-no]')) end(false); }); H.append(e); q = e; wait = true; was = {}; let ax = {};
+    const step = () => { if (q !== e) return; requestAnimationFrame(step); let any = false; for (const g of pads()) { const w = was[g.index] || [], now = IDX.map((_, i) => down(g, i)); was[g.index] = now; const y = Math.abs(g.axes[1] || 0) > .5; any = any || now.some(Boolean); if (!wait) { if (now[12] && !w[12] || now[13] && !w[13] || y && !ax[g.index]) e.querySelectorAll('button').forEach(b => b.classList.toggle('pgsel')); if (now[1] && !w[1]) return end(false); if (now[0] && !w[0]) return end(e.querySelector('.pgsel').hasAttribute('data-yes')); } ax[g.index] = y; } if (wait && !any) wait = false; }; requestAnimationFrame(step);
+  }
+  // Moves through any menu with a controller: stick or direction pad picks the nearest control, X presses it, sliders move left and right, the right stick scrolls.
+  const nav = { was: {}, at: {} }; function menu(box, o = {}) {
+    if (busy()) return; const now0 = performance.now(), sel = o.cls || 'sel'; for (const g of pads()) {
+      const w = nav.was[g.index], b = IDX.map((_, i) => down(g, i)), ax = g.axes[0] || 0, ay = g.axes[1] || 0, m = Math.hypot(ax, ay); nav.was[g.index] = b; const hit = i => w && b[i] && !w[i];
+      const d = m > .55 ? (Math.abs(ax) > Math.abs(ay) ? [Math.sign(ax), 0] : [0, Math.sign(ay)]) : b[12] ? [0, -1] : b[13] ? [0, 1] : b[14] ? [-1, 0] : b[15] ? [1, 0] : null, a = nav.at[g.index] || (nav.at[g.index] = { t: 0 }), fresh = d && (!a.d || now0 > a.t); if (d && !a.d) a.t = now0 + 380; else if (fresh) a.t = now0 + 130; a.d = d;
+      const L = [...box.querySelectorAll('button,input[type=range]')].filter(e => !e.disabled && !e.hidden && e.getClientRects().length), rs = g.axes[3] || 0, scr = o.scroll || box; if (Math.abs(rs) > .25) scr.scrollTop += rs * 14; if (!L.length) { if (hit(1) && o.back) o.back(); continue; }
+      let cur = box.querySelector('.' + sel); if (!L.includes(cur)) { if (cur) cur.classList.remove(sel); cur = null; } const pick = e => { if (cur) cur.classList.remove(sel); e.classList.add(sel); cur = e; e.scrollIntoView({ block: 'nearest', inline: 'nearest' }); if (o.sound) o.sound(); };
+      if (fresh) { if (!cur) pick(o.first && L.find(e => e.matches(o.first)) || L[0]); else if (cur.type === 'range' && d[0]) { cur.value = +cur.value + d[0] * (cur.max - cur.min) / 10; cur.dispatchEvent(new Event('input', { bubbles: true })); } else {
+        const c = cur.getBoundingClientRect(); let best = null, bs = 1e9; for (const e of L) { if (e === cur) continue; const r = e.getBoundingClientRect(), gap = d[0] ? (d[0] > 0 ? r.left - c.right : c.left - r.right) : d[1] > 0 ? r.top - c.bottom : c.top - r.bottom; if (gap < -8) continue; const off = d[0] ? Math.max(0, r.top - c.bottom, c.top - r.bottom) + Math.abs(r.top + r.height / 2 - c.top - c.height / 2) * .2 : Math.max(0, r.left - c.right, c.left - r.right) + Math.abs(r.left + r.width / 2 - c.left - c.width / 2) * .2, s = Math.max(0, gap) + off * 2.4; if (s < bs) { bs = s; best = e; } }
+        if (best) pick(best); else if (d[1]) scr.scrollTop += d[1] * 90; } }
+      if (hit(0)) { if (cur) return cur.click(); pick(o.first && L.find(e => e.matches(o.first)) || L[0]); } else if (hit(1) && o.back) return o.back(); else if (hit(9) && o.menu) return o.menu(); else if (hit(8)) return open();
+    }
+  }
+  let pill = null; const hide = () => { if (pill) pill.remove(); pill = null; };
+  function hint() { const n = mem(); if (n >= 3 || root || pill) return; mem(n + 1); css(); const e = pill = document.createElement('div'); e.className = 'pgpill'; e.innerHTML = `${key('CR')}Create shows what every button does`; if (host() === document.body) e.style.position = 'fixed'; host().append(e); setTimeout(() => { e.style.opacity = 0; }, 6000); setTimeout(() => { if (pill === e) hide(); }, 6500); }
+  addEventListener('resize', () => { if (root) setTimeout(() => root && render(), 60); });
+  return { setup(c) { C = c; }, open, close, busy, hint, ask, menu, get on() { return !!root; } };
+})();
+window.PadGuide = PadGuide;
 
 // ---------- Game, menus, saves and controls ----------
 const $ = s => document.querySelector(s), ELS = ['water', 'earth', 'fire', 'air'], CAP = { water: 'Water', earth: 'Earth', fire: 'Fire', air: 'Air' };
@@ -1316,14 +2424,17 @@ document.addEventListener('touchmove', e => { if (!e.target.closest || !e.target
 // Controllers: first pad to press a button is player 1, the next is player 2
 const pads = [-1, -1], padUsed = [false, false], padPrev = {}; let menuRep = 0;
 function readPads() {
+  if (PadGuide.busy()) return [blank(), blank()];
   const list = navigator.getGamepads ? [...navigator.getGamepads()] : [], out = [blank(), blank()];
   for (const g of list) {
     if (!g || !g.connected) continue; const b = i => !!(g.buttons[i] && (g.buttons[i].pressed || g.buttons[i].value > .4)), prev = padPrev[g.index] || {}, now = {}; for (let i = 0; i < 16; i++) now[i] = b(i); const hit = i => now[i] && !prev[i]; padPrev[g.index] = now;
-    let p = pads.indexOf(g.index); if (p < 0) { if (Object.values(now).some(Boolean)) { p = pads.indexOf(-1); if (p >= 0) { pads[p] = g.index; toast(`Controller ${p + 1} connected`); } } if (p < 0) continue; }
-    const ax = g.axes[0] || 0, ay = g.axes[1] || 0, x = now[14] ? -1 : now[15] ? 1 : Math.abs(ax) > .35 ? Math.sign(ax) : 0, y = now[12] ? 1 : now[13] ? -1 : Math.abs(ay) > .5 ? -Math.sign(ay) : 0;
+    let p = pads.indexOf(g.index); if (p < 0) { if (Object.values(now).some(Boolean)) { p = pads.indexOf(-1); if (p >= 0) { pads[p] = g.index; toast(`Controller ${p + 1} connected`); PadGuide.hint(); } } if (p < 0) continue; }
+    const ax = g.axes[0] || 0, ay = g.axes[1] || 0, rx = g.axes[2] || 0, ry = g.axes[3] || 0, rs = now.rs = Math.hypot(rx, ry) > .6, x = now[14] ? -1 : now[15] ? 1 : Math.abs(ax) > .35 ? Math.sign(ax) : 0, y = now[12] ? 1 : now[13] ? -1 : Math.abs(ay) > .5 ? -Math.sign(ay) : 0;
+    if (hit(8)) { padGuide(); return [blank(), blank()]; }
     if (x || y || Object.values(now).some(Boolean)) padUsed[G && G.mode !== 'versus' ? 0 : p] = true;
-    if (screen === 'fight' && !paused && G) { const q = G.mode === 'versus' ? p : 0, o = out[q]; if (x) o.x = x; if (y) o.y = y; if (now[0]) o.y = 1; if (now[4] || now[6]) o.g = 1; if (hit(2)) edge[q].p = 1; if (hit(3)) edge[q].k = 1; if (hit(1)) edge[q].b = 1; if (hit(5)) edge[q].z = 1; if (hit(7)) edge[q].t = 1; if (hit(9)) pause(); }
+    if (screen === 'fight' && !paused && G) { const q = G.mode === 'versus' ? p : 0, o = out[q]; if (x) o.x = x; if (y) o.y = y; if (now[0]) o.y = 1; if (now[4]) o.g = 1; if (hit(6)) edge[q].d = 1; if (hit(11)) { edge[q].p = 1; edge[q].art = 1; } if (hit(10)) { edge[q].z = 1; edge[q].fx = 0; edge[q].fy = -1; } if (rs && !prev.rs) { edge[q].b = 1; edge[q].fx = Math.abs(rx) > Math.abs(ry) ? Math.sign(rx) : 0; edge[q].fy = Math.abs(ry) >= Math.abs(rx) ? -Math.sign(ry) : 0; } if (hit(2)) edge[q].p = 1; if (hit(3)) edge[q].k = 1; if (hit(1)) edge[q].b = 1; if (hit(5)) edge[q].z = 1; if (hit(7)) edge[q].t = 1; if (hit(9)) pause(); }
     else menuPad(p, x, y, hit, prev.x !== x || prev.y !== y || tick - (prev.at || 0) > 14, now, g.index);
+    if (screen !== 'fight' && Math.abs(ry) > .25) { const sc = document.querySelector('.scr.on .scroll'); if (sc) sc.scrollTop += ry * 14; }
     now.x = x; now.y = y; if (!now.at) now.at = prev.at || 0;
   } return out;
 }
@@ -1339,7 +2450,7 @@ function menuPad(p, x, y, hit, fresh, now) {
 const pos = b => { const r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2; return rot ? { x: y, y: innerWidth - x } : { x, y }; };
 const KM = [{ x1: 'KeyD', x0: 'KeyA', up: 'KeyW', dn: 'KeyS', p: 'KeyF', k: 'KeyG', b: 'KeyH', g: 'KeyR', t: 'KeyT', z: 'KeyY' }, { x1: 'ArrowRight', x0: 'ArrowLeft', up: 'ArrowUp', dn: 'ArrowDown', p: 'KeyJ', k: 'KeyK', b: 'KeyL', g: 'KeyU', t: 'KeyI', z: 'KeyO' }];
 addEventListener('keydown', e => { if (e.repeat) return; keys[e.code] = 1; SND.init(); if (e.code === 'Escape' && screen === 'fight') paused ? resume() : pause(); KM.forEach((m, p) => { for (const k of ['p', 'k', 'b', 'z', 't']) if (e.code === m[k]) edge[p][k] = 1; }); }); addEventListener('keyup', e => { keys[e.code] = 0; });
-function inputs(P2) { return [0, 1].map(p => { const t = touch[p], k = KM[p], g = P2[p], e = edge[p], i = { x: t.x || g.x || (keys[k.x1] ? 1 : 0) - (keys[k.x0] ? 1 : 0), y: t.y || g.y || (keys[k.up] ? 1 : 0) - (keys[k.dn] ? 1 : 0), p: e.p, k: e.k, b: e.b, z: e.z, t: e.t, g: t.g || g.g || (keys[k.g] ? 1 : 0) }; edge[p] = blank(); return i; }); }
+function inputs(P2) { return [0, 1].map(p => { const t = touch[p], k = KM[p], g = P2[p], e = edge[p], i = { x: t.x || g.x || (keys[k.x1] ? 1 : 0) - (keys[k.x0] ? 1 : 0), y: t.y || g.y || (keys[k.up] ? 1 : 0) - (keys[k.dn] ? 1 : 0), p: e.p, k: e.k, b: e.b, z: e.z, t: e.t, d: e.d, art: e.art, fx: e.fx, fy: e.fy, g: t.g || g.g || (keys[k.g] ? 1 : 0) }; edge[p] = blank(); return i; }); }
 
 // ---------- Matches ----------
 function begin(o) { G = Object.assign({ rigs: [new Rig(), new Rig()], acc: 0, over: 0 }, o); G.S = new Sim(o.a, o.b, { need: o.need || 2, seed: Date.now() % 1e6, startHp: o.startHp, untimed: o.untimed, arena: o.arena }); G.brain = o.level !== undefined ? new Brain(o.level, Date.now() % 99991, o.style) : null; hudS[0].hp = hudS[1].hp = 1; FX.p = []; FX.words = []; paused = false; cam.x = W / 2; edge[0] = blank(); edge[1] = blank(); touch[0] = blank(); touch[1] = blank(); held.clear(); buildScene(G.scene); show(o.demo ? screen : 'fight'); zones(); if (!o.demo) SND.play('gong'); }
@@ -1371,6 +2482,8 @@ const LESSONS = [ // text, done?, what the partner does: 1 attacks, 2 guards
   ['Tap Bend to use your element. It spends one diamond.', L => L.n], ['Direction changes the bend. Try toward + Bend, then down + Bend.', L => L.f && L.d], ['Finish a combo with your element: Punch, Punch, Bend.', L => L.PPB],
   ['Hold up and tap Punch to launch. Keep holding up, then tap Punch and Kick in the air.', L => L.airpunch && L.airkick], ['Double tap toward your rival to dash.', L => L.dash], ['Your Surge is full. Tap it.', L => L.z]
 ];
+const PADL = ['The left stick walks. Cross jumps.', 'Square is Punch. Tap it three times.', 'Triangle is Kick. Mix them: Square, Square, Triangle.', 'Hold toward your rival and tap Triangle. It is slow, but it crushes guards.', 'L1 is Guard. Hold it and block two hits.', 'Perfect guard: tap L1 just before the hit lands.', 'R2 is Throw. Your partner is guarding, so step in close and tap it.',
+  'Circle is Bend. It uses your element and spends one diamond.', 'Direction changes the bend. Try toward + Circle, then down + Circle.', 'Finish a combo with your element: Square, Square, Circle.', 'Hold up and tap Square to launch. Keep holding up, then tap Square and Triangle in the air.', 'Press L2 to dash toward your rival.', 'R1 is Surge. It is full. Tap it.']; // LESSONS again, for a controller
 function lesson() { begin({ mode: 'lesson', untimed: 1, a: { el: save.el, name: 'You' }, b: { el: save.el === 'earth' ? 'fire' : 'earth', name: 'Training partner', hp: 300 }, scene: 'bamboo', step: 0 }); G.S.L = { moved: 0, guard: 0 }; G.S.pt = 60; G.okT = 0; }
 function lessonStep(S) {
   const L = S.L, f = S.f[0], o = S.f[1], i = { x: 0, y: 0 }; if (S.phase !== 'fight') return i; L.moved += Math.abs(f.vx); if (f.st === 'air') L.jump = 1; o.hp = Math.max(o.hp, 150); f.hp = Math.max(f.hp, 60); f.chi = Math.max(f.chi, 2); f.surge = G.step === LESSONS.length - 1 ? 100 : Math.min(f.surge, 90); o.post = Math.min(o.post, 60);
@@ -1495,7 +2608,7 @@ function spoils(r, i) { // the reward screen: coins, experience, loot, then one 
 // ---------- Screens ----------
 function btns(box, list) { box.replaceChildren(...list.map(([n, f, go]) => { const b = document.createElement('button'); b.textContent = n; if (go) b.className = 'go'; b.onclick = () => { SND.init(); SND.play('tap'); f(); }; return b; })); }
 function show(id) { screen = id; document.querySelectorAll('.scr').forEach(s => s.classList.toggle('on', s.id === id)); }
-function title() { G = null; screen = 'title'; demo(); show('title'); gaunt = night = null; const H = save.h, dot = H.news.length ? ' •' : ''; $('#tl').textContent = save.learned || H.wins ? `Level ${H.lv}. ${H.coins} coins. ${H.pos < CLIMB.length ? `Next rival: ${CLIMB[H.pos].n}.` : 'The sun is back. A second night waits.'}` : ''; btns($('#tm'), [[save.learned ? 'The climb' : 'Learn to fight', save.learned ? climb : lesson, 1], [save.learned ? 'Two players' : 'The climb', save.learned ? vsPick : climb], [save.learned ? 'Armory' + dot : 'Two players', save.learned ? () => armory() : vsPick], ['Endless night', endless], [save.learned ? 'Training' : 'Armory', save.learned ? training : () => armory()], ['Skills', skills], ['Settings', settings], ['All games', () => { store(); location.href = '../../index.html'; }]]); if (save.told === 1) { save.told = 2; store(); toast('New climb. Your old progress became levels and coins.', 4200); } }
+function title() { G = null; screen = 'title'; demo(); show('title'); gaunt = night = null; const H = save.h, dot = H.news.length ? ' •' : ''; $('#tl').textContent = save.learned || H.wins ? `Level ${H.lv}. ${H.coins} coins. ${H.pos < CLIMB.length ? `Next rival: ${CLIMB[H.pos].n}.` : 'The sun is back. A second night waits.'}` : ''; btns($('#tm'), [[save.learned ? 'The climb' : 'Learn to fight', save.learned ? climb : lesson, 1], [save.learned ? 'Two players' : 'The climb', save.learned ? vsPick : climb], [save.learned ? 'Armory' + dot : 'Two players', save.learned ? () => armory() : vsPick], ['Endless night', endless], [save.learned ? 'Training' : 'Armory', save.learned ? training : () => armory()], ['Skills', skills], ['Settings', settings], ['Controller', () => PadGuide.open()], ['English / Русский', Lang.toggle], ['All games', () => { store(); location.href = '../../index.html'; }]]); if (save.told === 1) { save.told = 2; store(); toast('New climb. Your old progress became levels and coins.', 4200); } }
 function training() { if (!G || G.mode !== 'demo') demo(); show('training'); btns($('#tb'), [['Learn to fight', lesson, 1], ['Combos', () => combos()], ['Moves', () => moves(training)]]); }
 function elRow(box, cur, on, p) { box.replaceChildren(...ELS.map(el => { const b = document.createElement('button'); b.className = 'el ' + el + (el === cur ? ' sel' : ''); if (p !== undefined) b.dataset.p = p; b.innerHTML = `<canvas width="68" height="68"></canvas><span>${CAP[el]}</span>`; const c = b.firstChild.getContext('2d'); glyph(c, el, 34, 34, 25, COL[el].c, 5); b.onclick = () => { SND.init(); SND.play('tap'); on(el); }; return b; })); }
 function refoc(fn) { const c = [0, 1].map(p => { const e = document.querySelector(`.scr.on .foc${p}`); return e && [p, e.parentNode, [...e.parentNode.children].indexOf(e)]; }); fn(); for (const q of c) if (q && q[1].children[q[2]]) q[1].children[q[2]].classList.add('foc' + q[0]); }
@@ -1555,8 +2668,24 @@ function moves(back, el = save.el) {
     head('Kicks') + w('Kick x3', 'axe', 'Heavy finish') + w('Toward + Kick', 'heavy', 'Slow. Crushes guards') + w('Away + Kick', 'side', 'Longest kick') + w('Down + Kick', 'sweep', 'Trips') + w('Up + Kick', 'flip', 'Beats jumps') + w('Dash, Kick', 'slide', 'Slides under high hits') + w('Kick while getting up', 'wake', 'Clears space') +
     head('In the air') + w('Punch', 'airpunch', 'Then Kick, then Bend') + w('Kick', 'airkick', '') + w('Down + Kick', 'dive', 'Drops fast') +
     head('Defense') + row('Hold Guard, or hold away', 'Guard', 'The thin bar fills as you block. Full means broken') + row('Tap Guard in time', 'Perfect guard', 'Stuns the attacker and returns shots') + row('Throw, up close', 'Throw', 'Beats guards. Hold away to throw behind you') + row('Throw when grabbed', 'Escape', 'Be quick') + row('Double tap a side', 'Dash', '') +
-    head('PS5 controller') + row('Square, Triangle, Circle', 'Punch, Kick, Bend', 'Cross jumps') + row('L1 or L2, R2, R1', 'Guard, Throw, Surge', 'Options pauses'); $('#mt').parentNode.scrollTop = 0; $('#mb').onclick = () => { SND.play('tap'); back(); };
+    head('PS5 controller') + row('Square, Triangle, Circle', 'Punch, Kick, Bend', 'Cross jumps') + row('L1, R2, R1, L2', 'Guard, Throw, Surge, Dash', 'Press Create for the full guide'); $('#mt').parentNode.scrollTop = 0; $('#mb').onclick = () => { SND.play('tap'); back(); };
 }
+// The controller guide: keep it in step with readPads above, and with ROUTE and tryAct in sim.js
+PadGuide.setup({ game: 'elemental-duel', host: () => stage, rot: () => rot, inset: 'var(--t) var(--r) var(--b) var(--l)', who: i => pads.indexOf(i) < 0 ? '' : 'Player ' + (pads.indexOf(i) + 1), theme: { bg: '#0b0f18', ink: '#f4f1ea', card: '#1d2433', line: '#2c3547', hot: '#b8502a', font: '"Avenir Next","Helvetica Neue",sans-serif', head: 'Optima,Candara,"Noto Sans",sans-serif' },
+  pages: () => {
+    const N = (k, d) => [STRIKES[k].name, d], els = G && G.mode === 'versus' ? [...new Set(G.S.f.map(f => f.el))] : [G && !G.demo && G.S.f[0].el || save.el];
+    return [['Buttons', [{ rows: [['LS or DP', 'Move', 'Up jumps, down crouches'], ['X', 'Jump'], ['S', 'Punch'], ['T', 'Kick'], ['O', 'Bend', 'Your element. Costs one diamond'], ['L1', 'Guard', 'Hold it down'], ['L2', 'Dash', 'Toward your rival, or where you push the stick'], ['R2', 'Throw', 'Up close. Beats a guard'], ['R1', 'Surge', 'Your strongest attack, when the bar is full'], ['RS', 'Bend with direction', 'Push it up, down, left or right'], ['R3', 'Weapon art', 'Click the right stick'], ['L3', 'Elemental Form', 'Click the left stick when Surge is full. From level 9'], ['OP', 'Pause'], ['CR', 'This guide']] }, { h: 'In menus', rows: [['LS or DP', 'Move'], ['X', 'Choose'], ['O', 'Back'], ['RS', 'Scroll']] }]],
+      ['Combos', [{ w: 158, h: 'Punch and kick', p: ['Keep tapping while your hits land.'], rows: [['S S S', ...N('hook', 'Fast and easy')], ['S S T', ...N('spin', 'Sends them flying')], ['S T S', ...N('elbow', 'Knocks down')], ['S T T', ...N('axe', 'Hard on guards')], ['T T T', ...N('axe', 'Three kicks')], ['T S T', ...N('spin', 'Starts from a kick')], ['T S S', ...N('hook', 'Starts from a kick')], ['T T S', ...N('lifter', 'Throws them into the air')]] },
+        ...els.map(el => ({ w: 158, h: CAP[el] + ' finishers', p: ['Two hits, then bend.'], rows: [['S S O', BENDS[el].PPB.name, BD[el].PPB], ['S T O', BENDS[el].PKB.name, BD[el].PKB], ['T T O', BENDS[el].KKB.name, BD[el].KKB]] })),
+        { w: 158, h: 'Into the air', rows: [['up + S', 'Launch', 'Throws your rival up'], ['hold up > S > T > O', 'Follow and hit', 'Keep holding up after the launch']] }, { h: 'Practice', p: ['Main menu, Training, Combos. It shows each combo, then you try it.'] }]],
+      ['Moves', [{ w: 138, h: 'Punches', rows: [['R3', 'Weapon art', 'Or toward + Square'], ['away + S', ...N('backfist', 'Keeps rivals off you')], ['down + S', ...N('low', 'Quick low hit')], ['L2 > S', ...N('shoulder', 'Knocks down')]] },
+        { w: 138, h: 'Kicks', rows: [['toward + T', ...N('heavy', 'Slow. Crushes guards')], ['away + T', ...N('side', 'Longest reach')], ['down + T', ...N('sweep', 'Trips')], ['up + T', ...N('flip', 'Beats jumps')], ['L2 > T', ...N('slide', 'Goes under high hits')], ['X > down + T', ...N('dive', 'Drops fast from a jump')]] },
+        ...els.map(el => ({ w: 138, h: CAP[el] + ' bending', rows: [['O', 'n'], ['toward + O', 'f'], ['down + O', 'd'], ['up + O', 'u'], ['away + O', 'k'], ['X > O', 'a']].map(([k, m]) => [k, BENDS[el][m].name, BD[el][m]]) })),
+        { w: 138, h: 'Defense and dash', rows: [['tap L1', 'Perfect guard', 'Just before the hit lands. Stuns the attacker'], ['L1 > O', 'Push back', 'Bend while you are blocking'], ['R2', 'Break a throw', 'Tap it the moment you are grabbed'], ['L2', 'Dash', 'Or push the stick the same way twice'], ['T', 'Rising Sweep', 'While you are getting up']] },
+        { w: 138, h: 'Learned on the climb', p: ['Open from the start when two people play.'], rows: [['L1 > S', TECHS[0].n, `Level ${TECHS[0].lv}. Punch after a perfect guard`], ['X > L2', TECHS[1].n, `Level ${TECHS[1].lv}. Dash while jumping`], ['R1', TECHS[2].n, `Level ${TECHS[2].lv}. While being hit. Costs half the bar`], ['L3', TECHS[3].n, `Level ${TECHS[3].lv}. Seven seconds of free bending`]] }]],
+      ['Two players', [{ h: 'Two controllers', steps: ['Player 1 presses any button. The game says Controller 1 connected.', 'Player 2 presses any button on the other pad.', 'Choose Two players in the menu. Each player picks an element and a weapon with their own pad.'] }, { h: 'One controller', p: ['Player 1 uses the controller. Player 2 uses the touch buttons on the right.'] }, { h: 'Side by side', p: ['You take turns in this mode. Either controller works.'] }]]];
+  } });
+function padGuide() { if (screen === 'fight' && !paused) pause(); if (screen !== 'fight') PadGuide.open(); }
 function combos(el = save.el) {
   if (!G || G.mode !== 'demo') demo(); show('combos'); elRow($('#oe'), el, e => { save.el = e; store(); refoc(() => combos(e)); }); const L = trials(el), n = L.filter(t => save.tr[trKey(el, t)]).length; $('#oh').textContent = `Combos: ${n} of ${L.length} landed`;
   $('#ol').replaceChildren(...L.map((t, i) => { const b = document.createElement('button'), h = document.createElement('b'), s = document.createElement('span'); b.className = 'cmb' + (save.tr[trKey(el, t)] ? ' done' : '') + (t.el ? ' ' + t.el : ''); h.textContent = t.n; s.textContent = t.s.map(([k]) => k === 'J' ? 'hold up' : ({ u: 'Up + ', d: 'Down + ', f: 'Toward + ', b: 'Away + ' }[k.length > 1 ? k[0] : ''] || '') + { P: 'Punch', K: 'Kick', B: 'Bend' }[k.slice(-1)]).join(', '); b.append(h, s); b.onclick = () => { if (dragged) return; SND.init(); SND.play('tap'); practice(i, el); }; return b; }));
@@ -1564,8 +2693,8 @@ function combos(el = save.el) {
 // Lists scroll with the finger even when the whole game is turned sideways
 let drag = null, dragged = false; stage.addEventListener('pointerdown', e => { const sc = e.target.closest('.scroll'); dragged = false; drag = sc ? { sc, y: toStage(e).y, v: 0 } : null; }); addEventListener('pointermove', e => { if (!drag) return; const y = toStage(e).y, d = drag.y - y; if (!dragged && Math.abs(d) < 8) return; dragged = true; drag.sc.scrollTop += d; drag.v = d; drag.y = y; });
 const undrag = () => { if (!drag) return; const g = drag; drag = null; let v = Math.max(-40, Math.min(40, g.v)); const go = () => { if (drag || Math.abs(v) < .5) return; g.sc.scrollTop += v; v *= .94; requestAnimationFrame(go); }; if (dragged) go(); }; addEventListener('pointerup', undrag); addEventListener('pointercancel', undrag);
-function settings() { if (!G || G.mode !== 'demo') demo(); show('settings'); let n = 0; $('#settings h2').onclick = () => { if (++n === 7) { const H = save.h; for (const t of ITEMS) if (!H.own[t.id]) H.own[t.id] = { lv: Math.max(H.lv, 12), st: 0 }; H.lv = Math.max(H.lv, 12); H.pos = CLIMB.length; H.duel = 5; H.coins += 5000; store(); toast('Everything is open for testing'); } }; const set = () => { SND.on = save.snd; SND.music = save.mus; store(); }; btns($('#sb'), [[`Sound: ${save.snd ? 'on' : 'off'}`, () => { save.snd = !save.snd; set(); refoc(settings); }], [`Music: ${save.mus ? 'on' : 'off'}`, () => { save.mus = !save.mus; set(); refoc(settings); }]]); }
-function pause() { if (paused || !G || G.demo || G.over) return; paused = true; held.clear(); touch[0] = blank(); touch[1] = blank(); store(); show('pause'); btns($('#pb'), [['Resume', resume, 1], ['Moves', () => moves(() => show('pause'), G.S.f[0].el)], ...(G.mode === 'practice' ? [['Show me', () => { resume(); showMe(); }], ['Next combo', () => { resume(); setTrial(G.tr + 1); }], ['All combos', () => { paused = false; G = null; combos(); }]] : []), [`Sound: ${save.snd ? 'on' : 'off'}`, () => { save.snd = !save.snd; SND.on = save.snd; store(); paused = false; pause(); }], ...(G.mode === 'versus' ? [['Change elements', () => { paused = false; vsPick2(); }]] : []), ['Leave', () => { paused = false; title(); }]]); }
+function settings() { if (!G || G.mode !== 'demo') demo(); show('settings'); let n = 0; $('#settings h2').onclick = () => { if (++n === 7) { const H = save.h; for (const t of ITEMS) if (!H.own[t.id]) H.own[t.id] = { lv: Math.max(H.lv, 12), st: 0 }; H.lv = Math.max(H.lv, 12); H.pos = CLIMB.length; H.duel = 5; H.coins += 5000; store(); toast('Everything is open for testing'); } }; const set = () => { SND.on = save.snd; SND.music = save.mus; store(); }; btns($('#sb'), [[`Sound: ${save.snd ? 'on' : 'off'}`, () => { save.snd = !save.snd; set(); refoc(settings); }], [`Music: ${save.mus ? 'on' : 'off'}`, () => { save.mus = !save.mus; set(); refoc(settings); }], ['English / Русский', Lang.toggle], ['Controller', () => PadGuide.open()], ['Reset progress', () => PadGuide.ask({ title: 'Start from zero?', text: 'You lose your level, gear, coins, scrolls and records in Elemental Duel. This cannot be undone.', yes: 'Delete my progress', no: 'Keep my progress', onYes: () => Lang.wipe('elemental-duel.') })]]); }
+function pause() { if (paused || !G || G.demo || G.over) return; paused = true; held.clear(); touch[0] = blank(); touch[1] = blank(); store(); show('pause'); btns($('#pb'), [['Resume', resume, 1], ['Moves', () => moves(() => show('pause'), G.S.f[0].el)], ['Controller', () => PadGuide.open()], ...(G.mode === 'practice' ? [['Show me', () => { resume(); showMe(); }], ['Next combo', () => { resume(); setTrial(G.tr + 1); }], ['All combos', () => { paused = false; G = null; combos(); }]] : []), [`Sound: ${save.snd ? 'on' : 'off'}`, () => { save.snd = !save.snd; SND.on = save.snd; store(); paused = false; pause(); }], ...(G.mode === 'versus' ? [['Change elements', () => { paused = false; vsPick2(); }]] : []), ['Leave', () => { paused = false; title(); }]]); }
 function vsPick2() { G = null; vsPick(); }
 function resume() { paused = false; edge[0] = blank(); edge[1] = blank(); last = performance.now(); show('fight'); }
 let tm; function toast(t, ms = 1800) { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(tm); tm = setTimeout(() => e.classList.remove('on'), ms); }
@@ -1593,8 +2722,8 @@ function frame(now) {
 function render() {
   const S = G.S; cx.setTransform(V.d, 0, 0, V.d, 0, 0); drawWorld(cx, S, G.rigs, G.scene, V, tick);
   if (screen === 'fight' || screen === 'pause' || screen === 'result' && !G.claimed) { if (!G.demo) { drawHud(cx, S, V, tick, G); if (G.mode !== 'lesson' && G.mode !== 'practice' && S.phase !== 'ko') { cx.fillStyle = '#ffffff99'; cx.fillRect(V.w / 2 - 6, V.t + 38, 4, 14); cx.fillRect(V.w / 2 + 2, V.t + 38, 4, 14); } }
-    if (G.mode === 'practice' && S.phase === 'fight') { cx.fillStyle = '#ffffff99'; cx.fillRect(V.w / 2 - 6, V.t + 6, 4, 14); cx.fillRect(V.w / 2 + 2, V.t + 6, 4, 14); const t = G.list[G.tr], m = G.okT ? 'Landed' : G.show ? 'Watch: ' + t.n : G.turn > 0 ? 'Your turn' : t.n; cx.textAlign = 'center'; cx.font = `600 18px ${FONT}`; cx.lineWidth = 4; cx.strokeStyle = '#000a'; cx.strokeText(m, V.w / 2, V.t + 76); cx.fillStyle = G.okT ? '#9ff0b8' : '#fff'; cx.fillText(m, V.w / 2, V.t + 76); chips(cx, t.s, V.w / 2, V.t + 86, G.pos, S.f[0].el, G.okT); }
-    if (G.mode === 'lesson') { cx.fillStyle = '#ffffff99'; cx.fillRect(V.w / 2 - 6, V.t + 6, 4, 14); cx.fillRect(V.w / 2 + 2, V.t + 6, 4, 14); if (G.step < LESSONS.length && S.phase === 'fight') { cx.textAlign = 'center'; cx.font = `600 20px ${FONT}`; const t = G.okT ? 'Good' : LESSONS[G.step][0], w = cx.measureText(t).width; cx.fillStyle = '#000a'; cx.fillRect(V.w / 2 - w / 2 - 16, V.t + 76, w + 32, 36); cx.fillStyle = G.okT ? '#9ff0b8' : '#fff'; cx.fillText(t, V.w / 2, V.t + 101); } } drawPads(cx); }
+    if (G.mode === 'practice' && S.phase === 'fight') { cx.fillStyle = '#ffffff99'; cx.fillRect(V.w / 2 - 6, V.t + 6, 4, 14); cx.fillRect(V.w / 2 + 2, V.t + 6, 4, 14); const t = G.list[G.tr], m = G.okT ? 'Landed' : G.show ? 'Watch: ' + t.n : G.turn > 0 ? 'Your turn' : t.n; cx.textAlign = 'center'; cx.font = `600 18px ${FONT}`; cx.lineWidth = 4; cx.strokeStyle = '#000a'; cx.strokeText(m, V.w / 2, V.t + 76); cx.fillStyle = G.okT ? '#9ff0b8' : '#fff'; cx.fillText(m, V.w / 2, V.t + 76); chips(cx, t.s, V.w / 2, V.t + 86, G.pos, S.f[0].el, G.okT, padUsed[0]); }
+    if (G.mode === 'lesson') { cx.fillStyle = '#ffffff99'; cx.fillRect(V.w / 2 - 6, V.t + 6, 4, 14); cx.fillRect(V.w / 2 + 2, V.t + 6, 4, 14); if (G.step < LESSONS.length && S.phase === 'fight') { cx.textAlign = 'center'; cx.font = `600 20px ${FONT}`; const t = G.okT ? 'Good' : padUsed[0] ? PADL[G.step] : LESSONS[G.step][0], w = cx.measureText(t).width; cx.fillStyle = '#000a'; cx.fillRect(V.w / 2 - w / 2 - 16, V.t + 76, w + 32, 36); cx.fillStyle = G.okT ? '#9ff0b8' : '#fff'; cx.fillText(t, V.w / 2, V.t + 101); } } drawPads(cx); }
 }
 SND.on = save.snd; SND.music = save.mus; addEventListener('resize', layout); addEventListener('orientationchange', () => setTimeout(layout, 250)); layout(); title(); requestAnimationFrame(frame);
 </script></body></html>

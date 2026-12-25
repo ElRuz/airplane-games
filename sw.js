@@ -1,5 +1,5 @@
 // CACHE and FILES are filled in by build.mjs. FILES maps each path to a hash of its contents.
-const CACHE = 'plane-games-v7ca54c9cd6';
+const CACHE = 'plane-games-v935e30a834';
 const FILES = {
  "check/": "fe3880ffedf70bb5",
  "games/arena-zero/art.js": "7b6105a33b241516",
@@ -33,8 +33,8 @@ const FILES = {
  "games/bunker/sound.js": "b82df3d6a964db70",
  "games/bunker/style.css": "166bbfb921391595",
  "games/elemental-duel/cover.jpg": "0c9c49e8c03f09c9",
- "games/elemental-duel/game.json": "87635a8ba8942ec8",
- "games/elemental-duel/": "12ff2ffe44d80816",
+ "games/elemental-duel/game.json": "b36e1e08c93aa4d2",
+ "games/elemental-duel/": "93f26418f50c4479",
  "games/first-spark/body.js": "b90d1c7e8523f2a6",
  "games/first-spark/c3.js": "4b9aeee9e41fa634",
  "games/first-spark/core.js": "0135b7ef9116a13a",
@@ -127,10 +127,10 @@ const FILES = {
  "games/twinlock/story.js": "750c8d1f510613fe",
  "games/twinlock/style.css": "2e222eb772e42146",
  "icon.png": "ed3491eb9d0fac0a",
- "./": "76615965b8fcc8a7",
+ "./": "6a1e65374f0a9986",
  "manifest.webmanifest": "980ade8d6c0e943b",
  "offline.js": "3eaa28ea876c2efd",
- "build.json": "plane-games-v7ca54c9cd6"
+ "build.json": "plane-games-v935e30a834"
 };
 const sha = async b => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 16);
 const url = f => new URL(f, self.registration.scope).href;

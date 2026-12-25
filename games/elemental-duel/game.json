@@ -1,6 +1,8 @@
 {
  "title": "Elemental Duel",
  "tagline": "Shadow fighters bend water, earth, fire and air",
+ "title_ru": "Дуэль стихий",
+ "tagline_ru": "Бойцы-тени управляют водой, землёй, огнём и воздухом",
  "players": "1-2",
  "length": "2-5 min",
  "color": "#0f3345",
