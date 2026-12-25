@@ -1,5 +1,5 @@
 // CACHE and FILES are filled in by build.mjs. FILES maps each path to a hash of its contents.
-const CACHE = 'plane-games-vd0001b7e1a';
+const CACHE = 'plane-games-v8bb4d9b310';
 const FILES = {
  "check/": "4529c0e583a03e5f",
  "common.js": "d1a8d360ae3aa83d",
@@ -115,30 +115,34 @@ const FILES = {
  "games/titan-towers/cover.jpg": "34c95a0bf8017ce1",
  "games/titan-towers/game.json": "b6a8385e49f07cc3",
  "games/titan-towers/": "8dde33d4b108f2bf",
- "games/twinlock/core.js": "e4c84a4cc6f56827",
+ "games/twinlock/core.js": "d16d1d6562f08dd6",
  "games/twinlock/cover.jpg": "f4a5864a449f5bf7",
- "games/twinlock/devices.js": "0e0a172bc31758dc",
- "games/twinlock/devices2.js": "2a8923531648e918",
+ "games/twinlock/devices.js": "0f51eaf6bca6876b",
+ "games/twinlock/devices2.js": "28a4f85c183fece5",
+ "games/twinlock/fonts/cyr500.woff2": "0c34b19185217346",
+ "games/twinlock/fonts/cyr800.woff2": "d64d01ea621334a1",
  "games/twinlock/fonts/text500.woff2": "55b61d22cc7afd0b",
  "games/twinlock/fonts/text800.woff2": "93e1e6c3b5ee009a",
  "games/twinlock/fonts/title.woff2": "e817800b464d038e",
- "games/twinlock/game.js": "af4d2de65b212dd2",
- "games/twinlock/game.json": "6ac47ea916a4fbb1",
+ "games/twinlock/game.js": "a949b191c3881fef",
+ "games/twinlock/game.json": "1f4053efc949978d",
  "games/twinlock/glyphs.js": "91cf7252387a842c",
  "games/twinlock/icons.js": "507ee9bdd36ba9ff",
- "games/twinlock/": "7df9110bb2f0f891",
+ "games/twinlock/": "f99b18885c750156",
+ "games/twinlock/lang.js": "5664e0c2a2e2d517",
  "games/twinlock/lib/three-LICENSE.txt": "bfe119ea4fd413f5",
  "games/twinlock/lib/three.min.js": "7175e388a30c1ad6",
- "games/twinlock/puzzles.js": "d05ec3b934956b70",
- "games/twinlock/scrolls.js": "dcc656562bd5f52f",
+ "games/twinlock/pad.js": "d623b339c2906e0f",
+ "games/twinlock/puzzles.js": "e2af80a58b75fd31",
+ "games/twinlock/scrolls.js": "df9e588ff5c08a75",
  "games/twinlock/stage.js": "5ac82ee1cc3a3978",
- "games/twinlock/story.js": "750c8d1f510613fe",
- "games/twinlock/style.css": "2e222eb772e42146",
+ "games/twinlock/story.js": "69eded15b9bdcf7b",
+ "games/twinlock/style.css": "42b0bc8563e32fc4",
  "icon.png": "ed3491eb9d0fac0a",
- "./": "b5d39f4397120722",
+ "./": "4c86cdb66cd0dc90",
  "manifest.webmanifest": "980ade8d6c0e943b",
  "offline.js": "3eaa28ea876c2efd",
- "build.json": "plane-games-vd0001b7e1a"
+ "build.json": "plane-games-v8bb4d9b310"
 };
 const sha = async b => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 16);
 const url = f => new URL(f, self.registration.scope).href;

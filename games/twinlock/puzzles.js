@@ -34,7 +34,7 @@
       () => ({ if: ['firstIs', c()], do: R.pick([['nth', 1], ['end'], ['nth', 2]]) }), () => ({ if: ['lastIs', c()], do: R.pick([['nth', 0], ['nth', 1]]) }),
       () => { const x = k(); return { if: ['oneK', x], do: ['knot', x] }; }, () => { const x = c(); return { if: ['beast', R.pick(BEASTS.slice(0, 4)), x], do: [R.pick(['first', 'last']), x] }; },
       () => { const [a, b] = R.sample(COL, 2); return { if: ['more', a, b], do: ['last', a] }; }, () => ({ if: ['candles', R.range(2, 3)], do: end() }), () => ({ if: ['even'], do: end() })];
-    return { rules: R.sample(mk, 4 + l).map((f) => f()).concat([{ if: ['any'], do: end() }]) };
+    return { rules: R.sample(l ? mk : mk.filter((_, i) => i !== 5 && i < 7), 4 + l).map((f) => f()).concat([{ if: ['any'], do: end() }]) };
   };
   loom.solve = (op, g) => { const s = { ...op, t: op.t.map((x, i) => ({ ...x, i })) }, out = []; for (let i = 0; i < op.cuts; i++) { const j = loom.step(s, g.rules); out.push(s.t[j].i); s.t.splice(j, 1); } return out; };
   loom.ok = (op, g) => { const s = { ...op, t: op.t.slice() }, used = new Set(); for (let i = 0; i < op.cuts; i++) { const r = loom.rule(s, g.rules); used.add(r); s.t.splice(loom.step(s, g.rules), 1); } return used.size >= 2 && !(used.size === 2 && used.has(0) && used.has(1)) && new Set(g.rules.map((r) => r.if.join())).size === g.rules.length; };
@@ -69,25 +69,28 @@
   brew.solve = (op, g) => brew.sols(op, g).best[0];
   brew.gen = (R, l) => until(() => { const guide = brew.mkGuide(R, l); for (let i = 0; i < 60; i++) { const op = brew.mkOp(R, l, guide); if (brew.ok(op, guide)) return { op, guide }; } });
 
-  // ---------- ECHO: the door speaks a word, six stones carry words that sound alike. Spelling matters.
-  const FAM = [['rain', 'reign', 'rein'], ['night', 'knight'], ['son', 'sun'], ['pair', 'pear', 'pare'], ['write', 'right', 'rite'], ['sew', 'sow', 'so'], ['flour', 'flower'], ['pray', 'prey'], ['soul', 'sole'], ['wait', 'weight'], ['veil', 'vale'], ['sight', 'site', 'cite'], ['heir', 'air'], ['isle', 'aisle'], ['four', 'for', 'fore'], ['two', 'too', 'to'], ['sea', 'see'], ['tail', 'tale'], ['hole', 'whole'], ['steel', 'steal']];
-  const echo = P.echo = { kind: 'pair', name: 'The Echo Gate' };
-  const famOf = (w) => FAM.findIndex((f) => f.includes(w));
-  // The scroll holds three demands for each mood of the gate; exactly one stone meets all three.
-  const EC = {
-    len: (w, r, n) => w.length === n, has: (w, r, c) => w.includes(c), lacks: (w, r, c) => !w.includes(c),
-    twin: (w, r) => r.stones.some((x) => x !== w && famOf(x) === famOf(w)), alone: (w, r) => !r.stones.some((x) => x !== w && famOf(x) === famOf(w)),
-    like: (w, r) => famOf(w) === famOf(r.say), unlike: (w, r) => famOf(w) !== famOf(r.say),
-    longer: (w, r) => w.length > r.say.length, notLonger: (w, r) => w.length <= r.say.length,
-  };
-  echo.fits = (r, g) => r.stones.filter((w) => g.moods[r.mood].every((c) => EC[c[0]](w, r, c[1])));
-  echo.mkGuide = (R) => ({ moods: [0, 1, 2].map(() => { const pool = [['len', R.range(4, 5)], ['has', R.pick(['e', 'i', 'r', 's', 'o'])], ['lacks', R.pick(['e', 'i', 'r', 'a', 't'])], [R.pick(['twin', 'alone'])], [R.pick(['like', 'unlike', 'unlike'])], [R.pick(['longer', 'notLonger'])]]; const m = R.sample(pool, 3); return m[0][0] === 'has' && m[1][0] === 'lacks' && m[0][1] === m[1][1] ? pool.slice(3) : m; }) });
-  echo.mkOp = (R) => { const moods = R.shuffle([0, 1, 2]); return { rounds: moods.map((mood) => { const f = R.sample(FAM, 4), say = R.pick(f[0]), all = R.shuffle(f.flat().filter((w) => w !== say)); return { mood, say, stones: all.slice(0, 6) }; }) }; };
-  echo.ok = (op, g) => op.rounds.every((r) => r.stones.length === 6 && echo.fits(r, g).length === 1) && g.moods.every((m) => new Set(m.map(String)).size === 3);
-  // no demand may be idle: dropping any one of them must leave more than one stone
-  echo.tight = (op, g) => op.rounds.every((r) => [0, 1, 2].filter((k) => r.stones.filter((w) => g.moods[r.mood].every((c, i) => i === k || EC[c[0]](w, r, c[1]))).length > 1).length >= 2);
+  // ---------- FACES (inner name echo): six stone faces, a coloured lamp says which list of three demands counts. Exactly one face fits.
+  const MOUTH = ['smile', 'teeth', 'flat'], LAMP = ['red', 'blue', 'gold'];
+  const echo = P.echo = { kind: 'pair', name: 'The Stone Faces' };
+  const EC = { eyes: (f, r, n) => f.e === n, notEyes: (f, r, n) => f.e !== n, horns: (f, r, n) => f.h === n, mouth: (f, r, m) => f.m === m, notMouth: (f, r, m) => f.m !== m, shape: (f, r, s) => f.s === s, bigEyes: (f, r) => f.e === r.big.e, bigMouth: (f, r) => f.m === r.big.m, notBigMouth: (f, r) => f.m !== r.big.m };
+  const mkFace = (R) => ({ e: R.range(1, 3), h: R.int(2), m: R.int(3), s: R.int(2) });
+  echo.fits = (r, g, skip) => r.stones.map((_, i) => i).filter((i) => g.moods[r.mood].every((c, k) => k === skip || EC[c[0]](r.stones[i], r, c[1])));
+  echo.mkGuide = (R, l) => ({ moods: [0, 1, 2].map(() => { const pick = [R() < .6 ? ['eyes', R.range(1, 3)] : ['notEyes', R.range(1, 3)], ['horns', R.int(2)], R() < .5 ? ['mouth', R.int(3)] : ['notMouth', R.int(3)], ['shape', R.int(2)]]; const m = R.sample(pick, 3); if (l) { const k = R.pick(['bigEyes', 'bigMouth', 'notBigMouth']), i = m.findIndex((c) => (k === 'bigEyes' ? /yes/ : /outh/).test(c[0])); m[i < 0 ? 0 : i] = [k]; } return m; }) });
+  echo.mkOp = (R) => ({ rounds: R.shuffle([0, 1, 2]).map((mood) => ({ mood, big: mkFace(R), stones: Array.from({ length: 6 }, () => mkFace(R)) })) });
+  const okRound = (r, g) => new Set(r.stones.map((f) => JSON.stringify(f))).size === 6 && echo.fits(r, g).length === 1 && [0, 1, 2].every((k) => echo.fits(r, g, k).length > 1);
+  echo.okRound = okRound;
+  echo.ok = (op, g) => op.rounds.every((r) => okRound(r, g));
   echo.solve = (op, g) => op.rounds.map((r) => echo.fits(r, g)[0]);
-  echo.gen = (R, l) => until(() => { const guide = echo.mkGuide(R); const rounds = []; for (const mood of R.shuffle([0, 1, 2])) { let q = null; for (let i = 0; i < 60 && !q; i++) { const r = { ...echo.mkOp(R).rounds[0], mood }; const t = { rounds: [r] }; if (echo.ok(t, guide) && echo.tight(t, guide)) q = r; } if (!q) return null; rounds.push(q); } return { op: { rounds }, guide }; });
+  echo.fill = (R, g) => { const rounds = []; for (const mood of R.shuffle([0, 1, 2])) { let q = null; for (let i = 0; i < 200 && !q; i++) { const r = { ...echo.mkOp(R).rounds[0], mood }; if (okRound(r, g)) q = r; } if (!q) return null; rounds.push(q); } return { rounds }; };
+  echo.gen = (R, l) => until(() => { const guide = echo.mkGuide(R, l), op = echo.fill(R, guide); return op && { op, guide }; });
+
+  // ---------- GEM: the practice lock. One question, one tap.
+  const GC = ['red', 'blue', 'gold', 'green'], GS = ['Star', 'Moon', 'Leaf', 'Key'];
+  const gem = P.gem = { kind: 'pair', name: 'Practice' };
+  gem.mkOp = (R) => { const s = R.sample(GS, 3); return { g: R.shuffle(GC).map((c) => ({ c, s: R.pick(s) })) }; };
+  gem.mkGuide = (R) => { const [yes, no] = R.sample(GC, 2); return { s: R.pick(GS), yes, no }; };
+  gem.ok = () => true; gem.solve = (op, g) => [op.g.findIndex((x) => x.c === (op.g.some((y) => y.s === g.s) ? g.yes : g.no))];
+  gem.gen = (R) => ({ op: gem.mkOp(R), guide: gem.mkGuide(R) });
 
   // ---------- SCALES: match the beasts on the left with number stones. One weight is carved on the scales, the rest follows from the scroll.
   const scales = P.scales = { kind: 'pair', name: 'The Judging Scales' };
@@ -230,5 +233,5 @@
   // ---------- LAMP: not a riddle. Each keeper chooses alone, and the seal carries the choice.
   P.lamp = { kind: 'choice', name: 'The Lamp', gen: () => ({ op: {}, guide: {} }) };
 
-  root.Puzzles = { P, BEASTS, COL, KNOT, LIQ, ING, EYE, HORN, AURA, JAW, MOVE, SPIRITS, ORD, IB, make: (type, key, l) => P[type].gen(Rng(key), l) };
+  root.Puzzles = { P, BEASTS, COL, KNOT, LIQ, ING, EYE, HORN, AURA, JAW, MOVE, SPIRITS, ORD, IB, MOUTH, LAMPC: LAMP, make: (type, key, l) => P[type].gen(Rng(key), l) };
 })(typeof module !== 'undefined' ? module.exports : (window.TL = window.TL || {}));
