@@ -1,5 +1,5 @@
 // CACHE and FILES are filled in by build.mjs. FILES maps each path to a hash of its contents.
-const CACHE = 'plane-games-v9e6bd03c83';
+const CACHE = 'plane-games-v376155f220';
 const FILES = {
  "check/": "4529c0e583a03e5f",
  "common.js": "d1a8d360ae3aa83d",
@@ -76,14 +76,14 @@ const FILES = {
  "games/escape-rooms/fonts/jost-latin-600.woff2": "d0487d684596edca",
  "games/escape-rooms/fonts/yes-cyrillic.woff2": "9cffb38567d540ee",
  "games/escape-rooms/fonts/yes-latin.woff2": "593184b5936b6c88",
- "games/escape-rooms/game.js": "ff5f31484dc1b533",
+ "games/escape-rooms/game.js": "1072719503af6a6a",
  "games/escape-rooms/game.json": "cba84c11f26796a9",
  "games/escape-rooms/icons.js": "64ffa9a8b92004d2",
- "games/escape-rooms/": "e37558311aea06a8",
+ "games/escape-rooms/": "9d3c0ba48aeada2a",
  "games/escape-rooms/kinds1.js": "c0155ee0ab6b591b",
  "games/escape-rooms/kinds2.js": "2cd294e29a03a568",
  "games/escape-rooms/kinds3.js": "91d753f701907f3b",
- "games/escape-rooms/kinds4.js": "ab161671ebe9401b",
+ "games/escape-rooms/kinds4.js": "9794c2048c38414f",
  "games/escape-rooms/kit3d.js": "57227d1325a6a25f",
  "games/escape-rooms/lib/three-LICENSE.txt": "bfe119ea4fd413f5",
  "games/escape-rooms/lib/three.min.js": "7175e388a30c1ad6",
@@ -92,6 +92,7 @@ const FILES = {
  "games/escape-rooms/rooms2.js": "51a2e50190c32b26",
  "games/escape-rooms/rooms3.js": "6e4b84c2e92d7e65",
  "games/escape-rooms/rooms4.js": "b0258eeca2b29c43",
+ "games/escape-rooms/rooms5.js": "bd675b3ada534c71",
  "games/escape-rooms/sound.js": "b840146b61a54f9b",
  "games/escape-rooms/style.css": "e3aa7dd31bda7851",
  "games/escape-rooms/util.js": "dbec15f28d6cbf9a",
@@ -202,7 +203,7 @@ const FILES = {
  "./": "54b12b26cc9de048",
  "manifest.webmanifest": "980ade8d6c0e943b",
  "offline.js": "3eaa28ea876c2efd",
- "build.json": "plane-games-v9e6bd03c83"
+ "build.json": "plane-games-v376155f220"
 };
 const sha = async b => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 16);
 const url = f => new URL(f, self.registration.scope).href;
