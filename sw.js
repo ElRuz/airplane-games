@@ -1,23 +1,26 @@
 // CACHE and FILES are filled in by build.mjs. FILES maps each path to a hash of its contents.
-const CACHE = 'plane-games-v3d1145935d';
+const CACHE = 'plane-games-v785e32489a';
 const FILES = {
  "check/": "4529c0e583a03e5f",
  "common.js": "d1a8d360ae3aa83d",
- "games/arena-zero/art.js": "7b6105a33b241516",
+ "games/arena-zero/art.js": "58f35603087642ad",
  "games/arena-zero/audio.js": "da55d413f39e8b96",
- "games/arena-zero/cover.png": "45461323cb3a1991",
- "games/arena-zero/game.json": "c9ebe0101fb0fe2d",
- "games/arena-zero/": "55575f1aae581ac7",
+ "games/arena-zero/cover.png": "eb842d3f12049bdd",
+ "games/arena-zero/game.json": "49d4b448e89b36e4",
+ "games/arena-zero/": "2cb8b861fba9baf8",
+ "games/arena-zero/lang.js": "bba00da84ee06988",
  "games/arena-zero/lib/three-LICENSE.txt": "bfe119ea4fd413f5",
  "games/arena-zero/lib/three.min.js": "7175e388a30c1ad6",
- "games/arena-zero/main.js": "2f3e7a3390672178",
- "games/arena-zero/maps.js": "741bc8d3c53222fb",
+ "games/arena-zero/main.js": "524a4a4ddd1f4fc0",
+ "games/arena-zero/maps.js": "9eecb16efe3c41bd",
  "games/arena-zero/modes.js": "7e09853ccd791b86",
- "games/arena-zero/sim.js": "d036ce91521ae0aa",
+ "games/arena-zero/padguide.js": "c171e9ae5e30f8cc",
+ "games/arena-zero/sim.js": "a52d8454751ac4d3",
  "games/arena-zero/topdown/audio.js": "8234d158793f3ab2",
  "games/arena-zero/topdown/game.js": "e73295f499c23f10",
  "games/arena-zero/topdown/": "47e297a7728822ff",
  "games/arena-zero/topdown/sim.js": "a05e0187324481dc",
+ "games/arena-zero/words.js": "117d2ae39074addc",
  "games/bunker/art.js": "0f4970fe579840c8",
  "games/bunker/content.js": "04bade26c15cc1b9",
  "games/bunker/cover.jpg": "8d97901dd896dc6a",
@@ -164,10 +167,10 @@ const FILES = {
  "games/twinlock/story.js": "69eded15b9bdcf7b",
  "games/twinlock/style.css": "42b0bc8563e32fc4",
  "icon.png": "ed3491eb9d0fac0a",
- "./": "bc3309a1d51415cb",
+ "./": "08d46b7cd589fe71",
  "manifest.webmanifest": "980ade8d6c0e943b",
  "offline.js": "3eaa28ea876c2efd",
- "build.json": "plane-games-v3d1145935d"
+ "build.json": "plane-games-v785e32489a"
 };
 const sha = async b => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 16);
 const url = f => new URL(f, self.registration.scope).href;

@@ -78,9 +78,11 @@ class World {
     const C = this.C = .7, W = this.nw = Math.floor(this.w / C), D = this.nd = Math.floor(this.d / C), cells = this.cells = Array.from({ length: W * D }, () => []), N = this.nodes = [];
     for (let j = 0; j < D; j++) for (let i = 0; i < W; i++) { const x = (i + .5) * C - this.w / 2, z = (j + .5) * C - this.d / 2, hs = new Set([0]); for (const b of this.boxes) if (b[4] < 5.5 && x > b[0] - .15 && x < b[3] + .15 && z > b[2] - .15 && z < b[5] + .15) hs.add(b[4]);
       for (const h of hs) { if (this.free(x, h + STEP, z, RAD + .02, 1.8 - STEP) && this.floor(x, z, h + STEP, .18) <= h + STEP) { const y = this.floor(x, z, h + .02, .16); if (Math.abs(y - h) < .03 && !cells[j * W + i].some(n => Math.abs(N[n].y - h) < .2)) { cells[j * W + i].push(N.length); N.push({ x, y: h, z, i, j, out: [], inn: [] }); } } } }
-    N.forEach((n, k) => { for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { if (!a && !b) continue; const i = n.i + a, j = n.j + b; if (i < 0 || j < 0 || i >= W || j >= D) continue; for (const q of cells[j * W + i]) { const m = N[q], dy = m.y - n.y; if (dy > STEP || dy < -3.6) continue; const top = Math.max(n.y, m.y); if (a && b) { if (!this.free(n.x + a * C, top + STEP, n.z, .2, 1.2) || !this.free(n.x, top + STEP, n.z + b * C, .2, 1.2)) continue; } if (!this.free((n.x + m.x) / 2, top + STEP, (n.z + m.z) / 2, .3, 1.2)) continue; const c = (a && b ? 1.42 : 1) + (dy < -.6 ? 1.5 : 0); n.out.push([q, c]); m.inn.push([k, c]); } } });
+    N.forEach((n, k) => { for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { if (!a && !b) continue; const i = n.i + a, j = n.j + b; if (i < 0 || j < 0 || i >= W || j >= D) continue; for (const q of cells[j * W + i]) { const m = N[q], dy = m.y - n.y; if (dy > 1 || dy < -3.6 || dy > STEP && !this.climb(n, m)) continue; const top = Math.max(n.y, m.y); if (a && b) { if (!this.free(n.x + a * C, top + STEP, n.z, .2, 1.2) || !this.free(n.x, top + STEP, n.z + b * C, .2, 1.2)) continue; } if (!this.free((n.x + m.x) / 2, top + STEP, (n.z + m.z) / 2, .3, 1.2)) continue; const c = (a && b ? 1.42 : 1) + (dy < -.6 ? 1.5 : 0); n.out.push([q, c]); m.inn.push([k, c]); } } });
     this.fcache = new Map(); this.flood();
   }
+  /* stairs rise more than one step between two points: walk it in small pieces */
+  climb(n, m) { let y = n.y; for (let i = 1; i <= 7; i++) { const f = this.floor(n.x + (m.x - n.x) * i / 7, n.z + (m.z - n.z) * i / 7, y + STEP, .12); if (f - y > STEP) return false; y = f; } return Math.abs(y - m.y) < .1; }
   flood() { const N = this.nodes, bk = this.blk; this.reach = null; const k0 = this.near(this.map.spawnsA[0][0], 0, this.map.spawnsA[0][1]), f = this.field(k0), up = new Uint8Array(N.length), Q = [k0]; up[k0] = 1; while (Q.length) for (const [q] of N[Q.pop()].out) if (!up[q] && !(bk && bk[q])) { up[q] = 1; Q.push(q); } /* both ways: you can walk there and back */ this.reach = N.map((_, i) => f[i] < 9999 && !!up[i]);
   }
   /* shut doors are solid, and nobody walks through them */
@@ -98,6 +100,8 @@ class World {
 }
 
 let UID = 1;
+/* Off, Light, Medium, Strong. cone, snap, mag in radians */
+const AIM = [null, { slow: .35, follow: .35, pull: 1.4, cone: .05, snap: .1, mag: .006 }, { slow: .5, follow: .62, pull: 2.8, cone: .075, snap: .16, mag: .014 }, { slow: .6, follow: .85, pull: 5, cone: .11, snap: .24, mag: .026 }];
 class Game {
   /* o: {map, mode, diff, players:[{guns,perk,...}], pair:'team'|'rivals'} */
   constructor(o) {
@@ -152,7 +156,24 @@ class Game {
   finish(team) { if (this.over) return; this.over = true; this.winner = team; this.emit('over', { team }); }
   blast(x, y, z, r, dmg, by, k) { this.emit('blast', { x, y, z, r }); for (const a of this.actors) { if (!a.alive) continue; const d = hyp(a.x - x, a.y + .9 - y, a.z - z); if (d > r) continue; if (!this.world.clear(x, y + .15, z, a.x, a.y + 1.1, a.z) && !this.world.clear(x, y + .15, z, a.x, a.y + .3, a.z)) continue; this.hurt(a, dmg * (1 - .75 * d / r) * (a === by ? .5 : 1), by, { k: 'blast', gun: k }); } }
   /* ---------- shooting ---------- */
-  aimDir(a, sp) { const y = a.yaw + a.ry, p = clamp(a.pitch + a.rp, -1.5, 1.5); let dx = -Math.sin(y) * Math.cos(p), dy = Math.sin(p), dz = -Math.cos(y) * Math.cos(p); if (sp) { const g = Math.random() * TAU, m = Math.tan(sp * R) * Math.sqrt(Math.random()), rx = Math.cos(y), rz = -Math.sin(y), ux = Math.sin(y) * Math.sin(p), uy = Math.cos(p), uz = Math.cos(y) * Math.sin(p), c = Math.cos(g) * m, s = Math.sin(g) * m; dx += rx * c + ux * s; dy += uy * s; dz += rz * c + uz * s; const l = hyp(dx, dy, dz); dx /= l; dy /= l; dz /= l; } return [dx, dy, dz]; }
+  /* where a body sits next to the middle of the screen: yaw and pitch still to turn, zero on either axis when already on the body */
+  aimAt(a, b) { const dx = b.x - a.x, dz = b.z - a.z, d = Math.max(.5, hyp(dx, dz)), e = this.eye(a), yw = wrap(Math.atan2(-dx, -dz) - a.yaw - a.ry), P = a.pitch + a.rp, hi = Math.atan2(b.y + b.h - .14 - e, d), lo = Math.atan2(b.y + b.h * .5 - e, d), pt = P > hi ? hi - P : P < lo ? lo - P : 0; return { d, yw, pt, w: .24 / d, by: Math.atan2(-dx, -dz), bp: Math.atan2(b.y + b.h * .75 - e, d) }; }
+  /* a near miss bends a little toward the enemy you are aiming at */
+  bend(a) { a.my = a.mp = 0; const b = a.magT; if (!a.mag || !b || !b.alive || b.safe > 0) return; const q = this.aimAt(a, b), ex = Math.abs(q.yw) - q.w * .8, y = ex > 0 ? Math.sign(q.yw) * ex : 0; if (hyp(y, q.pt) < a.mag && this.world.clear(a.x, this.eye(a), a.z, b.x, b.y + b.h * .72, b.z)) { a.my = y; a.mp = q.pt; } }
+  /* Aim help, the way console shooters do it. Over or near an enemy: 1 turning slows down, 2 the view follows part of the enemy's movement,
+     3 a light pull while you move, look or shoot, 4 a quick pull when you start aiming. It lets go when you turn away on purpose. m is this player's memory. */
+  aimHelp(a, m, o, dt) {
+    const L = AIM[o.lvl]; let lx = o.lx, ly = o.ly; if (!L) { a.mag = 0; a.magT = null; m.tgt = null; return [lx, ly]; }
+    m.aT = (m.aT || 0) - dt; const cone = q => .42 / q.d + (o.snap ? L.snap : L.cone) / Math.sqrt(o.zoom);
+    if (m.aT <= 0) { m.aT = .06; const was = m.tgt; m.tgt = null; let bs = 1; for (const b of this.actors) { if (!b.alive || !this.foe(a, b) || b.safe > 0) continue; const q = this.aimAt(a, b); if (q.d > 60) continue; const s = hyp(q.yw, q.pt) / cone(q) * (b === was ? .75 : 1); if (s < bs && this.world.clear(a.x, this.eye(a), a.z, b.x, b.y + b.h * .72, b.z)) { bs = s; m.tgt = b; } } if (m.tgt !== was) m.by = null; }
+    const b = m.tgt; a.mag = L.mag / Math.sqrt(o.zoom); a.magT = b; if (!b || !b.alive) { m.by = null; return [lx, ly]; }
+    const q = this.aimAt(a, b), s = clamp(hyp(Math.max(0, Math.abs(q.yw) - q.w), q.pt) / cone(q), 0, 1), near = clamp((1 - s) * 1.8, 0, 1), away = q.yw * lx < 0 && Math.abs(q.yw) > q.w && Math.abs(lx) / dt > 1.1 ? .25 : 1;
+    lx *= 1 - L.slow * near * away; ly *= 1 - L.slow * .85 * near * away;
+    if (o.on || o.snap) { if (m.by !== null && m.by !== undefined && !this.over) { lx += clamp(wrap(q.by - m.by), -3 * dt, 3 * dt) * L.follow * near * away; ly += clamp(q.bp - m.bp, -2 * dt, 2 * dt) * L.follow * near * away; }
+      const k = (o.snap ? 15 : o.fire ? L.pull * 1.5 : L.pull) * away, w = q.w * .45; if (Math.abs(q.yw) > w) lx += (q.yw - Math.sign(q.yw) * w) * Math.min(1, k * near * dt); if (q.pt) ly += q.pt * Math.min(1, k * near * dt * .8); }
+    m.by = q.by; m.bp = q.bp; return [lx, ly];
+  }
+  aimDir(a, sp) { const y = a.yaw + a.ry + (a.my || 0), p = clamp(a.pitch + a.rp + (a.mp || 0), -1.5, 1.5); let dx = -Math.sin(y) * Math.cos(p), dy = Math.sin(p), dz = -Math.cos(y) * Math.cos(p); if (sp) { const g = Math.random() * TAU, m = Math.tan(sp * R) * Math.sqrt(Math.random()), rx = Math.cos(y), rz = -Math.sin(y), ux = Math.sin(y) * Math.sin(p), uy = Math.cos(p), uz = Math.cos(y) * Math.sin(p), c = Math.cos(g) * m, s = Math.sin(g) * m; dx += rx * c + ux * s; dy += uy * s; dz += rz * c + uz * s; const l = hyp(dx, dy, dz); dx /= l; dy /= l; dz /= l; } return [dx, dy, dz]; }
   /* first body or wall on a line */
   trace(a, ox, oy, oz, dx, dy, dz, max) {
     const w = this.world.cast(ox, oy, oz, dx, dy, dz, max); let T = w ? w.t : max, who = null, head = false, leg = false;
@@ -162,8 +183,9 @@ class Game {
   }
   shot(a) {
     const g = this.gun(a), st = a.perk === 'steady'; const moving = Math.min(1, hyp(a.vx, a.vz) / 5), hip = g.hip * (1 - .75 * (g.spin ? a.spin : 0)) * (st ? .65 : 1) * (1 + moving * .5 + (a.ground ? 0 : 1)) * (a.prone ? .55 : a.crouch ? .75 : 1) + a.bloom, sp = g.scope && a.ads < .85 ? g.hip : hip * (1 - a.ads) + (g.scope ? 0 : .06 + a.bloom * .12) * a.ads, y = this.eye(a), n = g.pellets || 1, res = [];
+    this.bend(a);
     if (g.lob) { const [dx, dy, dz] = this.aimDir(a, sp); this.nades.push({ x: a.x + dx * .5, y: y - .08 + dy * .5, z: a.z + dz * .5, vx: dx * g.lob, vy: dy * g.lob + 1.4, vz: dz * g.lob, t: 3, by: a, hit: 1 }); }
-    else for (let k = 0; k < n; k++) { const [dx, dy, dz] = this.aimDir(a, sp + (g.cone || 0) * (1 - .25 * a.ads)), h = this.trace(a, a.x, y, a.z, dx, dy, dz, 150), x = a.x + dx * h.t, Y = y + dy * h.t, z = a.z + dz * h.t; res.push({ x, y: Y, z, who: h.who, n: h.wall }); if (h.who) { const f = g.fall, q = clamp((h.t - f[0]) / (f[1] - f[0]), 0, 1); this.hurt(h.who, g.dmg * (a.boost > 0 ? 2 : 1) * (1 - (1 - f[2]) * q) * (h.head ? (a.kind === 'op' && h.who.kind === 'husk' ? 2.2 : 1.45) : h.leg ? .88 : 1), a, { head: h.head, x, y: Y, z, gun: g.id }); } }
+    else for (let k = 0; k < n; k++) { const [dx, dy, dz] = this.aimDir(a, sp + (g.cone || 0) * (1 - .25 * a.ads)), h = this.trace(a, a.x, y, a.z, dx, dy, dz, 150), x = a.x + dx * h.t, Y = y + dy * h.t, z = a.z + dz * h.t; res.push({ x, y: Y, z, who: h.who, n: h.wall }); if (h.who) { const f = g.fall, q = clamp((h.t - f[0]) / (f[1] - f[0]), 0, 1); this.hurt(h.who, g.dmg * (a.boost > 0 ? 2 : 1) * (1 - (1 - f[2]) * q) * (h.head ? (a.kind === 'op' && h.who.kind === 'husk' ? 2.2 : 1.45) : h.leg ? .88 : 1), a, { head: h.head, x, y: Y, z, gun: g.id }); } } a.my = a.mp = 0;
     a.fireT = 0; a.bloom = Math.min(g.hip * .8, a.bloom + g.hip * .14); const rm = (st ? .8 : 1) * (a.prone ? .6 : a.crouch ? .85 : 1) * (a.ai ? .3 : 1); a.rp += g.rec[0] * R * rm * rnd(.85, 1.15); a.ry += g.rec[1] * R * rm * rnd(-1, 1); a.ammo[a.gi]--; a.shots = (a.shots || 0) + 1; this.emit('shot', { a, g, res }); if (a.ammo[a.gi] <= 0) a.burst = 0;
     for (const b of this.actors) if (b.ai && b.kind === 'op' && b.alive && this.foe(a, b) && !b.ai.tgt && hyp(b.x - a.x, b.z - a.z) < (g.quiet ? 7 : 20)) b.ai.heard = { x: a.x, y: a.y, z: a.z, t: 1.5 };
   }

@@ -124,6 +124,50 @@ function citadel() {
   M.spawnsA = [[-21, 4], [-21, 1], [-16, 11], [-21.4, -8.4]]; M.spawnsB = [[21, -4], [21, -1], [16, -11], [21.4, 8.4]]; M.flags = [[-15, 3], [0, 3.4], [15, -3]];
   M.stations = [['ammo', -22.4, 9.6], ['wind', -22.4, -10.6], ['box', 3.2, -4.7], ['vigor', -3, -16.4], ['hands', 3, 16.4], ['armor', 6.2, 16.4], ['forge', 22.4, -9.6], ['hot', 22.4, 11]]; return M;
 }
-root.MAPS = { drydock, qasr, frostline, citadel };
+/* ---------- 5. Metro: a closed underground station. Run through the trains, cross over the bridge ---------- */
+function metro() {
+  const M = new Build({ id: 'metro', name: 'Metro', w: 54, d: 26, ground: 'floor', sun: [.2, .9, .3], sky: ['#0c0f14', '#1a2028', '#2a3038'], sunCol: '#cfe0f0', amb: '#b9c6cf', fog: ['#39444b', 22, 85], out: 'none', night: 1, indoor: 1, lampCol: '#e6f1ff' }), D = [0, 2.5], H = 6.6;
+  M.bounds('tile', H); for (let i = 0; i < 6; i++) for (let j = 0; j < 3; j++) { const b = M.raw(-27 + i * 9, H, -13 + j * 26 / 3, -18 + i * 9, H + .3, -13 + (j + 1) * 26 / 3, 'concrete', 1); b.lid = 1; }
+  /* a carriage you can run through: low floor, doors on both long sides and in both ends */
+  const car = (x0, z0, t) => { const L = 8, W = 3, y = .24, h = 2.35; M.raw(x0, 0, z0, x0 + L, y, z0 + W, 'steel', 1); M.raw(x0, y + h, z0, x0 + L, y + h + .2, z0 + W, 'steel', t); const holes = [[x0 + 1.2, x0 + 2.8, 0, 2.05], [x0 + 5.2, x0 + 6.8, 0, 2.05], [x0 + 3.2, x0 + 4.8, .95, 1.85]];
+    for (const c of [z0 + .06, z0 + W - .06]) M.wall('x', x0, x0 + L, c, y, h, .12, 'steel', holes, t); for (const c of [x0 + .06, x0 + L - .06]) M.wall('z', z0 + .12, z0 + W - .12, c, y, h, .12, 'steel', [[z0 + .85, z0 + 2.15, 0, 2.05]], t);
+    for (const [a, c] of [[x0 + 3.1, z0 + .42], [x0 + 3.1, z0 + W - .42]]) M.box(a + .9, y, c, 1.7, .42, .5, 'plain', 2); for (const a of [x0 + 2, x0 + 6]) M.props.push(['pole', a, y, z0 + W / 2, h]); M.props.push(['stripe', x0 + L / 2, .72, z0 + W / 2], ['glow', x0 + L / 2, y + h - .05, z0 + W / 2, 6, .05, .3]); };
+  for (const s of [1, -1]) {
+    /* two carriages on each track */ car(s > 0 ? -18.4 : 10.4, s > 0 ? 1 : -4, 0); car(s > 0 ? -10 : 2, s > 0 ? 1 : -4, 0);
+    M.props.push(['rail', 9 * s, 0, 2.5 * s, 18]);
+    /* bridge stairs, one from each platform */ M.stairs((2.6 + 12 * .34) * s, 9.4 * s, s > 0 ? '-x' : '+x', 1.8, 3.6, 12, 'concrete'); M.wall('x', s > 0 ? 2.6 : -6.7, s > 0 ? 6.7 : -2.6, 10.45 * s, 0, 3.6, .2, 'tile', null, 1);
+    /* pillars along both platforms */ for (const x of [-15.5, -9.5, 9.5, 15.5]) { M.box(x, 0, 7.4 * s, .8, H, .8, 'tile', 1); M.props.push(['sign', x, 2.6, 7.4 * s]); }
+    /* kiosks, benches, machines */ M.box(-12.5 * s, 0, 11.6 * s, 3.4, 2.7, 1.9, 'tile', 2); M.box(-6 * s, 0, 12.4 * s, 1.1, 1.95, .9, 'plain', 0); M.box(-4.7 * s, 0, 12.4 * s, 1.1, 1.95, .9, 'plain', 1); for (const x of [12.4 * s, 6.2 * s]) M.box(x, 0, 6.2 * s, 2.2, .5, .7, 'wood'); M.box(12.5 * s, 0, 7.6 * s, 2.4, 1.1, .5, 'plain', 3); M.sandbags(9.4 * s, 10.6 * s, 'z', 2.2); M.crate(16.6 * s, 11.8 * s, 1.2); M.crate(-17.6 * s, 5.2 * s, 1.1); M.sandbags(16.2 * s, 2.4 * s, 'z', 2.4); M.barrier(6 * s, 2.6 * s, 'z'); M.crate(11.2 * s, 3.2 * s, 1.15);
+    /* ticket hall at each end */ M.wall('z', -13, 13, 19.8 * s, 0, H, .5, 'tile', [[-10.6, -7.6, 0, 3], [-1.6, 1.6, 0, 3], [7.6, 10.6, 0, 3], [-5.4, -3.2, 1.05, 2.2], [3.2, 5.4, 1.05, 2.2]], 2);
+    M.box(22.6 * s, 0, 4.6 * s, .6, 1.05, 3.4, 'plain', 3); M.box(22.6 * s, 0, -4.6 * s, .6, 1.05, 3.4, 'plain', 3); M.box(24.8 * s, 0, 9.6 * s, 1.3, 1.95, 1.1, 'plain', s > 0 ? 0 : 1);
+    M.lamps.push([-13 * s, 5.9, 8.6 * s], [0, 5.9, 8.6 * s], [13 * s, 5.9, 8.6 * s], [23.4 * s, 5.4, 0], [14 * s, 5.6, 0]); for (const x of [-13, 0, 13]) M.props.push(['glow', x * s, H - .06, 8.6 * s, 7, .08, .4]); M.props.push(['glow', 23.4 * s, H - .06, 0, .4, .08, 9], ['glow', 12 * s, H - .06, 0, 9, .08, .3], ['name', 19.5 * s, 4.7, 0, 'z'], ['line', 0, 0, 4.75 * s]);
+  }
+  /* the bridge over the tracks */
+  M.raw(-2.6, 3.36, -10.4, 2.6, 3.6, 10.4, 'concrete', 0); const gap = [[-3.6, -1.6, 0, .95], [1.6, 3.6, 0, .95]]; for (const s of [1, -1]) { const g = gap.concat(s > 0 ? [[8.4, 10.4, 0, .95]] : [[-10.4, -8.4, 0, .95]]); M.wall('z', -10.4, 10.4, 2.55 * s, 3.6, .95, .1, 'steel', g, 1); M.wall('x', -2.6, 2.6, 10.35 * s, 3.6, .95, .1, 'steel', null, 1); M.box(1.9 * s, 0, 5.4 * s, .5, 3.36, .5, 'tile', 1); M.box(-1.9 * s, 0, 5.4 * s, .5, 3.36, .5, 'tile', 1); } M.box(0, 3.6, 0, 1.8, 1, .7, 'plain', 3);
+  M.spawnsA = [[-25.6, 0], [-25, 5.4], [-25, -5.4], [-22, 9]]; M.spawnsB = [[25.6, 0], [25, -5.4], [25, 5.4], [22, -9]]; M.flags = [[-14.6, 9.4], [0, 0], [14.6, -9.4]]; M.stations = [['ammo', -26.4, 11], ['forge', 26.4, -11], ['armor', 1.6, 12.4], ['box', -1.6, -12.4]]; return M;
+}
+
+/* ---------- 6. Selva: a stepped temple in the jungle. Climb it from two sides or run through the tunnel under it ---------- */
+function selva() {
+  const M = new Build({ id: 'selva', name: 'Selva', w: 54, d: 44, ground: 'grass', sun: [.42, .8, -.4], sky: ['#3f86b8', '#a9d3cf', '#f1f0c8'], sunCol: '#fff0c4', amb: '#a7c3a4', fog: ['#b7d3b4', 28, 120], out: 'jungle' }), D = [0, 2.3], W = [1, 2.15];
+  M.bounds('stone', 3.8, 1);
+  /* temple: three tiers with a tunnel along x */
+  for (const s of [1, -1]) { M.raw(-8, 0, 1.3 * s, 8, 1.2, 8 * s, 'stone', 0); M.raw(-6, 1.2, 1.3 * s, 6, 2.4, 6 * s, 'stone', 0); /* wide stairs on the long sides */ const z0 = 8 + 4 * .34; for (let i = 0; i < 12; i++) M.raw(-1.7, 0, (z0 - i * .34) * s, 1.7, .3 * (i + 1), (z0 - (i + 1) * .34) * s, 'stone', 1); M.raw(-1.7, 0, (z0 - 12 * .34) * s, 1.7, 3.6, 4 * s, 'stone', 1); for (const x of [-2.05, 2.05]) M.raw(x - .35, 0, 9 * s, x + .35, 1.75, 6.6 * s, 'stone', 2);
+    /* shrine on top */ for (const x of [-2.4, 2.4]) M.box(x, 3.6, 2.2 * s, .6, 2.3, .6, 'stone', 1); M.crate(-7.2 * s, 5 * s, .9, 1.2); M.box(5.2 * s, 2.4, 4.6 * s, 1.1, .95, 1.1, 'stone', 2); }
+  M.raw(-4, 2.4, -4, 4, 3.6, 4, 'stone', 0); M.raw(-6, 2.15, -1.3, -4, 2.4, 1.3, 'stone', 1); M.raw(4, 2.15, -1.3, 6, 2.4, 1.3, 'stone', 1); M.raw(-3.1, 5.9, -2.9, 3.1, 6.3, 2.9, 'stone', 1); M.raw(-2, 6.3, -1.8, 2, 6.7, 1.8, 'stone', 0); M.box(0, 3.6, 0, 1.5, .9, 1, 'stone', 2); M.props.push(['idol', 0, 4.5, 0]);
+  for (const s of [1, -1]) { const R4 = (a, b) => s > 0 ? [a, b] : [-b, -a], hz = (a, b, ...q) => [...R4(a, b), ...q];
+    /* ruined house with a roof you can reach */ const X = R4(-21.5, -13.5), Z = R4(9, 17); house(M, X[0], Z[0], X[1], Z[1], { floors: 1, m: 'stone', t: 1, parapet: .5, holes: [s > 0 ? { n: [hz(-18.4, -16.6, ...D)], e: [hz(10.4, 12, ...D), hz(13.6, 15.6, ...W)], s: [hz(-20, -18, ...W)], w: [hz(12, 14, ...D)] } : { s: [hz(-18.4, -16.6, ...D)], w: [hz(10.4, 12, ...D), hz(13.6, 15.6, ...W)], n: [hz(-20, -18, ...W)], e: [hz(12, 14, ...D)] }], [s > 0 ? 'pe' : 'pw']: [hz(15.2, 17, 0, .5)] });
+    M.stairs(-12.55 * s, 11.9 * s, s > 0 ? '+z' : '-z', 1.4, 3.25, 12, 'stone'); M.box(-17.4 * s, 0, 13.6 * s, 2.2, .95, 1, 'stone', 2);
+    /* broken walls */ M.wall('x', ...R4(11, 20), 7.4 * s, 0, 2.7, .7, 'stone', [hz(13.2, 15, 0, 2.7)], 1); M.wall('z', ...R4(8.6, 15), 11 * s, 0, 1.15, .7, 'stone', null, 0); M.wall('z', ...R4(-7, -1.5), -13.4 * s, 0, 2.7, .7, 'stone', [hz(-4.8, -3.2, 0, 2.7)], 2); M.wall('x', ...R4(-24, -18.6), -8.4 * s, 0, 1.15, .7, 'stone', null, 1); M.wall('x', ...R4(-9, -4), 15.6 * s, 0, 2.4, .7, 'stone', [hz(-7.4, -5.8, 0, 2.4)], 0);
+    /* giant trees, rocks, a hollow log */ for (const [x, z, k] of [[-10.6, 11.4, 1], [14.6, 14.6, 1.2], [20.4, 1.6, 1], [-8.6, -13.6, 1.1], [4.6, 18.4, .9]]) { const b = M.box(x * s, 0, z * s, 1.5 * k, 9, 1.5 * k, 'none'); b.hide = 1; M.props.push(['ceiba', x * s, 0, z * s, k]); }
+    for (const [x, z, a, h] of [[17.6, 10.6, 2.1, 1.35], [-19.6, 3.4, 2, 1.1], [7.6, 13, 1.7, 1.05], [-3.6, 12.4, 1.5, .95], [11.4, 3.4, 1.4, 1], [22.6, -13.6, 2.3, 1.5]]) { const b = M.box(x * s, 0, z * s, a, h, a * .85, 'none'); b.hide = 1; M.props.push(['rock', x * s, 0, z * s, a, h]); }
+    const lx = 17.6 * s, lz = -3.4 * s; for (const q of [-1, 1]) { const b = M.raw(lx - 2.6, 0, lz + q * 1.25 - .16, lx + 2.6, 2.3, lz + q * 1.25 + .16, 'none'); b.hide = 1; } { const b = M.raw(lx - 2.6, 2.3, lz - 1.41, lx + 2.6, 2.75, lz + 1.41, 'none'); b.hide = 1; } M.props.push(['log', lx, 0, lz]);
+    M.crate(-22.6 * s, 6.4 * s, 1.2); M.crate(12.6 * s, 18.4 * s, 1.2); M.sandbags(-20.4 * s, -2 * s, 'z', 2.6); M.sandbags(9.8 * s, -4.6 * s, 'z', 2.2); M.barrel(-23.8 * s, 19.6 * s, 2); M.barrel(8.8 * s, 20 * s, 0);
+    M.props.push(['column', 10.6 * s, 0, 10.8 * s, 0], ['column', -10.4 * s, 0, 5.4 * s, 1]); for (const [x, z] of [[10.6, 10.8], [-10.4, 5.4]]) { const b = M.box(x * s, 0, z * s, .8, x > 0 ? 2.6 : 1.3, .8, 'none'); b.hide = 1; }
+  }
+  M.props.push(['stream', 0, 0, -18.6], ['ferns', 0, 0, 0]);
+  M.spawnsA = [[-25.4, 0], [-25, 5.4], [-25, -5.4], [-24, 12]]; M.spawnsB = [[25.4, 0], [25, -5.4], [25, 5.4], [24, -12]]; M.flags = [[-16.4, 5.4], [0, 0], [16.4, -5.4]]; M.stations = [['ammo', -26.2, -14], ['forge', 26.2, 14], ['armor', 10, 21.2], ['box', -10, -21.2]]; return M;
+}
+root.MAPS = { drydock, qasr, frostline, citadel, metro, selva };
 if (typeof module !== 'undefined') module.exports = root.MAPS;
 })(typeof window !== 'undefined' ? window : globalThis);
