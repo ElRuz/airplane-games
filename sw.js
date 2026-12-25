@@ -1,5 +1,5 @@
 // CACHE and FILES are filled in by build.mjs. FILES maps each path to a hash of its contents.
-const CACHE = 'plane-games-v648b6d1cd0';
+const CACHE = 'plane-games-vb38ea2f922';
 const FILES = {
  "check/": "4529c0e583a03e5f",
  "common.js": "d1a8d360ae3aa83d",
@@ -43,6 +43,27 @@ const FILES = {
  "games/bunker/sound.js": "b82df3d6a964db70",
  "games/bunker/strings.js": "1e78ae1c04aebd2a",
  "games/bunker/style.css": "376f3908f2a3db15",
+ "games/city-story/audio.js": "9437864cbb8bbc3d",
+ "games/city-story/ch1.js": "12c9bed5f7e9aa04",
+ "games/city-story/ch2.js": "1429bf850a1e78f2",
+ "games/city-story/core.js": "af78c1d3f9253876",
+ "games/city-story/cover.jpg": "f0f3a00fb4421941",
+ "games/city-story/fonts/b500-cyrillic.woff2": "0c34b19185217346",
+ "games/city-story/fonts/b500-latin.woff2": "55b61d22cc7afd0b",
+ "games/city-story/fonts/b700-cyrillic.woff2": "21a8f6948e4afc20",
+ "games/city-story/fonts/b700-latin.woff2": "5acd19a588614d23",
+ "games/city-story/fonts/t-cyrillic.woff2": "c0207a8203b9b1ba",
+ "games/city-story/fonts/t-latin.woff2": "1f486411fd520f64",
+ "games/city-story/game.js": "373f9bb3486c662c",
+ "games/city-story/game.json": "79b2cd3dc5212c66",
+ "games/city-story/": "d39d3abdc1754d7a",
+ "games/city-story/kinds.js": "1171802b036bfcab",
+ "games/city-story/kit.js": "90cc7e5386d1d17b",
+ "games/city-story/lib/three-LICENSE.txt": "bfe119ea4fd413f5",
+ "games/city-story/lib/three.min.js": "7175e388a30c1ad6",
+ "games/city-story/logic.js": "d70fe9190f0d6116",
+ "games/city-story/style.css": "bd04c9db53539a92",
+ "games/city-story/world.js": "3c00df103805d6ad",
  "games/elemental-duel/cover.jpg": "0c9c49e8c03f09c9",
  "games/elemental-duel/game.json": "b36e1e08c93aa4d2",
  "games/elemental-duel/": "93f26418f50c4479",
@@ -169,10 +190,10 @@ const FILES = {
  "games/twinlock/story.js": "69eded15b9bdcf7b",
  "games/twinlock/style.css": "42b0bc8563e32fc4",
  "icon.png": "ed3491eb9d0fac0a",
- "./": "08d46b7cd589fe71",
+ "./": "72e8d7229ec053dc",
  "manifest.webmanifest": "980ade8d6c0e943b",
  "offline.js": "3eaa28ea876c2efd",
- "build.json": "plane-games-v648b6d1cd0"
+ "build.json": "plane-games-vb38ea2f922"
 };
 const sha = async b => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 16);
 const url = f => new URL(f, self.registration.scope).href;
