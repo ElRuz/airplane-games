@@ -78,7 +78,7 @@ function openPuzzle(id, row) {
   const bd = board($('.stage', l.e), z.k, p, sv.s, win, save); Ui.board = bd; l.board = bd;
   function out() { save(); l.close(); rebuild(); }
   function hint() {
-    if (bd.over) return; const n = sv.h, max = z.h.length; const show = (t, more) => { const m = layer(`<div class="card"><h2>${L('Comma says', 'Запятая говорит')}</h2><p>${t}</p><button class="btn main" data-a="x">${L('Let me try', 'Попробую сам')}</button>${more ? `<button class="btn" data-a="m">${more}</button>` : ''}</div>`, { x() { m.close(); }, m() { m.close(); if (sv.h < max) { sv.h++; G.hints++; save(); list(); } else auto(); } }, { cls: 'sheet', solid: false, back: () => m.close() }); };
+    if (bd.over) return; const n = sv.h, max = z.h.length; const show = (t, more) => { const m = layer(`<div class="card"><h2>${L('Comma says', 'Запятая говорит')}</h2><p>${t}</p><button class="btn main" data-a="x">${L('Let me try', 'Ещё попробую')}</button>${more ? `<button class="btn" data-a="m">${more}</button>` : ''}</div>`, { x() { m.close(); }, m() { m.close(); if (sv.h < max) { sv.h++; G.hints++; save(); list(); } else auto(); } }, { cls: 'sheet', solid: false, back: () => m.close() }); };
     const list = () => show(z.h.slice(0, sv.h).map(T).join('\n\n'), sv.h < max ? L('Another hint', 'Ещё подсказка') : L('Solve it for me', 'Решите за меня')); if (!n) { sv.h = 1; G.hints++; save(); } list();
   }
   function auto() { sv.h = 9; const f = kd.init(p); for (const k in sv.s) delete sv.s[k]; Object.assign(sv.s, f); bd.draw(); const q = kd.solve(p, sv.s), t = Math.min(260, 5200 / q.length); const go = () => { if (!q.length || bd.over || !Ui.stack.includes(l)) return; bd.press(q.shift()); setTimeout(go, t); }; setTimeout(go, 400); }
