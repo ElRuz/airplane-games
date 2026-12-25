@@ -1,5 +1,5 @@
 // CACHE and FILES are filled in by build.mjs. FILES maps each path to a hash of its contents.
-const CACHE = 'plane-games-v785e32489a';
+const CACHE = 'plane-games-v648b6d1cd0';
 const FILES = {
  "check/": "4529c0e583a03e5f",
  "common.js": "d1a8d360ae3aa83d",
@@ -91,28 +91,30 @@ const FILES = {
  "games/night-float/art.js": "c3fab06486834244",
  "games/night-float/cases.js": "566c23d664eea928",
  "games/night-float/charts.js": "afaaca68bfdcdc91",
- "games/night-float/cover.jpg": "84ed097851d2c302",
- "games/night-float/duel.js": "a4f7f36aba1fa046",
- "games/night-float/game.js": "e2eb238580152ba2",
+ "games/night-float/cover.jpg": "9b8367c6f89cd33c",
+ "games/night-float/duel.js": "e99b5a8053a1c0eb",
+ "games/night-float/game.js": "c4edbd0f55ed0be8",
  "games/night-float/game.json": "9db5d48bd201a585",
- "games/night-float/img/edh.jpg": "b3a3dbf5c0117bcd",
- "games/night-float/img/em.jpg": "2cf91ff2e92c6b96",
- "games/night-float/img/eye.jpg": "159927df570fdf17",
- "games/night-float/img/intus.jpg": "5c4fc02196109a7b",
- "games/night-float/img/kd.jpg": "7a74b98b6ab92cba",
- "games/night-float/img/nf.jpg": "f597adea32400305",
- "games/night-float/img/pe.jpg": "dd3b038481720bd6",
- "games/night-float/img/ptx.jpg": "096cf43c210c6408",
- "games/night-float/img/pyl.jpg": "d1b0644b67f55aae",
- "games/night-float/img/scfe.jpg": "2245ad9191f97c72",
- "games/night-float/img/stroke.jpg": "987b7fe0c5149aa5",
- "games/night-float/img/volv.jpg": "952f2a951c7ee218",
- "games/night-float/": "60f16c3dbaa1f532",
+ "games/night-float/img/edh.jpg": "c6d1e2f5c95e7785",
+ "games/night-float/img/em.jpg": "fb01bfef5d1bc09a",
+ "games/night-float/img/eye.jpg": "b990d83199090d07",
+ "games/night-float/img/intus.jpg": "534ba960b6d55791",
+ "games/night-float/img/kd.jpg": "1046291b29e2c48f",
+ "games/night-float/img/nf.jpg": "cf931db095e9820e",
+ "games/night-float/img/pe.jpg": "5a8830a990a9a05e",
+ "games/night-float/img/ptx.jpg": "3a471e98a831714f",
+ "games/night-float/img/pyl.jpg": "6b42cafe187a2932",
+ "games/night-float/img/scfe.jpg": "879be724d90be8aa",
+ "games/night-float/img/stroke.jpg": "514edae444c21f79",
+ "games/night-float/img/volv.jpg": "72d8659c77f7fd76",
+ "games/night-float/": "6a9b2e03a9c91215",
  "games/night-float/lab.js": "1874dd3ae8fa391f",
  "games/night-float/labdata.js": "f539441d18b72972",
+ "games/night-float/leveldata.js": "6d729ccd8d1706a8",
+ "games/night-float/levels.js": "b8f7155e4b9f3140",
  "games/night-float/media.js": "21feeeea860f7e86",
  "games/night-float/sound.js": "8837eeea644cfae9",
- "games/night-float/style.css": "a59c88bcd0018ef6",
+ "games/night-float/style.css": "5858af6c49ce4782",
  "games/oathbound/cover.jpg": "4264f35b932245ae",
  "games/oathbound/engine.js": "380410716f4adafe",
  "games/oathbound/engine1.js": "6b10607e260b25c6",
@@ -170,7 +172,7 @@ const FILES = {
  "./": "08d46b7cd589fe71",
  "manifest.webmanifest": "980ade8d6c0e943b",
  "offline.js": "3eaa28ea876c2efd",
- "build.json": "plane-games-v785e32489a"
+ "build.json": "plane-games-v648b6d1cd0"
 };
 const sha = async b => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 16);
 const url = f => new URL(f, self.registration.scope).href;
