@@ -1,5 +1,5 @@
 // CACHE and FILES are filled in by build.mjs. FILES maps each path to a hash of its contents.
-const CACHE = 'plane-games-v75fbc8f5aa';
+const CACHE = 'plane-games-v3d1145935d';
 const FILES = {
  "check/": "4529c0e583a03e5f",
  "common.js": "d1a8d360ae3aa83d",
@@ -67,19 +67,22 @@ const FILES = {
  "games/escape-rooms/util.js": "dbec15f28d6cbf9a",
  "games/first-spark/body.js": "b90d1c7e8523f2a6",
  "games/first-spark/c3.js": "4b9aeee9e41fa634",
- "games/first-spark/core.js": "0135b7ef9116a13a",
+ "games/first-spark/core.js": "720dd7379a5af733",
  "games/first-spark/cover.jpg": "4d1beb45357d5783",
  "games/first-spark/game.js": "f686ad10ea0218ff",
  "games/first-spark/game.json": "71aacb59c7d2f21d",
- "games/first-spark/": "e3de016b6f01ec5a",
+ "games/first-spark/": "751598d65a7b514a",
+ "games/first-spark/lang.js": "a4c32cf5aecf8b89",
  "games/first-spark/life.js": "e12f37ca73dcb1ec",
  "games/first-spark/mini.js": "56b7b5c8adb3822b",
+ "games/first-spark/padguide.js": "679b9e4ac7abd6b8",
+ "games/first-spark/padpages.js": "f28f7a1c8b9ca301",
  "games/first-spark/r3.js": "9ea1fc7070b2be6c",
  "games/first-spark/r4.js": "f0402c26ab90e3e7",
  "games/first-spark/render.js": "7ddc4a9c65e11721",
  "games/first-spark/style.css": "3bf7ac0aa1fed8e3",
  "games/first-spark/three.min.js": "a7540aa0b0b550e2",
- "games/first-spark/ui.js": "16737b2770b49160",
+ "games/first-spark/ui.js": "579bc39436635131",
  "games/first-spark/wild.js": "e9acce72fa885959",
  "games/first-spark/world.js": "9d86c3cb66e07eb2",
  "games/night-float/art.js": "c3fab06486834244",
@@ -164,7 +167,7 @@ const FILES = {
  "./": "bc3309a1d51415cb",
  "manifest.webmanifest": "980ade8d6c0e943b",
  "offline.js": "3eaa28ea876c2efd",
- "build.json": "plane-games-v75fbc8f5aa"
+ "build.json": "plane-games-v3d1145935d"
 };
 const sha = async b => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 16);
 const url = f => new URL(f, self.registration.scope).href;

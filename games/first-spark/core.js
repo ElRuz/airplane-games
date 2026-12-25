@@ -155,12 +155,12 @@ const Input = {
     if (k.ArrowLeft || k.KeyA) x = -1; if (k.ArrowRight || k.KeyD) x = 1; if (k.ArrowUp || k.KeyW) y = -1; if (k.ArrowDown || k.KeyS) y = 1;
     if (k.Space) now.jump = true; if (k.KeyJ || k.KeyX) now.act = true; if (k.KeyK || k.KeyC) now.call = true;
     const pads = navigator.getGamepads ? navigator.getGamepads() : [];
-    if (this.padIdx < 0) for (const g of pads) if (g && g.buttons.some(b => b.pressed)) { this.padIdx = g.index; break; }
+    if (this.padIdx < 0) for (const g of pads) if (g && g.buttons.some(b => b.pressed)) { this.padIdx = g.index; if (window.PadGuide) PadGuide.hint(); break; }
     const g = this.padIdx >= 0 ? pads[this.padIdx] : null, pn = {};
-    if (g) {
+    if (g && !(window.PadGuide && PadGuide.busy())) {
       const ax = g.axes[0] || 0, ay = g.axes[1] || 0, b = i => !!(g.buttons[i] && g.buttons[i].pressed);
       if (hyp(ax, ay) > .2) { x = ax * 1.15; y = ay * 1.15; }
-      if (b(14)) x = -1; if (b(15)) x = 1; if (b(12)) y = -1; if (b(13)) y = 1;
+      if (b(14)) x = -1; if (b(15)) x = 1; if (b(12)) y = -1; if (b(13)) y = 1; const play = window.UI && !UI.screen && !G.mini; if (play && b(6)) y = -1; if (play && b(1)) y = 1; pn.l3 = b(10); pn.r3 = b(11);
       pn.jump = b(0); pn.act = b(2) || b(7); pn.call = b(3) || b(4) || b(5); pn.back = b(1); pn.menu = b(9); pn.body = b(8);
       pn.up = b(12) || ay < -.6; pn.down = b(13) || ay > .6; pn.left = b(14) || ax < -.6; pn.right = b(15) || ax > .6;
       for (const n of ['jump', 'act', 'call']) if (pn[n]) now[n] = true;
