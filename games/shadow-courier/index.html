@@ -34,18 +34,712 @@ ul{list-style:none;margin:0 0 10px;padding:0}li{display:flex;gap:10px;align-item
 </style></head><body data-mode="menu">
 <canvas id="c"></canvas><div id="safe"></div>
 <button id="pauseb" aria-label="Pause"><i></i><i></i></button>
-<main class="scr" data-s="menu"><div class="bar col" style="flex-direction:row"><button id="all">All games</button><span id="purse"></span></div><h1>Shadow Courier</h1><p style="max-width:330px;text-shadow:0 1px 10px #0d0809">The underworld is falling. The dead have one bag of letters left, and you are fast.</p><div id="goals" class="goals"></div>
-<div class="col push"><button id="cont" class="main">Begin the run<small id="contsub"></small></button><button id="endb"><span>Endless Descent</span><small id="endbest"></small></button><button id="duelb"><span>Two players, one phone</span><small>First to 3</small></button><button id="dayb"><span>Route of the day</span><small id="daysub"></small></button><div class="row"><button id="stagesb">Stages</button><button id="letb">Letters</button></div><div class="row"><button id="gearb">Gear</button><button id="shopb">Shop</button><button id="setb">Settings</button></div></div></main>
+<main class="scr" data-s="menu"><div class="bar col" style="flex-direction:row"><button id="all">All games</button><button id="langb">EN / РУ</button><span id="purse"></span></div><h1>Shadow Courier</h1><p style="max-width:330px;text-shadow:0 1px 10px #0d0809">The underworld is falling. The dead have one bag of letters left, and you are fast.</p><div id="goals" class="goals"></div>
+<div class="col push"><button id="cont" class="main">Begin the run<small id="contsub"></small></button><button id="endb"><span>Endless Descent</span><small id="endbest"></small></button><button id="duelb"><span>Two players, one phone</span><small>First to 3</small></button><button id="dayb"><span>Route of the day</span><small id="daysub"></small></button><div class="row"><button id="stagesb">Stages</button><button id="letb">Letters</button></div><div class="row"><button id="gearb">Gear</button><button id="shopb">Shop</button><button id="setb">Settings</button></div><button id="padg">PS5 controller</button></div></main>
 <div class="scr" data-s="stages"><div class="bar"><h2>Stages</h2><button id="home">Back</button></div><p><small>Seals: deliver it, find all 3 letter pieces, finish without dying, reach the style goal.</small></p><div id="stages" class="two"></div></div>
 <div class="scr" data-s="shop"><div class="bar"><h2>Shop</h2><button id="home">Back</button></div><p id="shoppurse"></p><div class="two"><div><h3>Relics</h3><div class="col" id="relics"></div></div><div><h3>Trick book: swipe up in the air</h3><div class="col" id="bflip"></div><h3>Trick book: swipe back in the air</h3><div class="col" id="bspin"></div><h3>Scarves</h3><div id="scarves" class="swatch"></div></div></div></div>
 <div class="scr" data-s="gear"><div class="bar"><h2>Gear</h2><button id="home">Back</button></div><p><small>Wear one item in each slot. Every new seal earns a parcel, and a repeat raises the item's level.</small></p><button id="gparcel" class="main" style="margin-top:12px">Open</button><div id="gloot" class="loot" hidden></div><div id="gearlist" class="two"></div><h3>Outfits</h3><div id="outfits" class="swatch"></div></div>
-<div class="scr" data-s="settings"><div class="bar"><h2>Settings</h2><button id="home">Back</button></div><div class="col"><button id="optTapb"><span>Controls</span><em id="optTap"></em></button><button id="optSndb"><span>Sound</span><em id="optSnd"></em></button><button id="optMusb"><span>Music</span><em id="optMus"></em></button><button id="optGhb"><span>Race your best run</span><em id="optGh"></em></button><button id="optShb"><span>Screen shake</span><em id="optSh"></em></button><p id="ctlhelp" style="margin-top:8px"></p><p>PS5 controller: Cross jumps, Circle slides, Square or R1 shade steps, Triangle or L1 checks your step or corkscrews, Options pauses.</p><p>Turn the phone sideways to see further ahead.</p></div></div>
+<div class="scr" data-s="settings"><div class="bar"><h2>Settings</h2><button id="home">Back</button></div><div class="col"><button id="optTapb"><span>Controls</span><em id="optTap"></em></button><button id="optSndb"><span>Sound</span><em id="optSnd"></em></button><button id="optMusb"><span>Music</span><em id="optMus"></em></button><button id="optGhb"><span>Race your best run</span><em id="optGh"></em></button><button id="optShb"><span>Screen shake</span><em id="optSh"></em></button><p id="ctlhelp" style="margin-top:8px"></p><button id="padg">PS5 controller buttons</button><button id="langb"><span>Language</span><em>English / Русский</em></button><button id="wipeb">Reset progress</button><p>Turn the phone sideways to see further ahead.</p></div></div>
 <div class="scr mid" data-s="duel"><div class="col" id="dscore"></div><h2 id="dh"></h2><p id="dq"></p><div class="col" id="dc" style="margin-top:16px"></div></div>
 <div class="scr" data-s="letters"><div class="bar"><h2>Letters</h2><button id="home">Back</button></div><div class="two"><div><h3>The letter with no name</h3><p><small id="lcount"></small></p><p><small>Find all 3 pieces in a stage and one line of it appears.</small></p><div id="lines" class="paper"></div></div><div><h3>Delivered</h3><div id="mail"></div></div></div></div>
-<div class="scr mid" data-s="pause"><h2 id="pt"></h2><div class="col" style="margin-top:14px"><button id="resume" class="main">Resume</button><button id="skip">Skip to the next lantern<small>Gives up the no-deaths seal</small></button><button id="restart">Restart stage</button><button id="home">Leave the run</button></div></div>
+<div class="scr mid" data-s="pause"><h2 id="pt"></h2><div class="col" style="margin-top:14px"><button id="resume" class="main">Resume</button><button id="skip">Skip to the next lantern<small>Gives up the no-deaths seal</small></button><button id="restart">Restart stage</button><button id="padg">Controller</button><button id="home">Leave the run</button></div></div>
 <div class="scr mid" data-s="result"><div class="two"><div><h2 id="rt"></h2><p id="rn"></p><div id="letter"></div><p id="line" hidden></p><div id="rgoals" class="goals"></div></div><div><ul id="rs"></ul><p id="rm"></p><p id="near"></p><button id="parcel" style="margin-top:12px;width:100%">Open</button><div id="loot" class="loot" hidden></div><div class="col" style="margin-top:14px"><button id="nextb" class="main">Next letter</button><div class="row"><button id="replay">Run again</button><button id="home">Menu</button></div></div></div></div></div>
 <div class="scr mid" data-s="over"><h2>The Toll is paid</h2><p class="big" id="em"></p><p id="eb"></p><p id="ec"></p><div id="ogoals" class="goals"></div><div class="col" style="margin-top:16px"><button id="again" class="main">One more try</button><button id="home">Menu</button></div></div>
 <script>
+'use strict';
+// English / Russian for a whole game. Source: games-src/shared/lang.js. Load it before the game's scripts, then the game's words file, which calls Lang.add({ english: russian }).
+// Nothing in the game has to change: text on the page and text drawn on a canvas is swapped just before it appears.
+// Keys: numbers become # ("Level #. # coins"), {} stands for any other text and is translated too ("Next rival: {}.").
+// Values: # puts the numbers back in order (#2 = the second one), {1} {2} the texts, [монета|монеты|монет] picks the form for the number before it.
+const Lang = (() => {
+  const KEY = 'plane-games-lang'; let ru = false; try { ru = localStorage.getItem(KEY) === 'ru'; } catch (e) {} if (/[?&]lang=ru/.test(location.search)) ru = true;
+  const D = new Map(), PAT = [], missing = new Set(); let cache = new Map();
+  const NUM = /\d+(?:[.,:]\d+)*/g, esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  function add(o) { for (const k in o) if (k.includes('{}') || /#/.test(k) && /\d/.test(k)) PAT.push([new RegExp('^' + k.split('{}').map(p => esc(p).replace(/#/g, '(\\d+(?:[.,:]\\d+)*)')).join('([\\s\\S]*?)') + '$'), k, o[k]]); else D.set(k, o[k]); cache = new Map(); if (ru) { missing.clear(); node(document.documentElement); } }
+  const form = (n, f) => { const v = parseFloat(String(n).replace(',', '.')), a = Math.abs(v) % 100, b = a % 10; return f[v % 1 ? 1 : a > 10 && a < 20 ? 2 : b === 1 ? 0 : b > 1 && b < 5 ? 1 : 2]; };
+  const fill = (v, nums, txt) => { let i = 0, last = nums[0]; return v.replace(/#(\d)?|\{(\d)\}|\[([^\]|]*\|[^\]]*)\]/g, (m, n, t, f) => t ? txt[t - 1] : f ? form(last, f.split('|')) : last = nums[n ? n - 1 : i++]); };
+  function core(s) { // s has no spaces around it. Returns undefined when unknown
+    let v = exact(s), m; if (v !== undefined) return v;
+    if (/^[a-z]/.test(s) && (v = exact(s[0].toUpperCase() + s.slice(1))) !== undefined) return v[0].toLowerCase() + v.slice(1);
+    if ((m = /^([,.;:(•+]+\s*)([\s\S]+)$/.exec(s)) && (v = join(m[2])) !== undefined) return m[1] + v;
+    if ((m = /^([\s\S]*[^,.;:!?)•\s])(\s*[,.;:!?)•]+)$/.exec(s)) && (v = core(m[1])) !== undefined) return v + m[2];
+  }
+  function exact(s) {
+    if (!/[A-Za-z]/.test(s) || /^([LR][123]?|PS)$/.test(s) || /[а-яё]/i.test(s)) return s; let v = D.get(s); if (v !== undefined) return /[#[]/.test(v) ? fill(v, [], []) : v;
+    const nums = s.match(NUM) || []; if (nums.length && (v = D.get(s.replace(NUM, '#'))) !== undefined) return fill(v, nums, []);
+    for (const [r, k, val] of PAT) { const m = r.exec(s); if (!m) continue; const n = [], t = []; let i = 1; for (const c of k.match(/#|\{\}/g)) c === '#' ? n.push(m[i++]) : t.push(m[i++]); const T = t.map(x => join(x)); if (T.some(x => x === undefined)) continue; return fill(val, n, T); }
+  }
+  function join(s) { // a sentence at a time, then the parts of a list
+    const a = /^\s*/.exec(s)[0], b = /\s*$/.exec(s)[0], x = s.trim(); if (!x) return s; let v = core(x); if (v !== undefined) return a + v + b;
+    for (const cut of [/(?<=[.!?]['’"”]?)\s+/, /(?<=:)\s+/, /(?<=,)\s+/]) { const p = x.split(cut); if (p.length < 2) continue; const q = p.map(y => { let w = core(y); if (w === undefined && /[,:.]$/.test(y)) { w = core(y.slice(0, -1)); if (w !== undefined) w += y.slice(-1); } if (w === undefined && cut !== p && /[.!?]\s|[,:]\s/.test(y) && y.length < x.length) w = join(y); return w; }); if (q.every(y => y !== undefined)) return a + q.join(' ') + b; }
+  }
+  function t(s) { if (!ru || typeof s !== 'string' || !s) return s; let v = cache.get(s); if (v === undefined) { v = join(s); if (v === undefined) { missing.add(s.trim()); v = s; } if (cache.size > 4000) cache.clear(); cache.set(s, v); } return v; }
+  const node = n => { if (n.nodeType === 3) { const p = n.parentNode; if (p && (p.nodeName === 'SCRIPT' || p.nodeName === 'STYLE')) return; const v = t(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; } else if (n.nodeType === 1 && n.nodeName !== 'SCRIPT' && n.nodeName !== 'STYLE') for (const c of n.childNodes) node(c); };
+  function start() { document.documentElement.lang = 'ru'; new MutationObserver(L => { for (const m of L) m.type === 'characterData' ? node(m.target) : m.addedNodes.forEach(node); }).observe(document.documentElement, { childList: true, subtree: true, characterData: true }); node(document.documentElement);
+    const P = CanvasRenderingContext2D.prototype; for (const k of ['fillText', 'strokeText', 'measureText']) { const f = P[k]; P[k] = function (s, ...a) { return f.call(this, t(typeof s === 'string' ? s : String(s)), ...a); }; } }
+  if (ru) start();
+  const set = v => { try { localStorage.setItem(KEY, v); } catch (e) {} location.reload(); };
+  // removes only this game's own saves. Writing is switched off first, because games save once more when the page closes
+  const wipe = (...pre) => { try { const L = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k !== KEY && pre.some(p => k.startsWith(p))) L.push(k); } L.forEach(k => localStorage.removeItem(k)); Storage.prototype.setItem = () => {}; } catch (e) {} location.reload(); };
+  return { get ru() { return ru; }, t, add, set, toggle: () => set(ru ? 'en' : 'ru'), label: () => ru ? 'English / <b>Русский</b>' : '<b>English</b> / Русский', wipe, missing };
+})();
+window.Lang = Lang;
+
+// Russian words for this game. Made by games-src/shared/mkru.js from the words file: edit that, not this
+Lang.add({"Cross":"Крестик",
+"Circle":"Круг",
+"Square":"Квадрат",
+"Triangle":"Треугольник",
+"Create":"Create",
+"Options":"Options",
+"L3 (click the left stick)":"L3 (нажми левый стик)",
+"R3 (click the right stick)":"R3 (нажми правый стик)",
+"Up":"Вверх",
+"Down":"Вниз",
+"Left":"Влево",
+"Right":"Вправо",
+"Left stick":"Левый стик",
+"Right stick":"Правый стик",
+"Direction pad":"Крестовина",
+"Connect":"Подключить",
+"First time":"В первый раз",
+"Turn the controller off: hold the PS button until its lights go out.":"Выключи геймпад: держи кнопку PS, пока он не погаснет.",
+"Hold [CR] Create and the PS button together until the light bar flashes. Create is the small button left of the touchpad.":"Держи вместе [CR] Create и кнопку PS, пока подсветка не замигает. Create это маленькая кнопка слева от сенсорной панели.",
+"On the iPhone, open Settings, then Bluetooth. Tap DualSense Wireless Controller.":"На iPhone открой Настройки, затем Bluetooth. Нажми DualSense Wireless Controller.",
+"Come back to the game and press any button.":"Вернись в игру и нажми любую кнопку.",
+"On the plane":"В самолёте",
+"Turn on airplane mode.":"Включи авиарежим.",
+"If Bluetooth went off, turn it on again in Settings.":"Если Bluetooth выключился, включи его снова в Настройках.",
+"Press the PS button once to wake the controller.":"Нажми кнопку PS один раз, чтобы разбудить геймпад.",
+"Good to know":"Полезно знать",
+"Pair at home and charge the controller before you leave.":"Подключи и заряди геймпад дома, до вылета.",
+"In a game, leave the PS button alone. The iPhone may use it for itself.":"В игре не трогай кнопку PS. iPhone может забрать её себе.",
+"Not reacting? Press any button once more. The game only sees a controller after a press.":"Не реагирует? Нажми любую кнопку ещё раз. Игра видит геймпад только после нажатия.",
+"To use it with your PS5 again, plug it into the console with a USB cable and press PS.":"Чтобы снова играть на PS5, подключи геймпад к консоли по USB и нажми PS.",
+"Controller":"Геймпад",
+"PS5 controller":"Геймпад PS5",
+"Press any button":"Нажми любую кнопку",
+"It lights up and shows what it does":"Она загорится, и ты увидишь, что она делает",
+"No controller yet":"Геймпад пока не найден",
+"Press any button on it, or open the Connect page":"Нажми на нём любую кнопку или открой страницу «Подключить»",
+"Not used in this game":"В этой игре не используется",
+"{}Create shows what every button does":"Create покажет, что делает каждая кнопка",
+"then":"потом"});
+
+// Russian words for this game. Made by games-src/shared/mkru.js from the words file: edit that, not this
+Lang.add({"Swipe down to slide":"Свайп вниз: подкат",
+"First Letter":"Первое письмо",
+"To my brother Tavi:":"Моему брату Тави:",
+"I never told you I broke the kite.":"Я так и не признался, что сломал змея.",
+"You can stop looking for it. I am sorry I let you.":"Можешь его больше не искать. Прости, что я промолчал.",
+"Ember Row":"Улица углей",
+"Cracked floor. Swipe up to jump":"Треснувший пол. Свайп вверх: прыжок",
+"Swipe down to smash through to the low road":"Свайп вниз: пробей пол и беги нижней дорогой",
+"To the baker on Low Street:":"Пекарю с Нижней улицы:",
+"You gave me bread for a year and called it stale.":"Ты целый год давал мне хлеб и говорил, что он чёрствый.",
+"It was never stale. I knew.":"Он никогда не был чёрствым. Я знал.",
+"The Falling Quarter":"Падающий квартал",
+"Hit the drum for the high road, or jump over it":"Прыгни на барабан: верхняя дорога. Или перепрыгни его",
+"To my mother:":"Моей маме:",
+"The city here is falling, but it is not loud.":"Город здесь рушится, но тихо.",
+"It sounds like you, putting away the plates.":"Как будто ты убираешь тарелки.",
+"The Low Arches":"Низкие арки",
+"Jump out of the slide to leap further":"Прыгни из подката, и улетишь дальше",
+"To the tall man at the gate:":"Высокому стражу у ворот:",
+"You always ducked, even when the door was high enough.":"Ты всегда пригибался, даже под высокой дверью.",
+"I hope the doors are higher where you are.":"Надеюсь, там, где ты теперь, двери выше.",
+"Drum Market":"Рынок барабанов",
+"Drums throw you into the air":"Барабаны подбрасывают вверх",
+"Jump toward the drum":"Прыгни на барабан",
+"Dive onto it to bounce higher":"Нырни на него, и подлетишь выше",
+"To the band on the corner:":"Музыкантам на углу:",
+"I was the one upstairs who shouted about the noise.":"Это я кричал сверху, чтобы вы перестали шуметь.",
+"I have not slept well since you stopped.":"С тех пор как вы замолчали, я плохо сплю.",
+"The Hand":"Рука",
+"To the hand that took me:":"Руке, что забрала меня:",
+"You were cold, and you shook.":"Ты была холодной и дрожала.",
+"I think it was your first day.":"Наверное, это был твой первый день.",
+"Shade Step":"Шаг тени",
+"To whoever has my dog now:":"Тому, у кого теперь моя собака:",
+"He pretends not to know his name.":"Он делает вид, что не знает своего имени.",
+"Say it twice, then look away. He will come.":"Скажи его дважды и отвернись. Он придёт.",
+"Drowned Columns":"Утопшие колонны",
+"To Oren, captain of the Heron:":"Орену, капитану «Цапли»:",
+"We did not drown angry with you.":"Мы утонули, но не в обиде на тебя.",
+"The sea was simply bigger. Go home and sleep.":"Море просто было больше. Иди домой и спи.",
+"The Well of Names":"Колодец имён",
+"To the child I taught to count:":"Ребёнку, которого я учил считать:",
+"I hear you build bridges.":"Говорят, ты строишь мосты.",
+"I walked under one in a dream. It held.":"Во сне я прошёл под одним. Он держался.",
+"Tidewater":"Приливная вода",
+"To the ferry clerk:":"Кассиру на пароме:",
+"You let me ride without a ticket.":"Ты пускал меня без билета.",
+"I am paying you back with this: turn left at the third pier. Trust me.":"Отдаю долг советом: у третьего причала сверни налево. Поверь.",
+"The Painted Wall":"Расписная стена",
+"Jump at the painted wall to run along it":"Прыгни на расписную стену и беги по ней",
+"Swipe up on the wall to leap to the next one":"Свайп вверх на стене: прыжок на следующую",
+"To the painter:":"Художнику:",
+"You put me in the crowd, third from the left.":"Ты нарисовал меня в толпе, третьим слева.",
+"Nobody else ever painted me. Thank you for the hat.":"Больше меня никто не рисовал. Спасибо за шляпу.",
+"The Eel of Lethe":"Угорь Леты",
+"To the river:":"Реке:",
+"I drank from you and forgot her name.":"Я выпил твоей воды и забыл её имя.",
+"Then I heard someone laugh, and I had it again.":"Потом кто-то засмеялся, и я вспомнил.",
+"Iron Garden":"Железный сад",
+"To my rival, the smith:":"Моему сопернику, кузнецу:",
+"Your gate was better than mine.":"Твои ворота были лучше моих.",
+"I said so to everyone but you.":"Я говорил это всем, кроме тебя.",
+"Pendulum Street":"Улица маятников",
+"To my wife:":"Моей жене:",
+"I kept your side of the bed, even here.":"Я и здесь берегу твою половину кровати.",
+"Take your time.":"Не спеши.",
+"The Chain Foundry":"Цех цепей",
+"To the judge:":"Судье:",
+"You were right to let him go.":"Ты правильно сделал, что отпустил его.",
+"He carried me the last mile. Nobody told you that.":"Последнюю милю он нёс меня на себе. Тебе этого не сказали.",
+"The Hammers":"Молоты",
+"Swipe back to check your step":"Свайп назад: притормози",
+"To my apprentice:":"Моему ученику:",
+"I told you the trick was strength. It was waiting.":"Я говорил, что секрет в силе. А он был в терпении.",
+"I was too proud to say so.":"Гордость не дала мне признаться.",
+"Rail Yard":"Депо",
+"Land on the rail to grind it":"Приземлись на рельс и катись",
+"To the night driver:":"Ночному машинисту:",
+"You waved at our house every evening at nine.":"Каждый вечер в девять ты махал нашему дому.",
+"My sons still wave back.":"Мои сыновья до сих пор машут в ответ.",
+"The Smith":"Кузнец",
+"To the one who made my chains:":"Тому, кто ковал мои цепи:",
+"The third link was weak. You knew.":"Третье звено было слабым. Ты знал.",
+"I walked out on a Tuesday.":"Я ушёл во вторник.",
+"Updraft":"Восходящий ветер",
+"Jump into the wind and let it carry you":"Прыгни в поток ветра, он понесёт тебя",
+"To the girl with the red kite:":"Девочке с красным змеем:",
+"It came down here. It took eleven years.":"Он упал сюда. Летел одиннадцать лет.",
+"I have tied it where the wind is good.":"Я привязал его там, где хороший ветер.",
+"Harpy Row":"Улица гарпий",
+"Low birds: jump. High birds: slide":"Птица низко: прыжок. Птица высоко: подкат",
+"To my sister, the loud one:":"Моей громкой сестре:",
+"It is too quiet without you.":"Без тебя слишком тихо.",
+"I pay the harpies to argue.":"Я плачу гарпиям, чтобы они спорили.",
+"The Glass Gallery":"Стеклянная галерея",
+"The floor is cracked. Jump":"Пол треснул. Прыгай",
+"Dive to smash through it":"Нырни и пробей его",
+"To the window maker:":"Мастеру окон:",
+"I broke four of yours as a boy.":"Мальчишкой я разбил четыре твоих окна.",
+"I became a glazier. I hope that settles it.":"Я стал стекольщиком. Надеюсь, мы в расчёте.",
+"Blackout":"Без света",
+"To the lamplighter:":"Фонарщику:",
+"You did our street last, so you could stay and talk.":"Нашу улицу ты зажигал последней, чтобы остаться и поговорить.",
+"I still leave the last lamp for you.":"Я до сих пор оставляю тебе последний фонарь.",
+"Storm Front":"Грозовой фронт",
+"To the weather man:":"Предсказателю погоды:",
+"You said it would clear by noon.":"Ты обещал, что к полудню прояснится.",
+"I waited. It did, eventually. You were only early.":"Я ждал. И правда прояснилось. Ты просто поспешил.",
+"The Harpy Queen":"Королева гарпий",
+"To my mother, the queen:":"Моей матери, королеве:",
+"You sang us to sleep in a voice like a torn sail.":"Ты пела нам на ночь голосом рваного паруса.",
+"I have looked for a worse song. There is none I love more.":"Я искал песню хуже. Но твоя мне дороже всех.",
+"Olive Bars":"Ветви оливы",
+"Jump to the branch":"Прыгни к ветке",
+"Swipe up to fling yourself off":"Свайп вверх: оттолкнись от ветки",
+"To the gardener:":"Садовнику:",
+"The tree you planted for me has olives now.":"На дереве, что ты посадил для меня, теперь оливки.",
+"They are terrible. Everyone eats them anyway.":"Ужасные. Но все их едят.",
+"Falling Giants":"Падающие великаны",
+"Keep running. The giant will fall for you":"Беги дальше. Великан упадёт для тебя",
+"To the sculptor:":"Скульптору:",
+"You gave the giant my nose.":"Ты дал великану мой нос.",
+"He has fallen on it. We are both improved.":"Он на него упал. Нам обоим это на пользу.",
+"The Mirror Road":"Зеркальная дорога",
+"To myself, at twenty:":"Себе в двадцать лет:",
+"You go the wrong way for nine years.":"Девять лет ты будешь идти не туда.",
+"Do not turn around. There is someone at the end of it.":"Не поворачивай. В конце тебя ждут.",
+"The Long Way Down":"Долгий путь вниз",
+"To the mountain:":"Горе:",
+"I climbed you for the view.":"Я поднялся на тебя ради вида.",
+"I only remember who handed me the water.":"А помню только того, кто подал мне воды.",
+"Night Blooming":"Ночной цветок",
+"To the one who left flowers:":"Тому, кто оставлял цветы:",
+"You never signed the card.":"Ты никогда не подписывал открытку.",
+"I knew the handwriting. I always knew.":"Я узнавала почерк. Всегда.",
+"The Gorgon":"Горгона",
+"To the last man who looked at me:":"Последнему, кто на меня смотрел:",
+"You did not turn to stone. You just stood very still.":"Ты не стал камнем. Ты просто замер.",
+"I have thought about you for a thousand years.":"Я думаю о тебе уже тысячу лет.",
+"What the Roofs Remember":"Что помнят крыши",
+"The stair falls behind you. Do not wait":"Лестница рушится за тобой. Не стой",
+"To the city above:":"Городу наверху:",
+"We hold up your streets. We always did.":"Ваши улицы держим мы. Так было всегда.",
+"When you feel a tremor, it is only us, waving.":"Если земля дрогнет, это просто мы машем вам.",
+"No Toll Paid":"Без платы",
+"To the Toll:":"Сборщику:",
+"Every coin you took was a goodbye.":"Каждая твоя монета была чьим-то прощанием.",
+"We would like them back.":"Верни их, пожалуйста.",
+"The Stair of Hands":"Лестница рук",
+"To the ones who pushed:":"Тем, кто толкался:",
+"I thought you were in my way.":"Я думал, вы мне мешаете.",
+"You were holding me up.":"А вы меня держали.",
+"Every Trick":"Все трюки",
+"To my old teacher:":"Моему старому учителю:",
+"You said I would never sit still long enough to learn.":"Ты говорил, что я не усижу на месте и ничему не научусь.",
+"You were right. Look what I learned instead.":"Ты был прав. Посмотри, чему я научился вместо этого.",
+"The Last Stair":"Последняя лестница",
+"To the courier:":"Курьеру:",
+"You have carried everyone but yourself.":"Ты несёшь на себе всех, кроме себя.",
+"This one is stamped for you. Climb.":"Это письмо для тебя. Поднимайся.",
+"The Toll, Unmasked":"Сборщик без маски",
+"From the Toll, in very small writing:":"От Сборщика, очень мелким почерком:",
+"No one ever brought me a letter.":"Мне никто никогда не приносил писем.",
+"Go on, then. No charge.":"Ладно, иди. Бесплатно.",
+"Swipe up to vault":"Свайп вверх: перепрыгни",
+"Swipe up to jump":"Свайп вверх: прыжок",
+"Jump at the wall to climb it":"Прыгни на стену, чтобы залезть",
+"A long drop. Jump first":"Высоко. Сначала прыгни",
+"Now swipe down to land in a roll":"Теперь свайп вниз: мягкий кувырок",
+"Swipe up again to flip":"Свайп вверх ещё раз: сальто",
+"Swipe right to shade step through":"Свайп вправо: шаг тени насквозь",
+"Too far for one jump":"Одного прыжка не хватит",
+"Swipe right to shade step":"Свайп вправо: шаг тени",
+"In a shaft, swipe up each time you touch a wall":"В шахте: свайп вверх каждый раз, как коснёшься стены",
+"hard landing":"жёсткая посадка",
+"Slider Soles":"Скользкие подошвы",
+"Slide leaps fly #% faster":"Прыжок из подката на #1% быстрее",
+"Iron Boots":"Железные сапоги",
+"Survive bigger drops without a roll":"Можно падать с большей высоты без кувырка",
+"Survive very big drops without a roll":"Можно падать с очень большой высоты без кувырка",
+"Hard landings never hurt":"Жёсткая посадка больше не вредит",
+"Surefoot Sandals":"Цепкие сандалии",
+"#% more time to jump after leaving an edge":"На #1% больше времени на прыжок с края",
+"Winged Sandals":"Крылатые сандалии",
+"Your first air trick lifts you {}":"Первый трюк в воздухе поднимает тебя {1}",
+"much higher":"намного выше",
+"higher":"выше",
+"like a second jump":"как второй прыжок",
+"Climber's Wraps":"Обмотки скалолаза",
+"Climb ledges #% faster":"Лезешь на #1% быстрее",
+"Chain Gloves":"Перчатки для цепей",
+"Chains, bars and rails throw you #% harder":"Цепи, ветки и рельсы бросают на #1% сильнее",
+"Grave Grip":"Хватка мертвеца",
+"A dead hand catches you from a fall, {} per life":"Рука мертвеца ловит тебя при падении, {1} за жизнь",
+"Night Cloak":"Ночной плащ",
+"Shade step is ready #% sooner":"Шаг тени готов на #1% быстрее",
+"Long Shade":"Длинная тень",
+"Shade step carries you #% longer":"Шаг тени на #1% длиннее",
+"Moth Cloak":"Плащ мотылька",
+"Birds, snakes and coins miss you, {} per life":"Птицы, змеи и монеты не задевают тебя, {1} за жизнь",
+"Glider Cloak":"Плащ для полёта",
+"Finish an air trick and fall #% slower":"После трюка падаешь на #1% медленнее",
+"Fat Purse":"Толстый кошелёк",
+"Obols are worth #% more":"Оболы стоят на #1% больше",
+"Combo Bell":"Колокольчик комбо",
+"Combos last #% longer":"Комбо держится на #1% дольше",
+"Letter Compass":"Компас писем",
+"Points to letter pieces ahead":"Показывает части письма впереди",
+"Points from further away":"Показывает издалека",
+"Points from anywhere":"Показывает отовсюду",
+"Ember Heart":"Сердце-уголёк",
+"Start each life with # flow, and lose it slower":"Начинаешь жизнь с потоком #1 и теряешь его медленнее",
+"Toll's Mirror":"Зеркало Сборщика",
+"Banking a x4 combo throws the Toll back {}":"Комбо x4 отбрасывает Сборщика {1}",
+"a little":"немного",
+"far":"далеко",
+"very far":"очень далеко",
+"once":"один раз",
+"twice":"два раза",
+"three times":"три раза",
+"Boots":"Обувь",
+"Gloves":"Перчатки",
+"Cloak":"Плащ",
+"Charm":"Амулет",
+"Land # up-swipe flips{}":"Сальто вперёд: #1{1}",
+"Land # back-swipe tricks{}":"Трюки назад: #1{1}",
+"Vault # blocks{}":"Перепрыгни блоки: #1{1}",
+"Slide under # beams{}":"Подкаты под балками: #1{1}",
+"Land # rolls{}":"Кувырки: #1{1}",
+"Do # slide leaps{}":"Прыжки из подката: #1{1}",
+"Kick off walls # times{}":"Толчки от стен: #1{1}",
+"Shade step through # ghosts{}":"Шаг тени сквозь призраков: #1{1}",
+"Swing off # chains with speed{}":"Быстрые броски с цепи: #1{1}",
+"Sprint along # painted walls{}":"Бег по расписным стенам: #1{1}",
+"Grind # rails{}":"Рельсы: #1{1}",
+"Fling off # branches{}":"Броски с веток: #1{1}",
+"Bounce on # drums{}":"Прыжки на барабанах: #1{1}",
+"Smash # cracked floors{}":"Пробей полы: #1{1}",
+"Collect # obols{}":"Собери оболы: #1{1}",
+"Find # new letter {}":"Найди новые части письма: #1",
+"Deliver # {}":"Доставь писем: #1",
+"Finish {} without dying":"Пройди без смертей: {1}",
+"a stage":"любой этап",
+"Run # m in Endless Descent":"Пробеги #1 м в Бесконечном спуске",
+"Bank a x# combo":"Собери комбо x#1",
+"Bank # style in one combo":"#1 стиля за одно комбо",
+"Score # style in one run":"#1 стиля за один забег",
+"Beat {} {}":"Победи: {1} {2}",
+"Beat your own ghost {}":"Обгони своего призрака {1}",
+"Run the route of the day {}":"Пробеги маршрут дня {1}",
+"Break # boss seals":"Сломай печати боссов: #1",
+"Errand Runner":"Посыльный",
+"Roof Runner":"Бегун по крышам",
+"Lantern Bearer":"Хранитель фонаря",
+"Letter Knight":"Рыцарь писем",
+"Storm Post":"Почта бури",
+"Giant Dodger":"Гроза великанов",
+"Night Marshal":"Маршал ночи",
+"Courier of Nethra":"Курьер Нетры",
+"in one run":"за один забег",
+"Mirror road":"Зеркальная дорога",
+"Flood":"Потоп",
+"Storm":"Буря",
+"Iron wheel":"Железное колесо",
+"Clear night":"Ясная ночь",
+"You will find this in pieces. I tore it myself, so the Toll could not read it whole.":"Ты найдёшь это по частям. Я сам порвал письмо, чтобы Сборщик не прочёл его целиком.",
+"You do not remember writing it. You did.":"Ты не помнишь, как писал это. Но это ты.",
+"You were a courier up there too. The fastest in the city, and proud of it.":"Наверху ты тоже был курьером. Самым быстрым в городе, и гордился этим.",
+"One winter you carried a letter to a house where everyone was ill.":"Однажды зимой ты принёс письмо в дом, где все болели.",
+"You did not wait at the door. You went in and lit the stove.":"Ты не стал ждать у двери. Ты вошёл и растопил печь.",
+"There was a girl called Ida. She was seven. She beat you at cards.":"Там была девочка Ида. Ей было семь. Она обыграла тебя в карты.",
+"When the Toll came for Ida, you ran after it.":"Когда Сборщик пришёл за Идой, ты побежал за ним.",
+"Nobody runs after it. That is why it did not look back.":"За ним никто не бегает. Поэтому он не оглянулся.",
+"You followed it under the river, holding your breath.":"Ты шёл за ним под рекой, задержав дыхание.",
+"You asked for her. It said the price was a name.":"Ты попросил вернуть её. Он сказал, что цена: имя.",
+"Not hers. Yours.":"Не её. Твоё.",
+"So tomorrow you drink from the river, and she wakes in her own bed.":"Поэтому завтра ты выпьешь воды из реки, а она проснётся в своей кровати.",
+"That is the bargain. Here is the part the Toll forgot to say.":"Такова сделка. А вот о чём Сборщик забыл сказать.",
+"A person with no name is not on the list of the dead.":"Человека без имени нет в списке мёртвых.",
+"So you will not have died. You will only have stayed.":"Значит, ты не умрёшь. Ты просто останешься здесь.",
+"You will run with a heartbeat all that time. Listen for it.":"Всё это время ты будешь бежать с живым сердцем. Прислушайся.",
+"The dead will hear it. That is why they will give you their letters.":"Мёртвые услышат его. Поэтому они отдадут тебе свои письма.",
+"Only the living can carry anything out.":"Только живой может что-то отсюда вынести.",
+"I am writing this the night before the river, while I still know things.":"Я пишу это в ночь перед рекой, пока ещё что-то знаю.",
+"I will hide a line behind every letter, because I know you.":"Я спрячу по строке за каждым письмом, потому что знаю тебя.",
+"You never could leave a letter undelivered.":"Ты никогда не мог бросить письмо недоставленным.",
+"If you are reading in the dark, keep going. You were never afraid of it.":"Если читаешь в темноте, беги дальше. Ты никогда её не боялся.",
+"One day this city will fall. The Toll has too many names and no room left.":"Однажды этот город рухнет. У Сборщика слишком много имён и нет места.",
+"It is not cruel. It is full. It never learned how to give anything back.":"Он не злой. Он полный. Его не научили отдавать.",
+"Teach it. Carry the letters up, all of them.":"Научи его. Унеси письма наверх, все до одного.",
+"Each one that is read lets a name go.":"Каждое прочитанное письмо отпускает одно имя.",
+"Ida will be grown by then, if the years run the same up there.":"Ида к тому времени вырастет, если годы наверху идут так же.",
+"She promised to keep a second cup on the table.":"Она обещала держать на столе вторую чашку.",
+"She will not know your face. Bring the cards.":"Она не узнает твоё лицо. Возьми карты.",
+"Do not look for your name down here. I did not leave it here.":"Не ищи здесь своё имя. Я его тут не оставил.",
+"I whispered it to Ida while she slept. The Toll never thinks to ask a child.":"Я шепнул его спящей Иде. Сборщик никогда не догадается спросить ребёнка.",
+"On the last stair it will say there is no one up there for you.":"На последней лестнице он скажет, что наверху тебя никто не ждёт.",
+"It is wrong about that. It has never been up.":"Он ошибается. Он там никогда не был.",
+"Do not stop to argue. You win by leaving.":"Не спорь с ним. Ты победишь, если уйдёшь.",
+"At the top there is a door with a lamp beside it. Knock.":"Наверху есть дверь, рядом лампа. Постучи.",
+"She will say your name. That is how you will know it.":"Она назовёт твоё имя. Так ты его и узнаешь.",
+"The Ash Roofs":"Пепельные крыши",
+"The Drowned Columns":"Утопшие колонны",
+"The Howling Vault":"Воющий свод",
+"The Garden of Giants":"Сад великанов",
+"Steady Feet":"Твёрдый шаг",
+"Lose less speed when you stumble":"Меньше теряешь скорость, когда споткнёшься",
+"Long Shadow":"Длинная фора",
+"The Toll starts further behind":"Сборщик начинает дальше позади",
+"Coin Thread":"Нить для монет",
+"Obols drift toward you":"Оболы сами летят к тебе",
+"Second Breath":"Второе дыхание",
+"Break free of the Toll once per life":"Раз за жизнь вырываешься от Сборщика",
+"Front flip":"Сальто вперёд",
+"Barrel roll":"Бочка",
+"Swan flip":"Лебедь",
+"Corkscrew":"Штопор",
+"Gainer":"Сальто назад",
+"Falling star":"Падающая звезда",
+"Bone":"Кость",
+"Ash":"Пепел",
+"Terracotta":"Терракота",
+"Verdigris":"Старая медь",
+"Gold":"Золото",
+"Ember":"Уголёк",
+"Moonmilk":"Лунное молоко",
+"Violet":"Фиалка",
+"River gold":"Речное золото",
+"Commission done":"Заказ выполнен",
+"Break # seals with the move each one shows":"Сломай печати (#1). Каждая показывает нужный приём",
+"The Toll sent a courier of its own. Get there first":"Сборщик послал своего курьера. Приди первым",
+"Glass inside. Three stumbles between lanterns break it":"Внутри стекло. Три падения между фонарями, и оно разбито",
+"{}, # of 6":"{1}, #1 из 6",
+"Lights out":"Темнота",
+"They run by lantern light":"Бегут при свете фонаря",
+"Wrong way round":"Наоборот",
+"Their road runs right to left":"Дорога идёт справа налево",
+"Hungry Toll":"Голодный Сборщик",
+"It starts closer and tires less":"Начинает ближе и меньше устаёт",
+"Moon":"Луна",
+"The ghost is their run":"Призрак: это забег соперника",
+"Run as far as you can, up to # m":"Беги как можно дальше, до #1 м",
+"{}, take the phone":"{1}, твоя очередь",
+"Same road. {} reached # m{}.":"Та же дорога. {1}: #1 м{2}.",
+"with # style":"и #1 стиля",
+"Same road for both, one life each. Furthest wins the round, style breaks a tie. First to 3 rounds.":"Дорога одна на двоих, у каждого одна жизнь. Кто дальше, тот берёт раунд. При ничьей решает стиль. Играем до 3 побед.",
+"Round #. New road.":"Раунд #1. Новая дорога.",
+"You are cursed: {}.":"На тебе проклятие: {1}.",
+"Run":"Бежать",
+"{} # m, # style. {} # m, # style.":"{1}: #1 м, стиль #2. {2}: #3 м, стиль #4.",
+"{} wins the match":"{1}: победа в матче",
+"Play again":"Ещё матч",
+"You both earned 100 obols for the shop.":"Каждый получает 100 оболов для лавки.",
+"A dead heat":"Ничья",
+"Next round":"Следующий раунд",
+"{} wins the round":"{1} берёт раунд",
+"{} {}, pick a curse for {}'s next run.":"{1} {2}, выбери проклятие. Следующим бежит {3}.",
+"Leave the match":"Выйти из матча",
+"# of 36 lines found":"Найдено строк: #1 из 36",
+"Line #, hidden in {}":"Строка #1. Где спрятана: {1}",
+"a stage you have not reached":"этап, до которого ты ещё не дошёл",
+"Missing piece":"Нет одной части",
+"Letters you deliver are kept here.":"Здесь хранятся доставленные письма.",
+"Same route on every phone today, no gear":"Маршрут один для всех телефонов, без вещей",
+"Endless Descent":"Бесконечный спуск",
+"Best # m":"Рекорд #1 м",
+"One life":"Одна жизнь",
+"Vault":"Прыжок через блок",
+"Slide":"Подкат",
+"Roll":"Кувырок",
+"Wall kick":"Толчок от стены",
+"Shade step":"Шаг тени",
+"Swing":"Цепь",
+"Slide leap":"Прыжок из подката",
+"Wall sprint":"Бег по стене",
+"Grind":"Рельс",
+"Bar fling":"Бросок с ветки",
+"Drum":"Барабан",
+"Deep drum":"Сильный барабан",
+"Smash":"Пробил",
+"Step":"Шаг",
+"Seal broken":"Печать сломана",
+"It broke":"Разбилось",
+"Three stumbles between lanterns break it. Land clean":"Три падения между фонарями, и оно разбито. Приземляйся чисто",
+"The Toll caught you":"Сборщик тебя поймал",
+"Rolls, vaults and combos keep you ahead of it":"Кувырки, прыжки и комбо держат тебя впереди",
+"The hammer got you":"Тебя ударил молот",
+"Go just after it lifts, or shade step":"Беги сразу, как он поднимется, или шаг тени",
+"The blade got you":"Тебя задело лезвие",
+"Slide as it swings toward you":"Подкат, когда оно летит к тебе",
+"Thorns":"Шипы",
+"Leave the ground earlier":"Прыгай раньше",
+"Too short":"Не долетел",
+"Jump nearer the edge, or slide then jump to go further":"Прыгай ближе к краю. Подкат и прыжок дают больше",
+"Stuck here?":"Не получается?",
+"Pause to skip to the next lantern":"На паузе можно перейти к следующему фонарю",
+"# style, # obols":"стиль #1, #2 [обол|обола|оболов]",
+"{} {} left":"{1} {2} осталось",
+"It is falling. Run!":"Рушится. Беги!",
+"A seal still holds":"Печать ещё держит",
+"It circles back for you":"Он заходит на новый круг",
+"A crack":"Трещина",
+"One more and it breaks":"Ещё раз, и сломается",
+"Letter piece found":"Найдена часть письма",
+"A dead hand sets you back on the roof":"Рука мертвеца вернула тебя на крышу",
+"The Toll loses its grip":"Сборщик тебя упустил",
+"# obols":"#1 [обол|обола|оболов]",
+"# parcels":"#1 [посылка|посылки|посылок]",
+"a parcel":"посылка",
+"{} scarf":"шарф «{1}»",
+"{} outfit":"наряд «{1}»",
+"Rank #: you earned {}":"Ранг #1. Награда: {1}",
+"Highest rank reached":"Высший ранг",
+"Every commission is done.":"Все заказы выполнены.",
+"Rank #, {}":"Ранг #1, {1}",
+"Next reward: {}":"Следующая награда: {1}",
+"Open a parcel (#)":"Открыть посылку (#1)",
+"Open your parcel":"Открыть посылку",
+", level #":", уровень #1",
+"Level #":"Уровень #1",
+"Ghost":"Призрак",
+"You are wearing it":"Уже на тебе",
+"{}: wear it from the Gear screen":"{1}: надень в разделе «Вещи»",
+"The next parcel holds gear":"В следующей посылке вещь",
+"Beat {}":"Победи: {1}",
+"Find it in a parcel":"Бывает в посылках",
+"On":"Вкл",
+"Wear":"Надеть",
+"Worn":"Надето",
+"Rank":"Ранг",
+"Only # style from the last seal":"До последней печати не хватает #1 стиля",
+"One letter piece left on this stage":"На этом этапе осталась одна часть письма",
+"One clean run away from the no-deaths seal":"Ещё чистый забег, и будет печать «без смертей»",
+"Closest commission: {}{}":"Ближайший заказ: {1}{2}",
+", # of #":", #1 из #2",
+"# of #":"#1 из #2",
+"Face the Toll again":"Снова к Сборщику",
+"Begin the run":"Начать забег",
+"Continue":"Продолжить",
+"Every letter delivered":"Все письма доставлены",
+"How far can you get?":"Как далеко убежишь?",
+"{}, best # m":"{1}, рекорд #1 м",
+"Letters (# new)":"Письма (новых: #1)",
+"Letters":"Письма",
+"Gear (#)":"Вещи (#1)",
+"Gear":"Вещи",
+"Boss":"Босс",
+"Locked":"Закрыто",
+"Full":"Полно",
+"#% more style":"+#% стиля",
+"Basic":"Простой",
+"Using":"Выбран",
+"Use":"Выбрать",
+"Tap zones":"Касания",
+"Swipes":"Свайпы",
+"Off":"Выкл",
+"Tap the":"Касание",
+"right side":"справа",
+"to jump, the":": прыжок,",
+"left side":"слева",
+"to slide. Swipe right to shade step, left to check your step or corkscrew.":": подкат. Свайп вправо: шаг тени, влево: притормозить или штопор.",
+"Up":"Вверх",
+"or a tap: jump, vault, climb, flip.":"или касание: прыжок, лезть, сальто.",
+"Down":"Вниз",
+": slide, or dive into a roll.":": подкат, в воздухе нырок и кувырок.",
+"Right":"Вправо",
+": shade step.":": шаг тени.",
+"Left":"Влево",
+": check your step on the ground, corkscrew in the air. Jump out of a slide to leap further.":": притормозить, в воздухе штопор. Прыгни из подката, чтобы улететь дальше.",
+"You reached the living":"Ты у живых",
+"It let you pass":"Он пропустил тебя",
+"Letter delivered":"Письмо доставлено",
+"This piece is still out there":"Эта часть ещё не найдена",
+"The door opens before you knock. A woman is holding two cups and a pack of cards. She says your name.":"Дверь открывается раньше, чем ты стучишь. У женщины в руках две чашки и колода карт. Она называет твоё имя.",
+"There is a door with a lamp beside it. You do not know yet whose it is. Find the missing lines of your own letter.":"Перед тобой дверь, рядом лампа. Ты пока не знаешь, чья она. Найди недостающие строки своего письма.",
+"Behind it, in your own handwriting:":"На обороте, твоим почерком:",
+"Delivered":"Доставлено",
+"Letter pieces # of 3":"Части письма: #1 из 3",
+"No deaths":"Без смертей",
+"No deaths (# this run)":"Без смертей (сейчас #1)",
+"Style # of #{}":"Стиль #1 из #2{1}",
+", best combo x#":", лучшее комбо x#1",
+"{}{}. # obols.":"{1}{2}. #1 [обол|обола|оболов].",
+", new best":", новый рекорд",
+", best {}":", рекорд {1}",
+"You beat the Toll's courier by # s and took its parcel":"Ты обогнал курьера Сборщика на #1 с и забрал его посылку",
+"The Toll's courier was # s faster. Beat it for a parcel":"Курьер Сборщика быстрее на #1 с. Обгони его, и получишь посылку",
+"New best":"Новый рекорд",
+"Route of the day, best # m":"Маршрут дня, рекорд #1 м",
+"# obols, # style":"#1 [обол|обола|оболов], стиль #2",
+"Paused":"Пауза",
+"Start over":"Начать сначала",
+"Restart stage":"Этап сначала",
+"Buttons":"Кнопки",
+"You run by yourself. Four actions do everything.":"Ты бежишь сам. Всё делают четыре действия.",
+"Jump":"Прыжок",
+"Also vaults blocks and climbs walls":"А ещё через блоки и вверх по стенам",
+"In the air: dive and land in a roll":"В воздухе: нырок и мягкий кувырок",
+"A dash through gates and over gaps. Opens at the stage Shade Step":"Рывок сквозь ворота и через пропасти. Открывается на этапе «Шаг тени»",
+"Check your step":"Притормозить",
+"Slows you for a moment. In the air: corkscrew":"Ненадолго замедляет. В воздухе: штопор",
+"Pause":"Пауза",
+"This guide":"Эта схема",
+"Sticks or direction pad":"Стики или крестовина",
+"These do the same four actions.":"Делают те же четыре действия.",
+"Same as the buttons":"То же, что кнопки",
+"Up jumps, down slides, right shade steps, left checks your step":"Вверх: прыжок. Вниз: подкат. Вправо: шаг тени. Влево: притормозить",
+"In menus":"В меню",
+"Move":"Двигаться",
+"Choose":"Выбрать",
+"Back":"Назад",
+"Combos":"Комбо",
+"Go further":"Улететь дальше",
+"Long leap":"Длинный прыжок",
+"Jump out of a slide":"Прыгни из подката",
+"Air step":"Шаг в воздухе",
+"Shade step in the air crosses wide gaps":"Шаг тени в воздухе переносит через широкие пропасти",
+"Soft landing":"Мягкая посадка",
+"After a long drop, dive so you roll and keep your speed":"Когда падаешь высоко, нырни: кувырок сохранит скорость",
+"Tricks for style":"Трюки для стиля",
+"Finish the turn before you land, or you stumble.":"Закончи оборот до земли, иначе споткнёшься.",
+"Flip":"Сальто",
+"Press again after each full turn, up to three":"Нажимай после каждого оборота, до трёх раз",
+"Mix it with flips":"Чередуй с сальто",
+"Walls":"Стены",
+"Run up a tall wall":"Взбежать на стену",
+"Jump at it, press again as you touch it":"Прыгни на неё и нажми снова, когда коснёшься",
+"Climb a shaft":"Вверх по шахте",
+"Press each time you touch a wall":"Нажимай каждый раз, когда касаешься стены",
+"Things on the way":"Что встретится",
+"Smash cracked floor":"Пробить треснувший пол",
+"The same dive on a drum bounces you higher":"Такой же нырок на барабан подбросит выше",
+"Let go of a chain":"Отпустить цепь",
+"At the front of the swing":"В передней точке",
+"Leap off a rail, branch or painted wall":"Спрыгнуть с рельса, ветки или расписной стены",
+"Wait for a hammer":"Переждать молот",
+"Slow down, let it fall, run on":"Притормози, дай ему упасть, беги дальше",
+"Two players":"Два игрока",
+"Pass it on":"По очереди",
+"Two players, one phone: you take turns on the same route. The first to win 3 is the winner.":"Два игрока, один телефон: бежите по очереди одной дорогой. Кто первым выиграет 3 раунда, победил.",
+"One controller works at a time. Hand it over with the phone.":"Работает один геймпад. Передавай его вместе с телефоном.",
+"Lantern lit":"Фонарь зажжён",
+"{}, style #":"{1}, стиль #1",
+"# m ahead of the rival":"Ты впереди на #1 м",
+"Rival leads by # m":"Соперник впереди на #1 м",
+"Flow":"Поток",
+"The flood is close":"Потоп близко",
+"The wheel is close":"Колесо близко",
+"The storm is close":"Буря близко",
+"The Toll is close":"Сборщик близко",
+"Shadow Courier":"Курьер теней",
+"All games":"Все игры",
+"The underworld is falling. The dead have one bag of letters left, and you are fast.":"Подземный мир рушится. У мёртвых осталась одна сумка писем, а ты быстро бегаешь.",
+"Two players, one phone":"Два игрока, один телефон",
+"First to 3":"До 3 побед",
+"Route of the day":"Маршрут дня",
+"Stages":"Этапы",
+"Shop":"Лавка",
+"Settings":"Настройки",
+"PS5 controller":"Геймпад PS5",
+"Seals: deliver it, find all 3 letter pieces, finish without dying, reach the style goal.":"Печати: доставь письмо, найди 3 части, пройди без смертей, набери стиль.",
+"Relics":"Реликвии",
+"Trick book: swipe up in the air":"Книга трюков: свайп вверх в воздухе",
+"Trick book: swipe back in the air":"Книга трюков: свайп назад в воздухе",
+"Scarves":"Шарфы",
+"Wear one item in each slot. Every new seal earns a parcel, and a repeat raises the item's level.":"Надень по одной вещи в каждый слот. Новая печать даёт посылку. Повторная вещь поднимает уровень.",
+"Open":"Открыть",
+"Outfits":"Наряды",
+"Controls":"Управление",
+"Sound":"Звук",
+"Music":"Музыка",
+"Race your best run":"Гонка со своим рекордом",
+"Screen shake":"Дрожание экрана",
+"PS5 controller buttons":"Кнопки геймпада PS5",
+"Turn the phone sideways to see further ahead.":"Поверни телефон боком, чтобы видеть дальше.",
+"The letter with no name":"Письмо без имени",
+"Find all 3 pieces in a stage and one line of it appears.":"Найди на этапе все 3 части, и появится одна строка.",
+"Resume":"Продолжить",
+"Skip to the next lantern":"К следующему фонарю",
+"Gives up the no-deaths seal":"Без печати «без смертей»",
+"Controller":"Геймпад",
+"Leave the run":"Выйти",
+"Next letter":"Следующее письмо",
+"Run again":"Ещё раз",
+"Menu":"Меню",
+"The Toll is paid":"Плата взята",
+"One more try":"Ещё попытка",
+"Language":"Язык",
+"Reset progress":"Начать с нуля",
+"Start from zero?":"Начать с нуля?",
+"You lose your letters, seals, gear, obols and records in Shadow Courier. This cannot be undone.":"Письма, печати, вещи, оболы и рекорды в этой игре исчезнут. Вернуть их нельзя.",
+"Delete my progress":"Стереть всё",
+"Keep my progress":"Не стирать",
+"Scroll":"Листать",
+"or":"или",
+"Close":"Закрыть",
+"Ember #":"Уголёк #1",
+"# Moon":"#1 Луна",
+"{} # m, # style":"{1}: #1 м, стиль #2",
+"letter":"письмо",
+"letters":"письма",
+"piece":"часть",
+"pieces":"части",
+"wins the round":"берёт раунд",
+"wins the match":": победа в матче",
+"{} and {}":"{1} и {2}",
+"take the phone":"твоя очередь",
+"# times":"#1 раза",
+"# m":"#1 м",
+"{}, pick a curse for {}'s next run.":"{1}, выбери проклятие. Следующим бежит {2}.",
+"{}, new best. # obols.":"{1}, новый рекорд. #1 [обол|обола|оболов].",
+"{}, best {}. # obols.":"{1}, рекорд {2}. #1 [обол|обола|оболов]."});
+
 // Shadow Courier: simulation. No drawing or browser code here, so the same
 // file runs in the game and in the automated level checker.
 const SC = (() => {
@@ -1418,6 +2112,118 @@ function tick() {
 return { start, play, tick, vol, st, suspend() { ac && ac.suspend().catch(() => {}); }, get ac() { return ac; } };
 })();
 
+'use strict';
+// Controller guide shared by every game that reads a controller. Source: games-src/shared/padguide.js; each build gets a copy.
+// PadGuide.setup({ game, host, inset, rot, theme, pages, who }) once, then PadGuide.open(). While PadGuide.busy() is true the game must ignore controllers.
+// A row is [keys, action, note]. In keys: X O S T L1 R1 L2 R2 L3 R3 LS RS DP DU DD DL DR OP CR are drawn as buttons, '>' means "then", anything else is plain text (_ for a space).
+const PadGuide = (() => {
+  const IDX = ['X', 'O', 'S', 'T', 'L1', 'R1', 'L2', 'R2', 'CR', 'OP', 'L3', 'R3', 'DU', 'DD', 'DL', 'DR'];
+  const NAME = { X: 'Cross', O: 'Circle', S: 'Square', T: 'Triangle', L1: 'L1', R1: 'R1', L2: 'L2', R2: 'R2', CR: 'Create', OP: 'Options', L3: 'L3 (click the left stick)', R3: 'R3 (click the right stick)', DU: 'Up', DD: 'Down', DL: 'Left', DR: 'Right', LS: 'Left stick', RS: 'Right stick', DP: 'Direction pad' };
+  const FACE = { X: ['#8db8ff', 'M-5-5 5 5M5-5-5 5'], O: ['#ff8a8a', 'M-6 0a6 6 0 1 0 12 0a6 6 0 1 0-12 0'], S: ['#f0a6e4', 'M-5-5H5V5H-5Z'], T: ['#6fe0ba', 'M0-6.500 6.200 4.800H-6.200Z'] };
+  const ARM = { DU: 'M-3-3V-9H3V-3L0 0Z', DD: 'M-3 3V9H3V3L0 0Z', DL: 'M-3-3H-9V3H-3L0 0Z', DR: 'M3-3H9V3H3L0 0Z' };
+  const MENU = 'M-5-4H5M-5 0H5M-5 4H5', RAYS = 'M0-6V-1M-6-4-3 1M6-4 3 1';
+  const svg = (w, b) => `<svg viewBox="${-w / 2} -13 ${w} 26" width="${w}" height="26" aria-hidden="true">${b}</svg>`, dark = '#262a33';
+  function key(t) {
+    let s = ''; if (FACE[t]) s = svg(26, `<circle r="12.500" fill="${dark}"/><path d="${FACE[t][1]}" fill="none" stroke="${FACE[t][0]}" stroke-width="2.400" stroke-linejoin="round" stroke-linecap="round"/>`);
+    else if (t === 'LS' || t === 'RS' || t === 'L3' || t === 'R3') s = svg(28, `<circle r="12.500" fill="${dark}"/><circle r="8.500" fill="none" stroke="#fff" stroke-width="1.500"/><text y="4" text-anchor="middle" fill="#fff" font-size="${t[1] === 'S' ? 11 : 9.5}" font-weight="700" font-family="system-ui,sans-serif">${t[1] === 'S' ? t[0] : t}</text>`);
+    else if (t === 'DP' || ARM[t]) s = svg(26, `<circle r="12.500" fill="${dark}"/>${Object.keys(ARM).map(k => `<path d="${ARM[k]}" fill="${t === 'DP' || t === k ? '#fff' : '#646b7a'}" stroke="${dark}" stroke-width=".8"/>`).join('')}`);
+    else if (t === 'OP' || t === 'CR') s = svg(22, `<rect x="-10" y="-12.500" width="20" height="25" rx="9" fill="${dark}"/><path d="${t === 'OP' ? MENU : RAYS}" stroke="#fff" stroke-width="1.800" stroke-linecap="round" fill="none"/>`);
+    else if (/^[LR][12]$/.test(t)) s = svg(34, `<rect x="-16.500" y="-11.500" width="33" height="23" rx="7" fill="${dark}"/><text y="4.500" text-anchor="middle" fill="#fff" font-size="13" font-weight="700" font-family="system-ui,sans-serif">${t}</text>`);
+    return s && `<span class="pgk" data-k="${t}" role="img" aria-label="${NAME[t]}">${s}</span>`;
+  }
+  const toks = s => s.split(' ').filter(Boolean), keys = s => toks(s).map(t => key(t) || `<span class="pgw">${L_(t === '>' ? 'then' : t.replace(/_/g, ' '))}</span>`).join('');
+  const L_ = s => window.Lang ? Lang.t(s) : s, inline = s => L_(s).replace(/\[(\w+)\]/g, (m, t) => key(t) || m); // [X] inside a sentence draws the button
+  const DRAW = () => {
+    const face = (t, x, y) => `<g class="pgb" data-b="${t}" transform="translate(${x} ${y})"><circle r="12.500"/><path d="${FACE[t][1]}" fill="none" stroke="${FACE[t][0]}" stroke-width="2.200" stroke-linejoin="round" stroke-linecap="round"/></g>`;
+    const sh = (t, x, y, w, h) => `<g class="pgb" data-b="${t}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8"/><text x="${x + w / 2}" y="${y + h / 2 + 4.5}">${t}</text></g>`, stick = (t, x) => `<g class="pgb" data-b="${t}" transform="translate(${x} 128)"><circle r="23"/><g class="pgs" data-s="${t}"><circle r="15.500" fill="none" stroke="#8b93a5" stroke-width="2"/><text y="4.500">${t === 'L3' ? 'L' : 'R'}</text></g></g>`;
+    return `<svg class="pgpad" viewBox="0 0 360 232" aria-hidden="true">${sh('L2', 52, 4, 62, 24)}${sh('R2', 246, 4, 62, 24)}${sh('L1', 46, 31, 74, 17)}${sh('R1', 240, 31, 74, 17)}
+      <path d="M62 50C38 54 26 84 16 132C6 178 10 224 36 226C60 228 72 196 92 178C106 166 122 164 180 164C238 164 254 166 268 178C288 196 300 228 324 226C350 224 354 178 344 132C334 84 322 54 298 50C270 45 250 52 236 52H124C110 52 90 45 62 50Z" fill="#eef0f4" stroke="#aab1bf" stroke-width="1.500"/><path d="M126 52H234L226 100C224 108 220 110 214 110H146C140 110 136 108 134 100Z" fill="#dfe3ea" stroke="#aab1bf" stroke-width="1.500"/>
+      <g class="pgb" data-b="CR" transform="translate(114 70)"><rect x="-6" y="-11" width="12" height="22" rx="6"/><path d="${RAYS}" transform="scale(.7)" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none"/></g><g class="pgb" data-b="OP" transform="translate(246 70)"><rect x="-6" y="-11" width="12" height="22" rx="6"/><path d="${MENU}" transform="scale(.7)" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none"/></g>
+      <g transform="translate(73 94) scale(2.300)">${Object.keys(ARM).map(k => `<path class="pgb" data-b="${k}" d="${ARM[k]}" stroke="#eef0f4" stroke-width="1"/>`).join('')}</g>${face('T', 287, 69)}${face('X', 287, 119)}${face('S', 262, 94)}${face('O', 312, 94)}${stick('L3', 128)}${stick('R3', 232)}<circle cx="180" cy="134" r="8" fill="#c9ced8"/><text x="180" y="137.500" style="font-size:8px;fill:#4a5160">PS</text></svg>`;
+  };
+  const CONNECT = ['Connect', [
+    { h: 'First time', steps: ['Turn the controller off: hold the PS button until its lights go out.', 'Hold [CR] Create and the PS button together until the light bar flashes. Create is the small button left of the touchpad.', 'On the iPhone, open Settings, then Bluetooth. Tap DualSense Wireless Controller.', 'Come back to the game and press any button.'] },
+    { h: 'On the plane', steps: ['Turn on airplane mode.', 'If Bluetooth went off, turn it on again in Settings.', 'Press the PS button once to wake the controller.'] },
+    { h: 'Good to know', p: ['Pair at home and charge the controller before you leave.', 'In a game, leave the PS button alone. The iPhone may use it for itself.', 'Not reacting? Press any button once more. The game only sees a controller after a press.', 'To use it with your PS5 again, plug it into the console with a USB cable and press PS.'] }]];
+  const CSS = `.pg{position:absolute;inset:0;z-index:80;display:flex;flex-direction:column;background:var(--pgbg);color:var(--pgink);font:500 16px/1.3 var(--pgfont);text-align:left;touch-action:none;-webkit-user-select:none;user-select:none;padding:var(--pgi)}.pg *{box-sizing:border-box;touch-action:none}
+.pg button{all:unset;box-sizing:border-box;cursor:pointer;touch-action:none}.pgtop{display:flex;align-items:center;gap:10px;padding:6px 0 8px;flex:none}.pgtop h2{all:unset;flex:1;font:700 26px/1 var(--pghead);white-space:nowrap}.pg .pgx{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:22px;background:var(--pgcard);font-weight:700}
+.pgtabs{display:flex;gap:4px;align-items:center;flex:none;margin-bottom:10px}.pg .pgtabs button{flex:1;min-height:44px;display:flex;align-items:center;justify-content:center;text-align:center;border-radius:10px;background:var(--pgcard);font-weight:700;font-size:15px;line-height:1.05;padding:0 6px}.pg .pgtabs button.on{background:var(--pgink);color:var(--pgbg)}
+.pgbody{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px}.pgleft{flex:none;display:flex;flex-direction:column;align-items:center;gap:6px}.pgpad{width:100%;max-width:330px;display:block}.pgpad text{font:700 11px system-ui,sans-serif;fill:#fff;text-anchor:middle}.pgb{fill:#3a404d}.pgb text{fill:#fff}.pgb.on{fill:var(--pghot)}
+.pgsay{width:100%;min-height:58px;border-radius:12px;background:var(--pgcard);padding:8px 14px;text-align:center;display:flex;flex-direction:column;justify-content:center}.pgsay b{font-size:18px}.pgsay span{font-size:14px;opacity:.85}.pgscroll{flex:1;min-height:0;overflow:hidden;-webkit-mask:linear-gradient(#000 calc(100% - 26px),transparent);mask:linear-gradient(#000 calc(100% - 26px),transparent);padding-bottom:26px}
+.pg h3{all:unset;display:block;font:700 19px/1.1 var(--pghead);margin:16px 0 4px}.pg h3:first-child{margin-top:0}.pgr{display:grid;grid-template-columns:var(--pgc,118px) 1fr;gap:12px;align-items:center;padding:6px 8px;margin:0 -8px;border-radius:9px;min-height:40px;border-bottom:1px solid var(--pgline)}.pgr.on{background:var(--pghot);color:#fff}.pgr>div:first-child{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.pgr b{display:block;font-weight:700}.pgr small{display:block;font-size:14px;line-height:1.25;opacity:.85}
+.pgk{display:inline-flex;vertical-align:middle}.pgk svg{display:block}.pgw{font-size:14px;font-weight:600}.pgn{margin:4px 0;opacity:.9}.pg ol{margin:2px 0;padding:0;list-style:none;counter-reset:a}.pg li{counter-increment:a;display:grid;grid-template-columns:28px 1fr;padding:5px 0}.pg li:before{content:counter(a);font-weight:700}
+.pg.wide .pgbody.two{flex-direction:row;gap:26px}.pg.wide .two .pgleft{width:40%}.pg.wide .pgtop{padding:0 0 6px}.pg.wide .pgtabs{flex:none;margin:0}.pg.wide .pgtabs button{padding:0 14px}.pg.wide .pgcols{columns:2;column-gap:30px}.pg.wide .pgcols>section{break-inside:avoid;padding-bottom:12px}
+.pgask{background:rgba(0,0,0,.6)!important;align-items:center;justify-content:center;padding:20px!important;z-index:90}.pgask>div{background:var(--pgbg);border-radius:16px;padding:22px 20px;width:100%;max-width:400px;display:flex;flex-direction:column;gap:12px}.pgask h2{all:unset;font:700 25px/1.1 var(--pghead)}.pgask p{margin:0}.pg.pgask button{min-height:50px;border-radius:12px;background:var(--pgcard);text-align:center;font-weight:700;padding:8px 14px}.pg.pgask [data-yes]{background:#b3261e;color:#fff}.pg.pgask .pgsel{outline:3px solid var(--pghot);outline-offset:2px}
+.pgpill{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%);z-index:79;display:flex;gap:8px;align-items:center;white-space:nowrap;background:#14161c;color:#fff;font:600 15px/1 system-ui,sans-serif;padding:8px 14px;border-radius:22px;pointer-events:none;transition:opacity .4s}`;
+  let C = null, root = null, page = 0, wait = false, was = {}, raf = 0, sc = null, drag = null, dragged = false, stickOff = 0;
+  const pads = () => { try { return [...navigator.getGamepads()].filter(g => g && g.connected !== false); } catch (e) { return []; } }, down = (g, i) => !!(g.buttons[i] && (g.buttons[i].pressed || g.buttons[i].value > .4));
+  const mem = v => { const k = C.game + '.padguide'; try { if (v === undefined) return +localStorage.getItem(k) || 0; localStorage.setItem(k, v); } catch (e) { return 9; } };
+  const host = () => typeof C.host === 'function' ? C.host() : C.host || document.body, list = () => C.pages().concat([CONNECT]);
+  const css = () => { if (document.getElementById('pgcss')) return; const s = document.createElement('style'); s.id = 'pgcss'; s.textContent = CSS; document.head.append(s); };
+  const row = r => `<div class="pgr" data-t="${toks(r[0]).filter(t => NAME[t]).join(' ')}"><div>${keys(r[0])}</div><div><b>${L_(r[1])}</b>${r[2] ? `<small>${inline(r[2])}</small>` : ''}</div></div>`;
+  const sect = s => `<section${s.w ? ` style="--pgc:${s.w}px"` : ''}>${s.h ? `<h3>${L_(s.h)}</h3>` : ''}${(s.p || []).map(t => `<p class="pgn" style="margin-top:4px">${inline(t)}</p>`).join('')}${s.steps ? `<ol>${s.steps.map(t => `<li><span>${inline(t)}</span></li>`).join('')}</ol>` : ''}${(s.rows || []).map(row).join('')}</section>`;
+  function render() {
+    const L = list(); page = (page + L.length) % L.length; const [, S] = L[page], first = page === 0, wide = host().clientWidth > host().clientHeight; root.classList.toggle('wide', wide);
+    const tabs = `<div class="pgtabs">${L.map((q, i) => `<button data-pg="${i}" class="${i === page ? 'on' : ''}">${q[0]}</button>`).join('')}${key('CR')}</div>`;
+    root.innerHTML = `<div class="pgtop"><h2>${wide ? 'Controller' : 'PS5 controller'}</h2>${wide ? tabs : ''}<button class="pgx" data-pg="x">${key('OP')}Close</button></div>${wide ? '' : tabs}<div class="pgbody ${first ? 'two' : ''}">${first ? `<div class="pgleft">${DRAW()}<div class="pgsay" role="status"></div></div>` : ''}<div class="pgscroll"><div class="${first ? '' : 'pgcols'}">${S.map(sect).join('')}</div></div></div>`;
+    sc = root.querySelector('.pgscroll'); if (first) say();
+  }
+  function say(t, g) {
+    const e = root.querySelector('.pgsay'); if (!e) return; if (!t) { e.innerHTML = pads().length ? '<b>Press any button</b><span>It lights up and shows what it does</span>' : '<b>No controller yet</b><span>Press any button on it, or open the Connect page</span>'; return; }
+    const r = [...root.querySelectorAll('.pgr')].filter(q => q.dataset.t.split(' ').includes(t)); root.querySelectorAll('.pgr.on').forEach(q => q.classList.remove('on')); const who = C.who && g ? C.who(g.index) : ''; let q = r.find(q => q.dataset.t.split(' ').length === 1) || r[0]; if (!q && t[0] === 'D') q = [...root.querySelectorAll('.pgr')].find(q => q.dataset.t.split(' ').includes('DP'));
+    e.innerHTML = `<b>${q ? q.querySelector('b').textContent : 'Not used in this game'}</b><span>${who ? who + ': ' : ''}${NAME[t]}</span>`; if (q) { q.classList.add('on'); const a = q.offsetTop - sc.offsetTop; if (a < sc.scrollTop) sc.scrollTop = a; else if (a + q.offsetHeight > sc.scrollTop + sc.clientHeight - 30) sc.scrollTop = a + q.offsetHeight - sc.clientHeight + 30; }
+  }
+  function tick() {
+    if (!root) return; raf = requestAnimationFrame(tick); const P = pads(), lit = {}; let any = false;
+    for (const g of P) {
+      const w = was[g.index], now = IDX.map((_, i) => down(g, i)); was[g.index] = now; const hit = i => w ? now[i] && !w[i] : now[i]; now.forEach((v, i) => { if (v) { lit[IDX[i]] = 1; any = true; } });
+      if (!wait) { if (hit(9)) return close(); if (hit(8)) { page++; render(); continue; } if (hit(1) && page) return close(); if (!page) for (let i = 0; i < 16; i++) if (hit(i)) say(IDX[i], g); }
+      const y = g.axes[1] || 0, y2 = g.axes[3] || 0, m = Math.abs(y) > Math.abs(y2) ? y : y2; if (Math.abs(m) > .3) sc.scrollTop += m * 11; else if (page && (now[12] || now[13])) sc.scrollTop += now[13] ? 9 : -9;
+      root.querySelectorAll('.pgs').forEach(e => { const a = e.dataset.s === 'L3' ? 0 : 2; e.setAttribute('transform', `translate(${((g.axes[a] || 0) * 7).toFixed(1)} ${((g.axes[a + 1] || 0) * 7).toFixed(1)})`); }); for (const [t, a] of [['LS', 0], ['RS', 2]]) { const on = Math.hypot(g.axes[a] || 0, g.axes[a + 1] || 0) > .6, k = g.index + t; if (on && !was[k] && !page) say(t, g); was[k] = on; }
+    }
+    if (wait && !any) wait = false; root.querySelectorAll('.pgb').forEach(e => e.classList.toggle('on', !!lit[e.dataset.b])); if (!page && P.length !== stickOff) { stickOff = P.length; say(); }
+  }
+  function open(p = 0) {
+    if (root || q || !C) return; mem(9); page = p; const H = host(), T = C.theme; root = document.createElement('div'); root.className = 'pg'; if (H === document.body) root.style.position = 'fixed';
+    for (const k in T) root.style.setProperty('--pg' + k, T[k]); root.style.setProperty('--pgi', C.inset || 'max(12px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))');
+    css();
+    // the finger scrolls the page here, because the browser scrolls the wrong way when the whole game is turned sideways
+    const along = e => C.rot && C.rot() ? -e.clientX : e.clientY; root.addEventListener('pointerdown', e => { dragged = false; drag = { y: along(e) }; }); root.addEventListener('pointermove', e => { if (!drag) return; const y = along(e), d = drag.y - y; if (!dragged && Math.abs(d) < 7) return; dragged = true; sc.scrollTop += d; drag.y = y; });
+    for (const n of ['pointerup', 'pointercancel']) root.addEventListener(n, () => { drag = null; }); for (const n of ['pointerdown', 'pointermove', 'pointerup', 'touchstart', 'touchmove', 'touchend', 'mousedown', 'keydown']) root.addEventListener(n, e => e.stopPropagation());
+    root.addEventListener('wheel', e => { sc.scrollTop += e.deltaY; e.stopPropagation(); }, { passive: true }); root.addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('[data-pg]'); if (!b || dragged) return; if (b.dataset.pg === 'x') return close(); page = +b.dataset.pg; render(); });
+    was = {}; stickOff = pads().length; wait = true; H.append(root); render(); hide(); cancelAnimationFrame(raf); raf = requestAnimationFrame(tick);
+  }
+  function close() { if (!root) return; root.remove(); root = sc = drag = null; cancelAnimationFrame(raf); wait = true; }
+  // true while the guide is open, and after it until every button is let go, so the closing press does nothing in the game
+  function busy() { if (root || q) return true; if (wait && pads().some(g => IDX.some((_, i) => down(g, i)))) return true; wait = false; return false; }
+  // A yes or no question that works by touch and by controller. The safe answer is chosen first.
+  let q = null; function ask({ title, text, yes, no, onYes }) {
+    if (q || root) return; css(); const H = host(), e = document.createElement('div'); e.className = 'pg pgask'; if (H === document.body) e.style.position = 'fixed'; for (const k in C.theme) e.style.setProperty('--pg' + k, C.theme[k]);
+    e.innerHTML = `<div><h2>${title}</h2><p>${text}</p><button data-no class="pgsel">${no}</button><button data-yes>${yes}</button></div>`; for (const n of ['pointerdown', 'pointermove', 'pointerup', 'touchstart', 'touchmove', 'touchend', 'mousedown', 'keydown']) e.addEventListener(n, v => v.stopPropagation());
+    const end = ok => { e.remove(); q = null; wait = true; if (ok) onYes(); }; e.addEventListener('click', v => { v.stopPropagation(); if (v.target.closest('[data-yes]')) end(true); else if (v.target.closest('[data-no]')) end(false); }); H.append(e); q = e; wait = true; was = {}; let ax = {};
+    const step = () => { if (q !== e) return; requestAnimationFrame(step); let any = false; for (const g of pads()) { const w = was[g.index] || [], now = IDX.map((_, i) => down(g, i)); was[g.index] = now; const y = Math.abs(g.axes[1] || 0) > .5; any = any || now.some(Boolean); if (!wait) { if (now[12] && !w[12] || now[13] && !w[13] || y && !ax[g.index]) e.querySelectorAll('button').forEach(b => b.classList.toggle('pgsel')); if (now[1] && !w[1]) return end(false); if (now[0] && !w[0]) return end(e.querySelector('.pgsel').hasAttribute('data-yes')); } ax[g.index] = y; } if (wait && !any) wait = false; }; requestAnimationFrame(step);
+  }
+  // menu() without a screen only remembers what is held, call it that way while the game is being played. o.id names a screen that is rebuilt on every change, so the choice stays in place.
+  // Moves through any menu with a controller: stick or direction pad picks the nearest control, X presses it, sliders move left and right, the right stick scrolls.
+  const nav = { was: {}, at: {} }; function menu(box, o = {}) {
+    if (busy()) return; const now0 = performance.now(), sel = o.cls || 'sel'; for (const g of pads()) {
+      const w = nav.was[g.index], b = IDX.map((_, i) => down(g, i)), ax = g.axes[0] || 0, ay = g.axes[1] || 0, m = Math.hypot(ax, ay); nav.was[g.index] = b; if (!box) { nav.id = null; continue; } const hit = i => w && b[i] && !w[i];
+      const d = m > .55 ? (Math.abs(ax) > Math.abs(ay) ? [Math.sign(ax), 0] : [0, Math.sign(ay)]) : b[12] ? [0, -1] : b[13] ? [0, 1] : b[14] ? [-1, 0] : b[15] ? [1, 0] : null, a = nav.at[g.index] || (nav.at[g.index] = { t: 0 }), fresh = d && (!a.d || now0 > a.t); if (d && !a.d) a.t = now0 + 380; else if (fresh) a.t = now0 + 130; a.d = d;
+      const L = [...box.querySelectorAll('button,input[type=range]')].filter(e => !e.disabled && !e.hidden && e.getClientRects().length), rs = g.axes[3] || 0, scr = o.scroll || box; if (Math.abs(rs) > .25) scr.scrollTop += rs * 14; if (!L.length) { if (hit(1) && o.back) o.back(); continue; }
+      let cur = box.querySelector('.' + sel); if (!L.includes(cur)) { if (cur) cur.classList.remove(sel); cur = null; } const id = o.id || box; if (nav.id !== id) { nav.id = id; nav.i = -1; } else if (!cur && nav.i >= 0 && L.length) { cur = L[Math.min(nav.i, L.length - 1)]; cur.classList.add(sel); } nav.i = L.indexOf(cur); const pick = e => { if (cur) cur.classList.remove(sel); e.classList.add(sel); cur = e; e.scrollIntoView({ block: 'nearest', inline: 'nearest' }); if (o.sound) o.sound(); };
+      if (fresh) { if (!cur) pick(o.first && L.find(e => e.matches(o.first)) || L[0]); else if (cur.type === 'range' && d[0]) { cur.value = +cur.value + d[0] * (cur.max - cur.min) / 10; cur.dispatchEvent(new Event('input', { bubbles: true })); } else {
+        const c = cur.getBoundingClientRect(); let best = null, bs = 1e9; for (const e of L) { if (e === cur) continue; const r = e.getBoundingClientRect(), gap = d[0] ? (d[0] > 0 ? r.left - c.right : c.left - r.right) : d[1] > 0 ? r.top - c.bottom : c.top - r.bottom; if (gap < -8) continue; const off = d[0] ? Math.max(0, r.top - c.bottom, c.top - r.bottom) + Math.abs(r.top + r.height / 2 - c.top - c.height / 2) * .2 : Math.max(0, r.left - c.right, c.left - r.right) + Math.abs(r.left + r.width / 2 - c.left - c.width / 2) * .2, s = Math.max(0, gap) + off * 2.4; if (s < bs) { bs = s; best = e; } }
+        if (best) pick(best); else if (d[1]) scr.scrollTop += d[1] * 90; } }
+      if (hit(0)) { if (cur) return cur.click(); pick(o.first && L.find(e => e.matches(o.first)) || L[0]); } else if (hit(1) && o.back) return o.back(); else if (hit(9) && o.menu) return o.menu(); else if (hit(8)) return open();
+    }
+  }
+  let pill = null; const hide = () => { if (pill) pill.remove(); pill = null; };
+  function hint() { const n = mem(); if (n >= 3 || root || pill) return; mem(n + 1); css(); const e = pill = document.createElement('div'); e.className = 'pgpill'; e.innerHTML = `${key('CR')}Create shows what every button does`; if (host() === document.body) e.style.position = 'fixed'; host().append(e); setTimeout(() => { e.style.opacity = 0; }, 6000); setTimeout(() => { if (pill === e) hide(); }, 6500); }
+  addEventListener('resize', () => { if (root) setTimeout(() => root && render(), 60); });
+  return { setup(c) { C = c; }, open, close, busy, hint, ask, menu, get on() { return !!root; } };
+})();
+window.PadGuide = PadGuide;
+
 // Shadow Courier: input, screens, saving and the main loop.
 const $ = q => document.querySelector(q), KEY = 'shadow-courier.save.v1';
 const save = Object.assign({ stages: {}, obols: 0, relics: {}, scarf: 0, scarves: [0], best: 0, runs: 0, tap: false, sound: true, music: true, deaths: 0, flip: 'front', spin: 'cork', tricks: ['front', 'cork'], gear: {}, eq: {}, dry: 0, rank: 0, prog: [], parcels: 0, bossParcels: [], outfit: 0, outfits: [0], day: {}, ghost: true, shake: true, rival: {}, seen: 0 }, (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })());
@@ -1631,7 +2437,7 @@ function endlessOver() { if (run.duel) return duelOver(); const m = meters(); ta
 function pause() { if (mode === 'play' && p.st !== 'win') { bankCoins(); $('#skip').hidden = endless || run.stuck < 4 || cp + 1 >= w.cps.length; $('#pt').textContent = endless ? 'Endless Descent' : SC.STAGES[stageN].name; $('#restart').hidden = !!run.duel; $('#pt').textContent = run.duel ? 'Paused' : $('#pt').textContent; $('#restart').textContent = endless ? 'Start over' : 'Restart stage'; go('pause'); } }
 function act(id, d) {
   Snd.start(); Snd.play('tap');
-  if (id === 'cont') { const n = nextStage(); startStage(n < 0 ? NS - 1 : n); } else if (id === 'stagesb') stages(); else if (id === 'endb') startEndless(); else if (id === 'again') run && run.day ? startDay() : startEndless(); else if (id === 'shopb') shop(); else if (id === 'setb') settings(); else if (id === 'gearb') gearScreen(); else if (id === 'dayb') startDay(); else if (id === 'duelb') duelNew(); else if (id === 'letb') satchel(); else if (id === 'parcel' || id === 'gparcel') openOne(); else if (id === 'optGhb') { save.ghost = !save.ghost; store(); settings(); } else if (id === 'optShb') { save.shake = !save.shake; store(); settings(); }
+  if (id === 'padg') PadGuide.open(); else if (id === 'langb') Lang.toggle(); else if (id === 'wipeb') PadGuide.ask({ title: 'Start from zero?', text: 'You lose your letters, seals, gear, obols and records in Shadow Courier. This cannot be undone.', yes: 'Delete my progress', no: 'Keep my progress', onYes: () => Lang.wipe('shadow-courier.') }); else if (id === 'cont') { const n = nextStage(); startStage(n < 0 ? NS - 1 : n); } else if (id === 'stagesb') stages(); else if (id === 'endb') startEndless(); else if (id === 'again') run && run.day ? startDay() : startEndless(); else if (id === 'shopb') shop(); else if (id === 'setb') settings(); else if (id === 'gearb') gearScreen(); else if (id === 'dayb') startDay(); else if (id === 'duelb') duelNew(); else if (id === 'letb') satchel(); else if (id === 'parcel' || id === 'gparcel') openOne(); else if (id === 'optGhb') { save.ghost = !save.ghost; store(); settings(); } else if (id === 'optShb') { save.shake = !save.shake; store(); settings(); }
   else if (id === 'skip') { cp++; for (const l of w.seals) if (l.x < w.cps[cp].x) run.seal |= 1 << l.n; run.skip = 1; run.stuck = 0; place(w.cps[cp]); go('play'); }
   else if (id === 'home') menu(); else if (id === 'all') { store(); location.href = '../../index.html'; }
   else if (id === 'resume') { go('play'); input.length = 0; } else if (id === 'restart') endless ? (run.duel ? duelRun() : run.day ? startDay() : startEndless()) : startStage(stageN); else if (id === 'nextb') startStage(stageN + 1); else if (id === 'replay') startStage(stageN);
@@ -1664,18 +2470,28 @@ const up = e => { const q = tch.get(e.pointerId); tch.delete(e.pointerId); if (q
 cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
 document.addEventListener('touchmove', e => { if (!e.target.closest('.scr')) e.preventDefault(); }, { passive: false }); document.addEventListener('gesturestart', e => e.preventDefault()); document.addEventListener('dblclick', e => e.preventDefault());
 addEventListener('keydown', e => { if (e.repeat) return; const k = { ArrowUp: 'u', ' ': 'u', w: 'u', ArrowDown: 'd', s: 'd', ArrowRight: 'r', d: 'r', ArrowLeft: 'l', a: 'l' }[e.key]; if (mode === 'play' && k) { e.preventDefault(); Snd.start(); press(k); } if (e.key === 'Escape') mode === 'play' ? pause() : mode === 'pause' && act('resume', {}); });
-let padI = -1, was = [];
+let padI = -1, was = [], stick2 = '', byPad = false; document.addEventListener('pointerdown', () => { byPad = false; }, true);
+const PADB = { u: ['Cross', '#8db8ff', 'M-5-5 5 5M5-5-5 5'], d: ['Circle', '#ff8a8a', 'M-6 0a6 6 0 1 0 12 0a6 6 0 1 0-12 0'], r: ['Square', '#f0a6e4', 'M-5-5H5V5H-5Z'], l: ['Triangle', '#6fe0ba', 'M0-6.5 6.2 4.8H-6.2Z'] };
+const padHint = s => Lang.ru ? Lang.t(s).replace(/свайп вверх/gi, 'Крестик').replace(/свайп вниз/gi, 'Круг').replace(/свайп вправо/gi, 'Квадрат').replace(/свайп назад/gi, 'Треугольник').replace(/^Прыгни/, 'Крестик: прыгни').replace(/^Прыгай/, 'Крестик: прыгай').replace(/^Нырни/, 'Круг: нырни') : s.replace(/swipe up again/gi, 'press Cross again').replace(/swipe up/gi, 'press Cross').replace(/swipe down/gi, 'press Circle').replace(/swipe right/gi, 'press Square').replace(/swipe back/gi, 'press Triangle').replace(/^Jump\b/, 'Cross: jump').replace(/^Dive\b/, 'Circle: dive');
+// The controller guide: keep it in step with pads() below and step() in core.js
+PadGuide.setup({ game: 'shadow-courier', theme: { bg: '#160d0c', ink: '#f3e7cf', card: '#33211d', line: '#4a332b', hot: '#b34a1c', font: 'Optima,Candara,"Gill Sans",system-ui,sans-serif', head: 'Optima,Candara,"Gill Sans",system-ui,sans-serif' },
+  pages: () => [['Buttons', [{ p: ['You run by yourself. Four actions do everything.'], rows: [['X', 'Jump', 'Also vaults blocks and climbs walls'], ['O', 'Slide', 'In the air: dive and land in a roll'], ['S or R1 or R2', 'Shade step', 'A dash through gates and over gaps. Opens at the stage Shade Step'], ['T or L1 or L2', 'Check your step', 'Slows you for a moment. In the air: corkscrew'], ['OP', 'Pause'], ['CR', 'This guide']] },
+      { h: 'Sticks or direction pad', p: ['These do the same four actions.'], rows: [['LS or RS or DP', 'Same as the buttons', 'Up jumps, down slides, right shade steps, left checks your step']] }, { h: 'In menus', rows: [['LS or DP', 'Move'], ['X', 'Choose'], ['O', 'Back'], ['RS', 'Scroll']] }]],
+    ['Combos', [{ w: 150, h: 'Go further', rows: [['O > X', 'Long leap', 'Jump out of a slide'], ['X > S', 'Air step', 'Shade step in the air crosses wide gaps'], ['X > O', 'Soft landing', 'After a long drop, dive so you roll and keep your speed']] },
+      { w: 150, h: 'Tricks for style', p: ['Finish the turn before you land, or you stumble.'], rows: [['X > X', 'Flip', 'Press again after each full turn, up to three'], ['X > T', 'Corkscrew', 'Mix it with flips']] },
+      { w: 150, h: 'Walls', rows: [['X > X', 'Run up a tall wall', 'Jump at it, press again as you touch it'], ['X X X', 'Climb a shaft', 'Press each time you touch a wall']] },
+      { w: 150, h: 'Things on the way', rows: [['X > O', 'Smash cracked floor', 'The same dive on a drum bounces you higher'], ['X', 'Let go of a chain', 'At the front of the swing'], ['X', 'Leap off a rail, branch or painted wall'], ['T', 'Wait for a hammer', 'Slow down, let it fall, run on']] }]],
+    ['Two players', [{ h: 'Pass it on', p: ['Two players, one phone: you take turns on the same route. The first to win 3 is the winner.', 'One controller works at a time. Hand it over with the phone.'] }]]] });
 function pads() {
-  let l = []; try { l = navigator.getGamepads ? [...navigator.getGamepads()] : []; } catch (e) {} if (padI < 0 || !l[padI]) padI = l.findIndex(g => g && g.buttons.some(b => b.pressed)); const g = l[padI]; if (!g) { was = []; return; }
-  const b = i => !!(g.buttons[i] && g.buttons[i].pressed), x = g.axes[0] || 0, y = g.axes[1] || 0;
-  const now = [b(0) || b(12) || y < -.6, b(1) || b(13) || y > .6, b(2) || b(5) || b(7) || b(15) || x > .7, b(9), b(12) || b(14) || y < -.6 || x < -.6, b(13) || b(15) || y > .6 || x > .6, b(0), b(1), b(3) || b(4) || b(6) || b(14) || x < -.7];
-  const hit = i => now[i] && !was[i]; const m = mode;
+  if (PadGuide.busy()) return;
+  let l = []; try { l = navigator.getGamepads ? [...navigator.getGamepads()] : []; } catch (e) {} if (padI < 0 || !l[padI]) { padI = l.findIndex(g => g && g.buttons.some(b => b.pressed)); if (padI >= 0) PadGuide.hint(); } const g = l[padI]; if (!g) { was = []; return; }
+  const m = mode, b = i => !!(g.buttons[i] && g.buttons[i].pressed), x = g.axes[0] || 0, y = g.axes[1] || 0;
+  const rx = g.axes[2] || 0, ry = g.axes[3] || 0, sd = Math.hypot(rx, ry) > .6 ? Math.abs(rx) > Math.abs(ry) ? rx > 0 ? 'r' : 'l' : ry > 0 ? 'd' : 'u' : ''; if (m === 'play' && sd && sd !== stick2) { byPad = true; press(sd); } stick2 = sd;
+  const now = [b(0) || b(12) || y < -.6, b(1) || b(13) || y > .6, b(2) || b(5) || b(7) || b(15) || x > .7, b(9), b(12) || b(14) || y < -.6 || x < -.6, b(13) || b(15) || y > .6 || x > .6, b(0), b(1), b(3) || b(4) || b(6) || b(14) || x < -.7, b(8)]; if (now.some(Boolean)) byPad = true;
+  const hit = i => now[i] && !was[i]; if (hit(9)) { was = now; pause(); if (mode !== 'play') PadGuide.open(); return; }
   if (m === 'play') { if (hit(3)) pause(); else { if (hit(0)) press('u'); if (hit(1)) press('d'); if (hit(2)) press('r'); if (hit(8)) press('l'); } }
-  else {
-    const L = [...document.querySelectorAll(`.scr[data-s="${m}"] button`)].filter(q => !q.disabled && !q.hidden); let i = L.findIndex(q => q.classList.contains('focus')); const mv = hit(4) ? -1 : hit(5) ? 1 : 0;
-    if (mv) { L.forEach(q => q.classList.remove('focus')); i = i < 0 ? 0 : (i + mv + L.length) % L.length; L[i].classList.add('focus'); L[i].scrollIntoView({ block: 'nearest' }); }
-    if (hit(6) && L.length) L[Math.max(0, i)].click(); else if (hit(7)) m === 'pause' ? act('resume', {}) : m !== 'menu' && act('home', {}); else if (hit(3) && m === 'pause') act('resume', {});
-  } was = now;
+  else PadGuide.menu(document.querySelector(`.scr[data-s="${m}"]`), { cls: 'focus', id: m, first: '.main', back: m === 'pause' ? () => act('resume', {}) : m === 'menu' || m === 'duel' ? null : () => act('home', {}), menu: m === 'pause' ? () => act('resume', {}) : null });
+  if (m === 'play') PadGuide.menu(null); was = now;
 }
 addEventListener('gamepaddisconnected', () => { padI = -1; pause(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { pause(); store(); Snd.suspend(); } else { lastT = 0; if (Snd.ac) Snd.start(); } }); addEventListener('pagehide', () => { bankCoins(); store(); });
@@ -1757,11 +2573,12 @@ function hud(dt, dg) {
   if (G.compass && !endless) { const l = w.letters.filter((l, i) => !(p.let >> i & 1) && l.x > p.x && l.x - p.x < G.compass)[0]; if (l) { const z = Z * cam.z, d = Math.atan2(l.y - p.y, Math.max(200, l.x - p.x)), cx = W - safe.r - 40, cy = safe.t + 84; ctx.save(); ctx.translate(cx, cy); if (w.mirror) ctx.scale(-1, 1); ctx.rotate(d); ctx.fillStyle = '#fff2c8'; ctx.beginPath(); ctx.moveTo(15, 0); ctx.lineTo(-9, -9); ctx.lineTo(-4, 0); ctx.lineTo(-9, 9); ctx.fill(); ctx.restore(); txt(`${Math.round((l.x - p.x) / 45)} m`, cx, cy + 27, 13, 'center'); } }
   if (toast) { toast.t -= dt; if (toast.t <= 0) toast = null; else if (!hint || !hint.key) { ctx.globalAlpha = Math.min(1, toast.t * 2); const ty = H * (landscape ? .3 : .27); wrap(toast.a, W / 2, w.boss && landscape ? ty + 40 : ty, landscape ? 32 : 30); if (toast.b) wrap(toast.b, W / 2, (w.boss && landscape ? ty + 40 : ty) + 30, 17, 400); ctx.globalAlpha = 1; } }
   if (hint) {
-    const hy = H * (landscape ? .34 : .3); let s = hint.text; if (w.mirror) s = s.replace(/swipe right/i, 'Swipe left'); if (hint.key && save.tap) s = s.replace(/swipe up/gi, 'Tap right').replace(/swipe down/gi, 'tap left'); wrap(s[0].toUpperCase() + s.slice(1), W / 2, hy, landscape ? 26 : 24);
-    if (hint.key && !(save.tap && 'ud'.includes(hint.key))) { const t = (Art.T * 1.1) % 1, d = { u: [0, -1], d: [0, 1], r: [w.mirror ? -1 : 1, 0], l: [w.mirror ? 1 : -1, 0] }[hint.key], cx = W * .62, cy = H * (landscape ? .56 : .46), q = (t - .5) * 90; ctx.globalAlpha = Math.sin(t * Math.PI); ctx.fillStyle = Art.BONE; ctx.beginPath(); ctx.arc(cx + d[0] * q, cy + d[1] * q, 15, 0, 7); ctx.fill(); ctx.strokeStyle = Art.BONE; ctx.lineWidth = 6; ctx.globalAlpha *= .4; ctx.beginPath(); ctx.moveTo(cx - d[0] * 45, cy - d[1] * 45); ctx.lineTo(cx + d[0] * q, cy + d[1] * q); ctx.stroke(); ctx.globalAlpha = 1; }
+    const hy = H * (landscape ? .34 : .3); let s = Lang.t(hint.text); if (byPad) s = padHint(s); else if (w.mirror) s = s.replace(/swipe right/i, 'Swipe left').replace(/свайп вправо/i, 'Свайп влево'); if (hint.key && save.tap && !byPad) s = s.replace(/swipe up/gi, 'Tap right').replace(/swipe down/gi, 'tap left').replace(/свайп вверх/gi, 'Касание справа').replace(/свайп вниз/gi, 'касание слева'); wrap(s[0].toUpperCase() + s.slice(1), W / 2, hy, landscape ? 26 : 24);
+    if (hint.key && byPad) { const [, col, d] = PADB[hint.key]; ctx.save(); ctx.translate(W / 2, H * (landscape ? .56 : .46)); ctx.scale(2.6 + Math.sin(Art.T * 6) * .15, 2.6 + Math.sin(Art.T * 6) * .15); ctx.fillStyle = '#262a33'; ctx.beginPath(); ctx.arc(0, 0, 12.5, 0, 7); ctx.fill(); ctx.strokeStyle = col; ctx.lineWidth = 2.4; ctx.lineCap = ctx.lineJoin = 'round'; ctx.stroke(new Path2D(d)); ctx.restore(); }
+    else if (hint.key && !(save.tap && 'ud'.includes(hint.key))) { const t = (Art.T * 1.1) % 1, d = { u: [0, -1], d: [0, 1], r: [w.mirror ? -1 : 1, 0], l: [w.mirror ? 1 : -1, 0] }[hint.key], cx = W * .62, cy = H * (landscape ? .56 : .46), q = (t - .5) * 90; ctx.globalAlpha = Math.sin(t * Math.PI); ctx.fillStyle = Art.BONE; ctx.beginPath(); ctx.arc(cx + d[0] * q, cy + d[1] * q, 15, 0, 7); ctx.fill(); ctx.strokeStyle = Art.BONE; ctx.lineWidth = 6; ctx.globalAlpha *= .4; ctx.beginPath(); ctx.moveTo(cx - d[0] * 45, cy - d[1] * 45); ctx.lineTo(cx + d[0] * q, cy + d[1] * q); ctx.stroke(); ctx.globalAlpha = 1; }
   }
 }
-function wrap(s, x, y, px, wt = 600) { ctx.font = `${wt} ${px}px ${FONT}`; const m = W - 48; let l = '', out = []; for (const q of s.split(' ')) { if (ctx.measureText(l + ' ' + q).width > m && l) { out.push(l); l = q; } else l = l ? l + ' ' + q : q; } out.push(l); out.forEach((t, i) => txt(t, x, y + i * px * 1.2, px, 'center', Art.BONE, wt)); }
+function wrap(s, x, y, px, wt = 600) { ctx.font = `${wt} ${px}px ${FONT}`; s = Lang.t(s); const m = W - 48; let l = '', out = []; for (const q of s.split(' ')) { if (ctx.measureText(l + ' ' + q).width > m && l) { out.push(l); l = q; } else l = l ? l + ' ' + q : q; } out.push(l); out.forEach((t, i) => txt(t, x, y + i * px * 1.2, px, 'center', Art.BONE, wt)); }
 function frame(t) { requestAnimationFrame(frame); if (window.__hold) return; const dt = lastT ? Math.min(.05, (t - lastT) / 1000) : .016; lastT = t; slow = Math.max(0, slow + (dt > .024 ? 1 : -1)); if (slow > 90 && maxDpr > 1.25) { maxDpr -= .25; slow = 0; size(); } pads(); sim(dt); draw(dt); Snd.tick(); }
 Object.assign(Snd.st, { sound: save.sound, music: save.music }); size(); menu(); requestAnimationFrame(frame);
 

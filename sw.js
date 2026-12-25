@@ -1,5 +1,5 @@
 // CACHE and FILES are filled in by build.mjs. FILES maps each path to a hash of its contents.
-const CACHE = 'plane-games-v05522a5499';
+const CACHE = 'plane-games-ve9dae925d8';
 const FILES = {
  "check/": "4529c0e583a03e5f",
  "common.js": "d1a8d360ae3aa83d",
@@ -99,8 +99,8 @@ const FILES = {
  "games/oathbound/style.css": "72fda90a3264d079",
  "games/oathbound/tales.js": "6993dd668b3cf37b",
  "games/shadow-courier/cover.jpg": "371fb769d3e71fca",
- "games/shadow-courier/game.json": "12dd78da1ae38678",
- "games/shadow-courier/": "afaaae3a1e74ec2f",
+ "games/shadow-courier/game.json": "4cb328b7a2b8effc",
+ "games/shadow-courier/": "88220cfd47e0a963",
  "games/spell-draw/art.js": "e1dd85268f89c8ec",
  "games/spell-draw/cover.jpg": "773c0bef98b3fcda",
  "games/spell-draw/engine.js": "d296ed4aa84511ac",
@@ -135,10 +135,10 @@ const FILES = {
  "games/twinlock/story.js": "750c8d1f510613fe",
  "games/twinlock/style.css": "2e222eb772e42146",
  "icon.png": "ed3491eb9d0fac0a",
- "./": "3e51e8f1010f2cdf",
+ "./": "a5c22713d5b6ad5d",
  "manifest.webmanifest": "980ade8d6c0e943b",
  "offline.js": "3eaa28ea876c2efd",
- "build.json": "plane-games-v05522a5499"
+ "build.json": "plane-games-ve9dae925d8"
 };
 const sha = async b => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 16);
 const url = f => new URL(f, self.registration.scope).href;
