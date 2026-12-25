@@ -22,7 +22,7 @@ function nextStep(from, sides) {
   const seen = { [from]: [] }, q = [from]; let later = null;
   while (q.length) {
     const p = q.shift(), L = spots(p);
-    for (const { s, row, i } of L) { const id = s.id; if (row.seek) continue; const z = row.puz && !solved(row.puz) ? row.puz : null; if (z && (!PZ[z].side || sides)) { const ok = puzReady(z) || (PZ[z].clue || []).every(n => G.notes[n] || [].concat(row.note || []).includes(n)); if (ok) return { place: p, spot: s, row, puz: z, path: seen[p] }; continue; } if (!row.puz && !row.go && (row.get || row.use || row.note && [].concat(row.note).some(n => !G.notes[n]) || row.set && row.set.split(' ').some(f => !G.f[f]))) return { place: p, spot: s, row, path: seen[p] }; }
+    for (const { s, row, i } of L) { const id = s.id; if (row.seek) continue; const z = row.puz && !solved(row.puz) ? row.puz : null; if (z && (!PZ[z].side || sides)) { const ok = puzReady(z) || (PZ[z].clue || []).every(n => G.notes[n] || [].concat(row.note || []).includes(n)); if (ok) return { place: p, spot: s, row, puz: z, path: seen[p] }; continue; } if (!row.puz && !row.go && (row.end || row.get || row.use || row.note && [].concat(row.note).some(n => !G.notes[n]) || row.set && row.set.split(' ').some(f => !G.f[f]))) return { place: p, spot: s, row, path: seen[p] }; }
     for (const { s, row } of L) if (row.go && !seen[row.go[0]]) { seen[row.go[0]] = [...seen[p], [p, s.id]]; q.push(row.go[0]); }
   }
   return later;

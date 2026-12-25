@@ -62,3 +62,7 @@ h1,h2,h3{font-family:Title;font-weight:700;margin:0;line-height:1.1;text-wrap:ba
 .half{flex:1;min-height:0;display:flex;flex-direction:column;padding:8px 10px}.half.up{transform:rotate(180deg)}.half .stage{min-height:0}.half b{text-align:center;font-family:Title}
 @media (orientation:landscape){#title{align-items:center}#title>.btn,#title>.row{width:100%;max-width:440px}#title header{top:calc(var(--st) + 16px)}#title h1{font-size:44px}#panel .hp{display:none}#panel{padding-top:8px;padding-bottom:8px}#panel.scr{display:grid;grid-template-columns:minmax(230px,36%) 1fr;grid-template-rows:auto 1fr auto;column-gap:16px}#panel .top{grid-column:1}#panel .tx{grid-column:1;overflow-y:auto}#panel .stage{grid-column:2;grid-row:1/4}#panel .ft{grid-column:1;flex-wrap:wrap}#panel .q{text-align:left}.races{flex-direction:row!important}.half.up{transform:none}}
 @media (prefers-reduced-motion:reduce){.spr,.spl,.shake,.win .pz{animation:none}}
+
+.fc{display:grid;gap:10px;width:100%;max-width:560px;margin:0 auto 16px}.fc .btn{width:100%;margin:0}
+@media (orientation:landscape){.fc{grid-template-columns:1fr 1fr;max-width:760px}.story h2,.story p{margin-bottom:10px}}
+.story h2{max-width:560px;margin:0 auto 4px;width:100%}@media (orientation:landscape){.fc+.row+p{text-align:center}}
