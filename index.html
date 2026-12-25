@@ -7,14 +7,14 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{background:#101a3a}
 body{margin:0;min-height:100vh;color:#fff;font:500 16px/1.4 -apple-system,system-ui,sans-serif;padding:calc(20px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom))}
-header{margin:0 4px 18px}
+header{margin:0 4px 18px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 12px}
 h1{font-size:38px;line-height:1;margin:0;letter-spacing:-.02em}
-#status{font-size:16px;margin-top:6px;color:#ffd166}
+#status{grid-column:1/3;font-size:16px;margin-top:6px;color:#ffd166}
 #status.ready{color:#8ff0b0}
 #update{display:none;width:100%;min-height:48px;margin-bottom:16px;border:0;border-radius:12px;background:#8ff0b0;color:#101a3a;font:700 16px -apple-system,system-ui,sans-serif}
 .pass{position:relative;display:block;margin-bottom:14px;border-radius:18px;overflow:hidden;color:#fff;text-decoration:none;background:var(--c)}
 .pass:active{transform:scale(.98)}
-.art{height:150px;background:center/cover}
+.art{height:130px;background:center/cover}
 .text{padding:16px 18px 12px;background:linear-gradient(#0000,#0003)}
 .pass h2{margin:0 0 2px;font-size:25px;line-height:1.1}
 .pass p{margin:0}
@@ -23,28 +23,67 @@ h1{font-size:38px;line-height:1;margin:0;letter-spacing:-.02em}
 .pass::before{left:-10px}.pass::after{right:-10px}
 #version{margin:16px 0 0;text-align:center;font-size:15px}
 .check{display:block;margin-top:22px;padding:15px;border:2px solid #fff5;border-radius:14px;color:#fff;text-align:center;text-decoration:none;font-weight:700}
+.lang{display:flex;border:2px solid #fff5;border-radius:12px;overflow:hidden}
+.lang button{min-width:52px;min-height:44px;border:0;background:none;color:#fff;font:700 16px -apple-system,system-ui,sans-serif}
+.lang button[aria-pressed=true]{background:#fff;color:#101a3a}
+#install{margin-bottom:18px;padding:16px 18px;border-radius:18px;background:#fff;color:#101a3a}
+#install[hidden]{display:none}
+#install h2{margin:0 0 6px;font-size:21px;line-height:1.2}#install ol{margin:0;padding-left:24px}#install li{margin:5px 0}
+.only{display:block;margin-top:4px;font-size:14px}
+.pad :focus{outline:4px solid #8ff0b0;outline-offset:3px}
 </style></head><body>
-<header><h1>Plane Games</h1><div id="status" role="status">Checking…</div></header>
-<button id="update">Update the games</button>
+<header><h1>Plane Games</h1>
+<div class="lang" role="group" aria-label="Language / Язык"><button data-lang="en">EN</button><button data-lang="ru">РУ</button></div>
+<div id="status" role="status"></div></header>
+<button id="update" data-t="update"></button>
+<section id="install" hidden><h2 data-t="installTitle"></h2><ol data-t="install"></ol></section>
 <div id="list"></div>
-<a class="check" href="check/">Phone and controller check</a>
+<a class="check" href="check/" data-t="check"></a>
 <p id="version"></p>
+<script src="common.js"></script>
 <script src="offline.js"></script>
 <script>
 const GAMES = [{"id":"elemental-duel","order":1,"title":"Elemental Duel","tagline":"Shadow fighters bend water, earth, fire and air","title_ru":"Дуэль стихий","tagline_ru":"Бойцы-тени управляют водой, землёй, огнём и воздухом","players":"1-2","length":"2-5 min","color":"#0f3345","ready":true,"cover":"cover.jpg"},{"id":"first-spark","order":2,"title":"First Spark","tagline":"Your body becomes what you do. Grow from fish to human, in 3D.","players":"1","length":"2 h story + 7 side branches","color":"#ff9a3c","ready":true,"cover":"cover.jpg"},{"id":"titan-towers","order":3,"title":"Titan Towers","tagline":"Capture towers with armies of myth","players":"1-2","length":"15-30 min","color":"#2d6cdf","ready":true,"cover":"cover.jpg"},{"id":"shadow-courier","order":4,"title":"Shadow Courier","tagline":"Rooftop escape from a falling underworld","players":"1-2","length":"2-5 min","color":"#e2703a","ready":true,"cover":"cover.jpg"},{"id":"spell-draw","order":5,"title":"Spell Draw","tagline":"Draw runes with your finger. Outduel rivals, or fight a boss together.","players":"1-2","length":"2-5 min","color":"#ff6b5e","cover":"cover.jpg","ready":true,"title_ru":"Магия рун","tagline_ru":"Рисуй руны пальцем. Побеждай соперников или бейтесь с боссом вдвоём."},{"id":"arena-zero","order":6,"title":"Arena Zero","tagline":"First person shooter: gunfights, killstreaks, waves","players":"1-2","length":"3-20 min","color":"#1f56e0","ready":true,"cover":"cover.png"},{"id":"night-float","order":8,"title":"Night Float","tagline":"Run a hospital night shift, or duel at your own level.","players":"1-2","length":"3-25 min","color":"#0f6b66","cover":"cover.jpg","ready":true},{"id":"twinlock","order":8,"title":"Twinlock","tagline":"Two phones, two halves of every clue. Talk your way out.","players":"2","length":"5-30 min","color":"#b32c14","ready":true,"cover":"cover.jpg"},{"id":"oathbound","order":9,"title":"Oathbound","tagline":"Two detectives, one secret oath","players":"2","length":"15-30 min","color":"#5b4a86","ready":true,"cover":"cover.jpg"},{"id":"bunker","order":10,"title":"The Last Door","tagline":"One guards the bunker. One may be lying. Then you swap.","players":"2","length":"15-25 min","color":"#c8402b","cover":"cover.jpg","ready":true,"title_ru":"Последняя дверь","tagline_ru":"Один охраняет бункер. Другой, возможно, врёт. Потом вы меняетесь."}];
+const TEXT = {
+  en: {
+    update: 'Update the games', check: 'Phone and controller check',
+    installTitle: 'Put the games on this iPhone',
+    install: '<li>Open this page in <b>Safari</b>.</li><li>Tap <b>Share</b> (a square with an arrow).</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Stay online. Open <b>Plane Games</b> from its new icon.</li><li>Wait for the green words <b>Ready for airplane mode</b>.</li>',
+    checking: 'Checking…', ready: 'Ready for airplane mode', saving: (a, b) => `Saving ${a} of ${b}. Stay online.`,
+    failed: 'Not saved yet. Go online, then close and reopen.', unsupported: 'This browser cannot save games. Use Safari.',
+    players: { 1: '1 player', 2: '2 players', '1-2': '1 or 2 players' }, only: '',
+    version: v => `Version ${v}. Both phones should match.` },
+  ru: {
+    update: 'Обновить игры', check: 'Проверка телефона и джойстика',
+    installTitle: 'Установите игры на этот iPhone',
+    install: '<li>Откройте эту страницу в <b>Safari</b>.</li><li>Нажмите <b>Поделиться</b> (квадрат со стрелкой).</li><li>Нажмите <b>На экран «Домой»</b>, затем <b>Добавить</b>.</li><li>Не отключайте интернет. Откройте <b>Plane Games</b> с нового значка.</li><li>Дождитесь зелёной надписи <b>Готово к авиарежиму</b>.</li>',
+    checking: 'Проверяем…', ready: 'Готово к авиарежиму', saving: (a, b) => `Сохранено ${a} из ${b}. Не отключайте интернет.`,
+    failed: 'Ещё не сохранено. Подключите интернет, закройте и откройте снова.', unsupported: 'Этот браузер не сохраняет игры. Откройте в Safari.',
+    players: { 1: '1 игрок', 2: '2 игрока', '1-2': '1 или 2 игрока' }, only: 'Только на английском',
+    version: v => `Версия ${v}. На обоих телефонах должна быть одинаковая.` },
+};
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
-const list = document.getElementById('list');
-for (const g of GAMES) {
-  const a = el('a', 'pass'); a.href = `games/${g.id}/`; a.style.setProperty('--c', g.color);
-  if (g.cover) { const art = el('div', 'art'); art.style.backgroundImage = `url("games/${g.id}/${g.cover}")`; a.append(art); }
-  const t = el('div', 'text'); t.append(el('h2', '', g.title), el('p', '', g.tagline));
-  const s = el('div', 'stub'); s.append(el('span', '', g.players === '1' ? '1 player' : g.players === '2' ? '2 players' : '1 or 2 players'), el('span', '', g.length));
-  a.append(t, s); list.append(a);
+const list = document.getElementById('list'), status = document.getElementById('status'), update = document.getElementById('update');
+let t, last = ['checking'], version = '';
+const showStatus = () => { const [state, a, b] = last; status.className = state; status.textContent = typeof t[state] === 'function' ? t[state](a, b) : t[state]; };
+const length = g => getLang() === 'en' ? g.length : g.length_ru || g.length.replace(/\bmin\b/g, 'мин').replace(/\bh\b/g, 'ч').replace(/\bstory\b/g, 'истории').replace(/\bside branches\b/g, 'побочных ветвей').replace(/\bWhole flight\b/i, 'Весь полёт');
+function draw() {
+  t = applyText(TEXT); const ru = getLang() === 'ru';
+  list.replaceChildren(...GAMES.map(g => {
+    const a = el('a', 'pass'); a.href = `games/${g.id}/`; a.style.setProperty('--c', g.color);
+    if (g.cover) { const art = el('div', 'art'); art.style.backgroundImage = `url("games/${g.id}/${g.cover}")`; a.append(art); }
+    const box = el('div', 'text'); box.append(el('h2', '', ru && g.title_ru || g.title), el('p', '', ru && g.tagline_ru || g.tagline));
+    if (ru && !g.tagline_ru || ru && g.id === 'night-float') box.append(el('span', 'only', t.only));
+    const stub = el('div', 'stub'); stub.append(el('span', '', t.players[g.players]), el('span', '', length(g)));
+    a.append(box, stub); return a;
+  }));
+  document.getElementById('version').textContent = version && t.version(version);
+  showStatus();
 }
-if (!GAMES.length) list.append(el('p', '', 'The games are still being built. Run the phone check below in the meantime.'));
-const status = document.getElementById('status'), update = document.getElementById('update');
+langSwitch(draw); draw(); padMenu();
+document.getElementById('install').hidden = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
 // Two-phone games need the same version on both phones, so show a short code to compare.
-fetch('build.json').then(r => r.json()).then(b => { document.getElementById('version').textContent = `Version ${b.cache.slice(-4).toUpperCase()}. Both phones should match.`; }).catch(() => {});
+fetch('build.json').then(r => r.json()).then(b => { version = b.cache.slice(-4).toUpperCase(); draw(); }).catch(() => {});
 let applying = false;
 navigator.serviceWorker?.addEventListener('controllerchange', () => { if (applying) location.reload(); });
 offlineStatus((state, have, total, waiting) => {
@@ -53,8 +92,6 @@ offlineStatus((state, have, total, waiting) => {
     update.onclick = () => { applying = true; waiting.postMessage('update'); };
     return;
   }
-  status.className = state;
-  status.textContent = { ready: 'Ready for airplane mode', saving: `Saving ${have} of ${total}. Stay online.`,
-    failed: 'Not saved yet. Go online and reopen.', unsupported: 'This browser cannot save games.' }[state];
+  last = [state, have, total]; showStatus();
 });
 </script></body></html>
