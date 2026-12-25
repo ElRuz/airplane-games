@@ -1,5 +1,5 @@
 // CACHE and FILES are filled in by build.mjs. FILES maps each path to a hash of its contents.
-const CACHE = 'plane-games-v1e0b472636';
+const CACHE = 'plane-games-vc09e516d5f';
 const FILES = {
  "check/": "4529c0e583a03e5f",
  "common.js": "d1a8d360ae3aa83d",
@@ -80,7 +80,7 @@ const FILES = {
  "games/escape-rooms/fonts/jost-latin-600.woff2": "d0487d684596edca",
  "games/escape-rooms/fonts/yes-cyrillic.woff2": "9cffb38567d540ee",
  "games/escape-rooms/fonts/yes-latin.woff2": "593184b5936b6c88",
- "games/escape-rooms/game.js": "2f417c39a99872f5",
+ "games/escape-rooms/game.js": "d2840dc2cc237068",
  "games/escape-rooms/game.json": "cba84c11f26796a9",
  "games/escape-rooms/icons.js": "64ffa9a8b92004d2",
  "games/escape-rooms/": "36c895d340177014",
@@ -210,7 +210,7 @@ const FILES = {
  "./": "3e7dbe37e1269b4d",
  "manifest.webmanifest": "980ade8d6c0e943b",
  "offline.js": "3eaa28ea876c2efd",
- "build.json": "plane-games-v1e0b472636"
+ "build.json": "plane-games-vc09e516d5f"
 };
 const sha = async b => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 16);
 const url = f => new URL(f, self.registration.scope).href;
