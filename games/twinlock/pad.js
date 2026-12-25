@@ -22,7 +22,7 @@
   function press(b) {
     const p = play3d();
     if (b === 0) { if (p && p.pad) return p.pad.a(); const f = focus(); if (f) f.go(); }
-    if (b === 1) { if (veil()) G.act.close(); else if (!click('[data-a=back]') && G.view === 'play') { if (!click('.bk') && G.tab !== 'lock') click('.tabs [data-v=lock]'); } }
+    if (b === 1) { if (veil()) G.act.close(); else if (!click('[data-a=back]') && !(G.view === 'title' && click('[data-a=home]')) && G.view === 'play') { if (!click('.bk') && G.tab !== 'lock') click('.tabs [data-v=lock]'); } }
     if (b === 2) { if (G.view === 'play' && !veil()) G.act.help(); else if (veil()) G.act.close(); }
     if (b === 3) { const m = mainBtn(); if (m) m.click(); }
     if (b === 4 || b === 5) { if (!veil()) near('.tabs button', b === 4 ? -1 : 1); }

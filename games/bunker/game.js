@@ -58,7 +58,7 @@
   const btn = (act, label, cls, dis) => `<button class="btn ${cls || ''}" data-a="${act}" ${dis ? 'disabled' : ''}>${label}</button>`;
   const chips = list => list.map(x => `<span class="chip">${x}</span>`).join('');
   const langSwitch = () => `<span class="lang">${['en', 'ru'].map(l => `<button class="${lang === l ? 'on' : ''}" data-a="lang" data-v="${l}">${l === 'en' ? 'EN' : 'РУ'}</button>`).join('')}</span>`;
-  function setBar(html) { bar.innerHTML = `<button class="chip" data-a="menu" aria-label="${L.settings}">☰</button><span class="sp"></span>${html || (M && M.v && G ? '' : langSwitch())}`; }
+  function setBar(html) { bar.innerHTML = `<button class="chip" data-a="menu" aria-label="${L.settings}">☰</button>${G ? '' : `<button class="chip" data-a="games">‹ ${L.games}</button>`}<span class="sp"></span>${html || (M && M.v && G ? '' : langSwitch())}`; }
   function needsRow() { return `<div class="needs">${S.needs.map((f, i) => { const d = i < G.sent.length, ok = d && G.sent[i] != null && E.fits(S.strangers[G.sent[i]], f); return `<span class="${d ? 'done ' + (ok ? 'ok' : 'bad') : ''}">${A.icon(f)}</span>`; }).join('')}</div>`; }
   const tell = t => `<p class="do">${t}</p>`, extra = t => `<p class="t line">${t}</p>`, topPad = 'style="padding-top:calc(env(safe-area-inset-top) + 44px)"';
   function wishBox(who, fresh) { const w = E.wish(S, G.log, who); if (w == null) return ''; return `<div class="wish"><b>${(fresh ? L.wishNew : L.wish) + S.pay.wish})${E.wishDone(S, G.log, who) ? L.wishDone : ''}</b><br>${W.WISHES[who][w]}</div>`; }
@@ -200,7 +200,7 @@
   function step(list, d) { if (!list.length) return; const i = list.indexOf(current()); mark(list[(i + d + list.length) % list.length]); Sound.play('key'); }
   function tapOf(...names) { for (const n of names) { const b = spots().find(x => x.dataset.a === n); if (b) { b.click(); return true; } } return false; }
   const PRESS = {
-    0() { const c = current(); if (c) c.click(); else refocus(); }, 1() { if (!over.hidden) return tapOf('close'); if (['kpad', 'vcode'].includes(G && G.phase) && ui.t) return D.key('b'); if (G && G.phase === 'vforge' && ui.edit) return D.edit(ui.edit); tapOf('unlet', 'unwho', 'vfix1', 'home', 'tofinal', 'torule', 'peek', 'wrong'); },
+    0() { const c = current(); if (c) c.click(); else refocus(); }, 1() { if (!over.hidden) return tapOf('close'); if (['kpad', 'vcode'].includes(G && G.phase) && ui.t) return D.key('b'); if (G && G.phase === 'vforge' && ui.edit) return D.edit(ui.edit); tapOf('unlet', 'unwho', 'vfix1', 'home', 'tofinal', 'torule', 'peek', 'wrong', 'games'); },
     2() { step(spots().filter(b => ['check', 'edit', 'set', 'fchk', 'fin'].includes(b.dataset.a)), 1); }, 3() { if (!tapOf('press')) tapOf('help'); }, 4() { step(spots(), -1); }, 5() { step(spots(), 1); }, 6() { tapOf('refuse', 'vout'); }, 7() { tapOf('admit', 'vin'); },
     8() { over.hidden ? help() : tapOf('close'); }, 9() { over.hidden ? menu() : tapOf('close'); }, 12() { move(0, -1); }, 13() { move(0, 1); }, 14() { move(-1, 0); }, 15() { move(1, 0); }
   };

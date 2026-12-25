@@ -49,3 +49,14 @@ function padMenu() {
   requestAnimationFrame(tick);
   addEventListener('pointerdown', () => document.body.classList.remove('pad'));
 }
+
+// An iPhone sends a controller only to a Home Screen app that has been tapped once since it was opened
+// (Apple's WebKit code: UIGamepadProviderIOS.mm needs the page to be the "first responder"). Say so until a controller answers.
+function padHint(texts) {
+  const box = document.getElementById('padhint'); if (!box) return;
+  let seen = false, tapped = false; try { tapped = sessionStorage.getItem('plane-games-tapped') === '1'; } catch (e) { /* asks for one more tap */ }
+  const draw = () => { const t = texts[getLang()]; box.textContent = seen ? t.padOk : tapped ? t.padPress : t.padTap; box.className = seen ? 'ok' : ''; };
+  addEventListener('click', e => { if (!e.isTrusted || tapped) return; tapped = true; try { sessionStorage.setItem('plane-games-tapped', '1'); } catch (x) { /* fine */ } draw(); });
+  setInterval(() => { const now = [...(navigator.getGamepads?.() || [])].some(p => p && p.connected); if (now !== seen) { seen = now; draw(); } }, 300);
+  draw(); return draw;
+}

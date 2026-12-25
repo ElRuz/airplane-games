@@ -17,7 +17,7 @@ const UI = {
   hide() { if (R3.evo) R3.evoEnd(G); this.el.className = ''; this.el.innerHTML = ''; this.screen = null; G.paused = false; Input.resetAll(); Input.clearEdges(); },
   on(sel, fn) { this.el.querySelectorAll(sel).forEach(b => b.addEventListener('click', () => { Snd.init(); Snd.play('ui'); fn(b); })); },
   focusPad(i) { const b = [...this.el.querySelectorAll('button:not([disabled])')]; if (!b.length) return; this.padI = (i + b.length) % b.length; b.forEach((x, k) => x.classList.toggle('sel', k === this.padI)); b[this.padI].scrollIntoView({ block: 'nearest' }); },
-  pad() { if (G.mini) return PadGuide.menu(null); const b = this.screen !== 'title' && this.el.querySelector('[data-back]'), back = b ? () => b.click() : null; PadGuide.menu(this.el, { cls: 'sel', id: this.screen, back, menu: back }); },
+  pad() { if (G.mini) return PadGuide.menu(null); const b = this.el.querySelector('[data-back]'), back = b ? () => b.click() : null; PadGuide.menu(this.el, { cls: 'sel', id: this.screen, back, menu: this.screen === 'title' ? null : back }); },
   // ---- home
   title() {
     G.mode = 'title'; G.w = null; G.p = null; G.S = null; const s = G.story, has = s && s.pos; Snd.era = s ? s.era : 1;

@@ -114,7 +114,7 @@ Lang.add({"Cross":"Крестик",
 "Good to know":"Полезно знать",
 "Pair at home and charge the controller before you leave.":"Подключи и заряди геймпад дома, до вылета.",
 "In a game, leave the PS button alone. The iPhone may use it for itself.":"В игре не трогай кнопку PS. iPhone может забрать её себе.",
-"Not reacting? Press any button once more. The game only sees a controller after a press.":"Не реагирует? Нажми любую кнопку ещё раз. Игра видит геймпад только после нажатия.",
+"Not reacting? Tap the screen once, then press any button.":"Не реагирует? Коснись экрана один раз, потом нажми любую кнопку.",
 "To use it with your PS5 again, plug it into the console with a USB cable and press PS.":"Чтобы снова играть на PS5, подключи геймпад к консоли по USB и нажми PS.",
 "Controller":"Геймпад",
 "PS5 controller":"Геймпад PS5",
@@ -2144,7 +2144,7 @@ const PadGuide = (() => {
   const CONNECT = ['Connect', [
     { h: 'First time', steps: ['Turn the controller off: hold the PS button until its lights go out.', 'Hold [CR] Create and the PS button together until the light bar flashes. Create is the small button left of the touchpad.', 'On the iPhone, open Settings, then Bluetooth. Tap DualSense Wireless Controller.', 'Come back to the game and press any button.'] },
     { h: 'On the plane', steps: ['Turn on airplane mode.', 'If Bluetooth went off, turn it on again in Settings.', 'Press the PS button once to wake the controller.'] },
-    { h: 'Good to know', p: ['Pair at home and charge the controller before you leave.', 'In a game, leave the PS button alone. The iPhone may use it for itself.', 'Not reacting? Press any button once more. The game only sees a controller after a press.', 'To use it with your PS5 again, plug it into the console with a USB cable and press PS.'] }]];
+    { h: 'Good to know', p: ['Pair at home and charge the controller before you leave.', 'In a game, leave the PS button alone. The iPhone may use it for itself.', 'Not reacting? Tap the screen once, then press any button.', 'To use it with your PS5 again, plug it into the console with a USB cable and press PS.'] }]];
   const CSS = `.pg{position:absolute;inset:0;z-index:80;display:flex;flex-direction:column;background:var(--pgbg);color:var(--pgink);font:500 16px/1.3 var(--pgfont);text-align:left;touch-action:none;-webkit-user-select:none;user-select:none;padding:var(--pgi)}.pg *{box-sizing:border-box;touch-action:none}
 .pg button{all:unset;box-sizing:border-box;cursor:pointer;touch-action:none}.pgtop{display:flex;align-items:center;gap:10px;padding:6px 0 8px;flex:none}.pgtop h2{all:unset;flex:1;font:700 26px/1 var(--pghead);white-space:nowrap}.pg .pgx{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:22px;background:var(--pgcard);font-weight:700}
 .pgtabs{display:flex;gap:4px;align-items:center;flex:none;margin-bottom:10px}.pg .pgtabs button{flex:1;min-height:44px;display:flex;align-items:center;justify-content:center;text-align:center;border-radius:10px;background:var(--pgcard);font-weight:700;font-size:15px;line-height:1.05;padding:0 6px}.pg .pgtabs button.on{background:var(--pgink);color:var(--pgbg)}
@@ -2490,7 +2490,7 @@ function pads() {
   const now = [b(0) || b(12) || y < -.6, b(1) || b(13) || y > .6, b(2) || b(5) || b(7) || b(15) || x > .7, b(9), b(12) || b(14) || y < -.6 || x < -.6, b(13) || b(15) || y > .6 || x > .6, b(0), b(1), b(3) || b(4) || b(6) || b(14) || x < -.7, b(8)]; if (now.some(Boolean)) byPad = true;
   const hit = i => now[i] && !was[i]; if (hit(9)) { was = now; pause(); if (mode !== 'play') PadGuide.open(); return; }
   if (m === 'play') { if (hit(3)) pause(); else { if (hit(0)) press('u'); if (hit(1)) press('d'); if (hit(2)) press('r'); if (hit(8)) press('l'); } }
-  else PadGuide.menu(document.querySelector(`.scr[data-s="${m}"]`), { cls: 'focus', id: m, first: '.main', back: m === 'pause' ? () => act('resume', {}) : m === 'menu' || m === 'duel' ? null : () => act('home', {}), menu: m === 'pause' ? () => act('resume', {}) : null });
+  else PadGuide.menu(document.querySelector(`.scr[data-s="${m}"]`), { cls: 'focus', id: m, first: '.main', back: m === 'pause' ? () => act('resume', {}) : m === 'menu' ? () => act('all', {}) : m === 'duel' ? null : () => act('home', {}), menu: m === 'pause' ? () => act('resume', {}) : null });
   if (m === 'play') PadGuide.menu(null); was = now;
 }
 addEventListener('gamepaddisconnected', () => { padI = -1; pause(); });

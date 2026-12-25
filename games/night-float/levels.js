@@ -7,7 +7,7 @@ const nvStop=()=>{clearInterval(nvT);nvT=0};
 const nvBar=(a,n,t)=>`<div class="rank"><b>${t}</b><span>${a} of ${n}</span><i><u style="width:${100*a/n}%"></u></i></div>`;
 const nvTile=(a,t,s,x='')=>btn(a,`<b>${t}</b><small>${s}</small>`,'tile',x);
 // ---------- level choice and home
-function nvLevels(){show('page');$('#page').innerHTML=`${P.level==null?'<h2 class="big">Who is playing?</h2><p>Pick your level. You can change it at any time, and nothing you have done is lost.</p>':back('Your level')+'<p>Change it at any time. Every level keeps its own progress.</p>'}${NVL.map(([n,d],i)=>!NVREADY[i]?'':btn('nvset',`<b>${n}</b><small>${d}</small>${P.level===i?'<em>Your level now</em>':''}`,'row lvl',`data-l="${i}"`)).join('')}`}
+function nvLevels(){show('page');$('#page').innerHTML=`${P.level==null?'<h2 class="big">Who is playing?</h2><p>Pick your level. You can change it at any time, and nothing you have done is lost.</p>':back('Your level')+'<p>Change it at any time. Every level keeps its own progress.</p>'}${NVL.map(([n,d],i)=>!NVREADY[i]?'':btn('nvset',`<b>${n}</b><small>${d}</small>${P.level===i?'<em>Your level now</em>':''}`,'row lvl',`data-l="${i}"`)).join('')}${P.level==null&&location.pathname.includes('/games/')?`<div class="links">${btn('menu','All games','lk','style="color:#1c3a52;text-decoration:underline"')}</div>`:''}`}
 function nvHome(){const d=due().length,L=P.level,done=nvLes(),nx=LESSONS.find(l=>!nvP().l[l.id]),sp=SHIFTS.flatMap(s=>s[1]).find(id=>!P.cases[id]),at=nvP().at&&LESSONS.find(l=>l.id==nvP().at.id);
   const open=S?btn('resume',`Continue: ${esc(S.name)}<small>${S.beds.length>1?S.beds.filter(b=>b.ph!='done').length+' patients still to finish':'Your patient is waiting'}</small>`,'main'):'';
   let card,main,tiles;

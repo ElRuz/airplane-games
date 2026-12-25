@@ -39,7 +39,7 @@ function hotel() {
 }
 function home() {
   clear(); cur = null; W3.pause = true; const i = MAIN.findIndex((r, i) => isOpen(i) && !(sv.rooms[r.id] || {}).done), any = locksOpen() > 0, L = layer('full home', '', {
-    lang: v => { setLang(+v); draw(); }, go: () => room(MAIN[i < 0 ? 0 : i].id), duel, vault, album, set: settings, games: () => { save(); location.href = '../../index.html'; }, back: null });
+    lang: v => { setLang(+v); draw(); }, go: () => room(MAIN[i < 0 ? 0 : i].id), duel, vault, album, set: settings, games: () => { save(); location.href = '../../index.html'; }, back: () => { save(); location.href = '../../index.html'; } });
   const draw = () => { L.e.innerHTML = `<div class="tb"><button class="ic" data-a="games" aria-label="${t('games')}">${I('back')}</button>${langSeg()}<button class="ic" data-a="set" aria-label="${t('set')}">${I('gear')}</button></div><h1>${t('title')}</h1><div class="sub">${locksOpen()} / ${MAIN.length * 5} ${t('opened100')} · ${mothN()} ${I('butterfly')}</div>${hotel()}<button class="go" data-a="go">${any ? t('cont') : t('play')}${i >= 0 ? ': ' + tr(MAIN[i].name) : ''}</button><div class="g2" style="grid-template-columns:repeat(4,minmax(0,1fr))">${typeof duoMenu === 'function' ? `<button data-a="duo">${tr(['Two phones', 'Два телефона'])}</button>` : ''}<button data-a="duel">${t('duel')}</button><button data-a="vault">${tr(['Vault', 'Загадки'])}</button><button data-a="album">${t('album')}</button></div>`;
     L.e.querySelector('.hotel').onclick = e => { const w = e.target.closest('[data-t]'); if (w) { SND.boot(); SND.play('click'); roomCard(+w.dataset.t); } }; }; if (typeof duoMenu === 'function') L.on.duo = duoMenu; draw(); L.draw = draw;
 }

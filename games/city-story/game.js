@@ -18,7 +18,7 @@ const stats = () => `<div class="st"><span>${svgI('star')}${G.sparks}</span><spa
 function title() {
   closeAll(); showMap(Math.min(G.ch, 8)); const begun = G.place || Object.keys(G.done).length; const l = layer(`<div class="bar"><button class="ic" data-a="out" aria-label="${L('All games', 'Все игры')}">${gl('back')}</button>${langBtn()}</div><header><h1>${L('The City That Forgot', 'Город, который забыл')}</h1><p>${L('A story in eight lamps', 'История о восьми фонарях')}</p></header>
   <button class="btn main" data-a="go">${begun ? L('Continue', 'Продолжить') + `<small>· ${T(CH[Math.min(G.ch, MADE)].n)}</small>` : L('Begin the story', 'Начать историю')}</button><div class="row"><button class="btn" data-a="two">${L('Two players', 'Вдвоём')}</button><button class="btn" data-a="box">${L('Puzzle box', 'Шкатулка')}</button></div><div class="row"><button class="btn" data-a="wear">${L('Wardrobe', 'Гардероб')}</button><button class="btn" data-a="set">${L('Settings', 'Настройки')}</button></div>`,
-    { out() { save(); location.href = '../../index.html'; }, lang(v) { setLang(v); title(); }, go() { l.close(); resume(); }, two: twoMenu, box: boxMenu, wear: wardrobe, set: settings }, { id: 'title', cls: 'scr', solid: false });
+    { out() { save(); location.href = '../../index.html'; }, lang(v) { setLang(v); title(); }, go() { l.close(); resume(); }, two: twoMenu, box: boxMenu, wear: wardrobe, set: settings }, { id: 'title', cls: 'scr', solid: false, back() { save(); location.href = '../../index.html'; } });
 }
 function resume() { if (G.place && PLACE[G.place]) enter(G.place, G.pos); else if (!Object.keys(G.done).length && !G.place) startChapter(1); else map(); }
 /* ---------- story pages ---------- */

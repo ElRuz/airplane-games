@@ -14,7 +14,7 @@ function pdMove(dx,dy){const l=pdKeep();if(!pdE)return;
   const box=pdBox();if(dy&&box&&(!b||bs>box.clientHeight*.7)){const t=box.scrollTop;box.scrollTop+=dy*box.clientHeight*.4;if(Math.abs(box.scrollTop-t)>2&&(!b||(pdMid(b)[1]-innerHeight)*dy>0||pdMid(b)[1]<0))return}
   if(b)pdSet(b)}
 function pdTap(e){if(e.classList.contains('cprp')||e.dataset.l2||e.id=='l2b')e.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true}));else if(e.tagName=='INPUT')e.focus();else e.click()}
-function pdBack(){if(pdTop()){const b=$('#modal [data-a=close],#modal [data-a=close2]');b&&b.click();return}const b=pdList().find(e=>e.classList.contains('chip'));b&&b.click()}
+function pdBack(){if(pdTop()){const b=$('#modal [data-a=close],#modal [data-a=close2]');b&&b.click();return}const l=pdList(),b=l.find(e=>e.classList.contains('chip'))||l.find(e=>e.dataset.a=='menu');b&&b.click()}
 function pdBtn(i){if(i==0){pdKeep();pdE&&pdTap(pdE)}else if(i==1)pdBack();
   else if(i==2){const b=!pdTop()&&$('#sheet [data-a=nvhelp],#sheet [data-a=hx]');b&&view=='bay'&&b.click()}
   else if(i==3){const m=pdList().filter(e=>e.classList.contains('main'));m.length==1&&pdTap(m[0])}
