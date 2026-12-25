@@ -67,3 +67,8 @@ html[lang=ru]{--serif:Georgia,"Times New Roman","DejaVu Serif",serif}html[lang=r
 .plan{padding-left:20px;margin:8px 0 0}.plan li{margin:7px 0}.plan .ok{opacity:.55}
 .place.best{box-shadow:inset 0 0 0 2px var(--gold)}.place em{font-style:normal;font-size:14px;color:#241503;background:var(--gold);border-radius:99px;padding:2px 10px;margin-left:6px;white-space:nowrap}
 .mbox{position:relative;width:100%;max-width:372px;margin:0 auto}#cur{display:none}.onlypad{display:none}
+#leg,#ret{display:none;position:fixed;pointer-events:none;z-index:8}.pad #leg{display:flex;left:0;right:0;bottom:calc(var(--sab)*.5 + 3px);justify-content:center;gap:16px;font-size:14px;color:var(--dim)}#leg b{color:var(--gold)}
+.pad .scr{padding-bottom:calc(var(--sab) + 32px)}.pad #sheet>div{padding-bottom:calc(var(--sab) + 36px)}.pad .cap{margin-bottom:calc(-32px - var(--sab));padding-bottom:calc(var(--sab) + 38px)}
+.pad .foc{outline:3px solid #fff4d6;outline-offset:2px;z-index:2}.pad .nopad{display:none}.pad .onlypad{display:inline}
+.aim #ret{display:block;left:50%;top:50%;width:34px;height:34px;margin:-17px;border-radius:50%;border:2.5px solid #fff4d6cc;box-shadow:0 0 12px #000a,inset 0 0 6px #0008}
+#cur{position:absolute;width:30px;height:30px;margin:-15px;border-radius:50%;border:3px solid #fff4d6;box-shadow:0 0 8px #000;pointer-events:none}

@@ -1,5 +1,5 @@
 // CACHE and FILES are filled in by build.mjs. FILES maps each path to a hash of its contents.
-const CACHE = 'plane-games-v0f20e72b27';
+const CACHE = 'plane-games-ve1b2b69cf9';
 const FILES = {
  "check/": "4529c0e583a03e5f",
  "common.js": "d1a8d360ae3aa83d",
@@ -145,15 +145,16 @@ const FILES = {
  "games/oathbound/cover.jpg": "4264f35b932245ae",
  "games/oathbound/engine.js": "380410716f4adafe",
  "games/oathbound/engine1.js": "6b10607e260b25c6",
- "games/oathbound/game.js": "bd9093c566349f2f",
+ "games/oathbound/game.js": "ffab3d35a81f5422",
  "games/oathbound/game.json": "6b2158fe885e6551",
- "games/oathbound/": "6bd432759ae45d99",
+ "games/oathbound/": "008420608aa8e126",
  "games/oathbound/lib/three-LICENSE.txt": "bfe119ea4fd413f5",
  "games/oathbound/lib/three.min.js": "7175e388a30c1ad6",
- "games/oathbound/minis.js": "3bc67e0abf846ef7",
+ "games/oathbound/minis.js": "a7b1533ad3cfee12",
+ "games/oathbound/pad.js": "3e4f08fa530f8a53",
  "games/oathbound/portraits.js": "3f8be247d27b504b",
- "games/oathbound/scene3d.js": "be6a72fbbe4e1ae8",
- "games/oathbound/style.css": "825f83221e0c3f5c",
+ "games/oathbound/scene3d.js": "3edcc37634665253",
+ "games/oathbound/style.css": "e9929055e98151b3",
  "games/oathbound/tales.js": "5b8e5ed2816db8d6",
  "games/oathbound/tales_ru.js": "deb63985fcb43c11",
  "games/shadow-courier/cover.jpg": "371fb769d3e71fca",
@@ -200,7 +201,7 @@ const FILES = {
  "./": "d47aaaea44ded037",
  "manifest.webmanifest": "980ade8d6c0e943b",
  "offline.js": "3eaa28ea876c2efd",
- "build.json": "plane-games-v0f20e72b27"
+ "build.json": "plane-games-ve1b2b69cf9"
 };
 const sha = async b => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 16);
 const url = f => new URL(f, self.registration.scope).href;
