@@ -1,5 +1,5 @@
 // CACHE and FILES are filled in by build.mjs. FILES maps each path to a hash of its contents.
-const CACHE = 'plane-games-v8bb4d9b310';
+const CACHE = 'plane-games-v75fbc8f5aa';
 const FILES = {
  "check/": "4529c0e583a03e5f",
  "common.js": "d1a8d360ae3aa83d",
@@ -43,6 +43,28 @@ const FILES = {
  "games/elemental-duel/cover.jpg": "0c9c49e8c03f09c9",
  "games/elemental-duel/game.json": "b36e1e08c93aa4d2",
  "games/elemental-duel/": "93f26418f50c4479",
+ "games/escape-rooms/cover.jpg": "967df6f036da2a68",
+ "games/escape-rooms/fonts/jost-cyrillic-400.woff2": "9e5bf9b5addbb3f3",
+ "games/escape-rooms/fonts/jost-cyrillic-600.woff2": "ba85e3fea8dfba2b",
+ "games/escape-rooms/fonts/jost-latin-400.woff2": "f94cffda16515fbb",
+ "games/escape-rooms/fonts/jost-latin-600.woff2": "d0487d684596edca",
+ "games/escape-rooms/fonts/yes-cyrillic.woff2": "9cffb38567d540ee",
+ "games/escape-rooms/fonts/yes-latin.woff2": "593184b5936b6c88",
+ "games/escape-rooms/game.js": "a773343f1425dc81",
+ "games/escape-rooms/game.json": "cba84c11f26796a9",
+ "games/escape-rooms/icons.js": "64ffa9a8b92004d2",
+ "games/escape-rooms/": "7c96804ef98d0ad5",
+ "games/escape-rooms/kinds1.js": "c0155ee0ab6b591b",
+ "games/escape-rooms/kinds2.js": "2cd294e29a03a568",
+ "games/escape-rooms/kit3d.js": "7527e0e7bfdb886e",
+ "games/escape-rooms/lib/three-LICENSE.txt": "bfe119ea4fd413f5",
+ "games/escape-rooms/lib/three.min.js": "7175e388a30c1ad6",
+ "games/escape-rooms/play.js": "2f05fe901b31bbd8",
+ "games/escape-rooms/rooms1.js": "bbbb4ccd772a4506",
+ "games/escape-rooms/rooms2.js": "51a2e50190c32b26",
+ "games/escape-rooms/sound.js": "b840146b61a54f9b",
+ "games/escape-rooms/style.css": "e3aa7dd31bda7851",
+ "games/escape-rooms/util.js": "dbec15f28d6cbf9a",
  "games/first-spark/body.js": "b90d1c7e8523f2a6",
  "games/first-spark/c3.js": "4b9aeee9e41fa634",
  "games/first-spark/core.js": "0135b7ef9116a13a",
@@ -139,10 +161,10 @@ const FILES = {
  "games/twinlock/story.js": "69eded15b9bdcf7b",
  "games/twinlock/style.css": "42b0bc8563e32fc4",
  "icon.png": "ed3491eb9d0fac0a",
- "./": "4c86cdb66cd0dc90",
+ "./": "bc3309a1d51415cb",
  "manifest.webmanifest": "980ade8d6c0e943b",
  "offline.js": "3eaa28ea876c2efd",
- "build.json": "plane-games-v8bb4d9b310"
+ "build.json": "plane-games-v75fbc8f5aa"
 };
 const sha = async b => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 16);
 const url = f => new URL(f, self.registration.scope).href;
