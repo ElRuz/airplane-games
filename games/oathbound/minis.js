@@ -10,10 +10,11 @@ const TYPES={
  tune:{t:'Drag until the two waves become one, then hold.',s:1},
  pulse:{t:'Tap when the ring touches the circle.',s:1},
  thread:{t:'Join the stars in order with one finger.',s:1},
- swap:{t:'The picture is in pieces. Tap two pieces to swap them. Gold edges are right.',s:0},
+ swap:{t:'The picture is in pieces. Tap two pieces to swap them. A gold edge means it is in the right place.',s:0},
  dial:{t:'Turn the lock slowly. It glows when a pin is near. Stop there.',s:0},
  echo:{t:'Watch the bells light up, then tap them in the same order.',s:1},
  follow:{t:'Keep your finger on the wandering light.',s:1}};
+const TIP_RU={"rub": "Сотри грязь пальцем.", "rings": "Поверни каждое кольцо, чтобы картинка сошлась.", "lens": "Води лупой в темноте и осмотри всё.", "tune": "Веди пальцем, пока две волны не совпадут. Потом подержи.", "pulse": "Коснись, когда кольцо дойдёт до круга.", "thread": "Соедини звёзды по порядку одним пальцем.", "swap": "Коснись двух кусочков, чтобы поменять их местами. Золотая рамка значит: место верное.", "dial": "Медленно крути замок. Он светится рядом с нужным местом. Остановись там.", "echo": "Смотри, в каком порядке загораются колокола. Потом повтори.", "follow": "Держи палец на блуждающем огоньке."};const isRu=()=>document.documentElement.lang==='ru';
 async function run(cv,type,svg,seed,onProg,onDone){
  stop();const dpr=Math.min(2,devicePixelRatio||1);cv.width=cv.height=N*dpr;const g=cv.getContext('2d');g.scale(dpr,dpr);const r=OB.rng(seed);const im=await load(svg);if(!im||!cv.isConnected&&cv.parentNode===null){}
  let done=false,p=null,prog=0;const set=k=>{k=Math.min(1,k);if(k!==prog){prog=k;onProg(k)}if(k>=1&&!done){done=true;setTimeout(onDone,450)}};
@@ -46,7 +47,7 @@ async function run(cv,type,svg,seed,onProg,onDone){
  else if(type==='echo'){const col=['#e06a7c','#8fb0ff','#e9c777','#7fd6a0'],P=[[-1,-1],[1,-1],[-1,1],[1,1]].map(v=>({x:N/2+v[0]*82,y:N/2+v[1]*82}));const seq=[];while(seq.length<5){const x=Math.floor(r()*4);if(x!==seq[seq.length-1])seq.push(x)}let len=3,i=0,st=0,mode='show',lit=-1,le=0;cv._seq=()=>mode==='tap'?seq[i]:-1;
   H={down:q=>{if(done||mode!=='tap')return;const x=P.findIndex(b=>Math.hypot(b.x-q.x,b.y-q.y)<66);if(x<0)return;lit=x;le=performance.now()+220;if(x===seq[i]){window.SND&&SND('tick');i++;if(i===len){set((len-2)/3);len++;i=0;if(len<=5){mode='wait';st=performance.now()+650}}}else{window.SND&&SND('bad');mode='wait';st=performance.now()+800;i=0}}};
   draw=()=>{if(done){bg();pic();return}const now=performance.now();g.fillStyle='#0e0a20';g.fillRect(0,0,N,N);g.globalAlpha=(len-3)*.2;pic();g.globalAlpha=1;if(!st)st=now+400;if(mode==='wait'&&now>st){mode='show';st=now}let on=now<le?lit:-1;if(mode==='show'&&now>st){const e=(now-st)/560,q=Math.floor(e);if(q>=len){mode='tap';i=0}else if(e-q<.68)on=seq[q]}
-   P.forEach((b,x)=>{const o=on===x;g.globalAlpha=o?1:.42;g.fillStyle=col[x];g.save();g.translate(b.x,b.y);const s=o?1.14:1;g.scale(s,s);g.beginPath();g.moveTo(-52,40);g.quadraticCurveTo(-34,22,-32,-12);g.quadraticCurveTo(-28,-50,0,-52);g.quadraticCurveTo(28,-50,32,-12);g.quadraticCurveTo(34,22,52,40);g.closePath();g.fill();g.beginPath();g.arc(0,48,10,0,7);g.fill();g.restore();g.globalAlpha=1});g.fillStyle='#fff4d6';g.font='18px Georgia';g.textAlign='center';g.textBaseline='middle';g.fillText(mode==='tap'?'Your turn':'Watch',N/2,N/2)}}
+   P.forEach((b,x)=>{const o=on===x;g.globalAlpha=o?1:.42;g.fillStyle=col[x];g.save();g.translate(b.x,b.y);const s=o?1.14:1;g.scale(s,s);g.beginPath();g.moveTo(-52,40);g.quadraticCurveTo(-34,22,-32,-12);g.quadraticCurveTo(-28,-50,0,-52);g.quadraticCurveTo(28,-50,32,-12);g.quadraticCurveTo(34,22,52,40);g.closePath();g.fill();g.beginPath();g.arc(0,48,10,0,7);g.fill();g.restore();g.globalAlpha=1});g.fillStyle='#fff4d6';g.font='18px Georgia';g.textAlign='center';g.textBaseline='middle';g.fillText(mode==='tap'?(isRu()?'Повтори':'Your turn'):(isRu()?'Смотри':'Watch'),N/2,N/2)}}
  else if(type==='follow'){let a=0,lt=0;const f=[.9+r()*.35,1.25+r()*.4,r()*6,r()*6];const L={x:N/2,y:N/2};cv._light=()=>L;let started=false,clk=0;
   draw=t=>{const dt=Math.min(.05,t-lt);lt=t;if(done){bg();pic();return}if(started)clk+=dt;L.x=N/2+Math.sin(clk*f[0]+f[2])*118;L.y=N/2+Math.sin(clk*f[1]+f[3])*118;const on=p&&Math.hypot(p.x-L.x,p.y-L.y)<58;if(on)started=true;a=on?a+dt:Math.max(0,a-dt*.35);set(a/4.5);g.fillStyle='#0b0716';g.fillRect(0,0,N,N);g.globalAlpha=Math.min(1,a/4.5)*.55;pic();g.globalAlpha=1;const R=on?64:46+Math.sin(t*4)*5,h=g.createRadialGradient(L.x,L.y,3,L.x,L.y,R);h.addColorStop(0,'#fff');h.addColorStop(.25,on?'#ffe39a':'#bfe0ff');h.addColorStop(1,'rgba(120,170,255,0)');g.fillStyle=h;g.beginPath();g.arc(L.x,L.y,R,0,7);g.fill();if(!started){g.strokeStyle=RUNE;g.lineWidth=3;g.beginPath();g.arc(L.x,L.y,60,0,7);g.stroke()}}}
  else{const n=6,P=[];for(let i=0;i<n;i++){const a=i/n*6.28*2.0+r()*.5,d=60+((i*67)%90)+r()*12;P.push({x:N/2+Math.cos(a)*d*1.0,y:N/2+Math.sin(a)*d})}for(let k=0;k<60;k++)for(const a of P)for(const b of P)if(a!==b){const dx=a.x-b.x,dy=a.y-b.y,d=Math.hypot(dx,dy)||1;if(d<82){a.x+=dx/d*3;a.y+=dy/d*3;b.x-=dx/d*3;b.y-=dy/d*3}for(const z of[a,b]){z.x=Math.max(38,Math.min(N-38,z.x));z.y=Math.max(38,Math.min(N-38,z.y))}}let k=0;const chk=q=>{if(k<n&&Math.hypot(q.x-P[k].x,q.y-P[k].y)<32){k++;window.SND&&SND('tick');set(k/n)}};H={down:chk,move:chk};
@@ -54,5 +55,5 @@ async function run(cv,type,svg,seed,onProg,onDone){
  const t0=performance.now();(function loop(){if(!cv.isConnected)return;draw((performance.now()-t0)/1000);raf=requestAnimationFrame(loop)})();
  cv._auto=()=>{done=true;onProg(1);onDone()}}
 function stop(){cancelAnimationFrame(raf)}
-window.MINI={TYPES,run,stop};
+window.MINI={TYPES,tip:(t,r)=>r?TIP_RU[t]:TYPES[t].t,run,stop};
 })();

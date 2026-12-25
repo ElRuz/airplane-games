@@ -11,7 +11,7 @@ window.TALE=[
  {n:'The Moon Quay',shell:'harbour',props:['boat','crates','lampost','barrels','urns'],l:'A boat is tied with a landsman\u2019s knot.'}],
  witnesses:[
  {n:'Halden\u2019s Ghost',dead:1,shell:'stone',props:['bell','candelabra'],l:'I heard the water before I saw the hand. Listen, and I will give you what I have left.'},
- {n:'The Tide Priestess',shell:'temple',props:['altar','statue'],l:'I count the guests at every bell. It is a habit, not a suspicion.'},
+ {n:'The Tide Priestess',shell:'temple',props:['altar','statue'],l:'I count the guests every hour. It is a habit, not a suspicion.'},
  {n:'The Drowned Sailor',dead:1,shell:'harbour',props:['boat','lampost'],l:'We who drowned watch the quay. The living never look down.'},
  {n:'The Cook',shell:'wood',props:['table','shelf'],l:'Everyone walks through my kitchen as if I were a chair.'},
  {n:'The First Keeper',dead:1,shell:'crypt',props:['tomb','candles'],l:'I have lain here three hundred years. Tonight someone stepped on my name.'},
@@ -50,7 +50,7 @@ window.TALE=[
  witnesses:[
  {n:'Ilex\u2019s Ghost',dead:1,shell:'wood',props:['clock','table'],l:'Forgive me, I am out of order. I remember the end before the beginning.'},
  {n:'The Apprentice',shell:'forge',props:['anvil','forge'],l:'He told me to write down who came, and when. He was strict about when.'},
- {n:'The Monk of Hours',shell:'temple',props:['mirror','candelabra'],l:'I pray at every bell. My eyes are not always closed.'},
+ {n:'The Monk of Hours',shell:'temple',props:['mirror','candelabra'],l:'I pray every hour. My eyes are not always closed.'},
  {n:'The First Customer',dead:1,shell:'crypt',props:['tomb','candles'],l:'I bought an hour with my wife. It was worth the price. Ask your question.'},
  {n:'The Chimney Sweep',shell:'roof',props:['lampost','statue'],l:'From the roof all of you look like hats.'},
  {n:'The Drowned Twin',dead:1,shell:'harbour',props:['boat','barrels'],l:'He tried to win back the hour I fell in. He was always one minute late.'}],

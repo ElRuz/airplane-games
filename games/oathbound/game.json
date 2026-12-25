@@ -6,5 +6,7 @@
  "color": "#5b4a86",
  "order": 9,
  "ready": true,
- "cover": "cover.jpg"
+ "cover": "cover.jpg",
+ "title_ru": "Клятва",
+ "tagline_ru": "Два детектива, одна тайная клятва"
 }

@@ -1,5 +1,5 @@
 // CACHE and FILES are filled in by build.mjs. FILES maps each path to a hash of its contents.
-const CACHE = 'plane-games-vb38ea2f922';
+const CACHE = 'plane-games-v87994a1363';
 const FILES = {
  "check/": "4529c0e583a03e5f",
  "common.js": "d1a8d360ae3aa83d",
@@ -139,16 +139,17 @@ const FILES = {
  "games/oathbound/cover.jpg": "4264f35b932245ae",
  "games/oathbound/engine.js": "380410716f4adafe",
  "games/oathbound/engine1.js": "6b10607e260b25c6",
- "games/oathbound/game.js": "847f8e0b9565473d",
- "games/oathbound/game.json": "cc42bbca37de9491",
- "games/oathbound/": "0e3b3d1d501af365",
+ "games/oathbound/game.js": "bd9093c566349f2f",
+ "games/oathbound/game.json": "6b2158fe885e6551",
+ "games/oathbound/": "6bd432759ae45d99",
  "games/oathbound/lib/three-LICENSE.txt": "bfe119ea4fd413f5",
  "games/oathbound/lib/three.min.js": "7175e388a30c1ad6",
- "games/oathbound/minis.js": "ec0188a7875bfb4b",
+ "games/oathbound/minis.js": "3bc67e0abf846ef7",
  "games/oathbound/portraits.js": "3f8be247d27b504b",
  "games/oathbound/scene3d.js": "be6a72fbbe4e1ae8",
- "games/oathbound/style.css": "72fda90a3264d079",
- "games/oathbound/tales.js": "6993dd668b3cf37b",
+ "games/oathbound/style.css": "825f83221e0c3f5c",
+ "games/oathbound/tales.js": "5b8e5ed2816db8d6",
+ "games/oathbound/tales_ru.js": "deb63985fcb43c11",
  "games/shadow-courier/cover.jpg": "371fb769d3e71fca",
  "games/shadow-courier/game.json": "4cb328b7a2b8effc",
  "games/shadow-courier/": "88220cfd47e0a963",
@@ -190,10 +191,10 @@ const FILES = {
  "games/twinlock/story.js": "69eded15b9bdcf7b",
  "games/twinlock/style.css": "42b0bc8563e32fc4",
  "icon.png": "ed3491eb9d0fac0a",
- "./": "72e8d7229ec053dc",
+ "./": "75e4f12e172440db",
  "manifest.webmanifest": "980ade8d6c0e943b",
  "offline.js": "3eaa28ea876c2efd",
- "build.json": "plane-games-vb38ea2f922"
+ "build.json": "plane-games-v87994a1363"
 };
 const sha = async b => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 16);
 const url = f => new URL(f, self.registration.scope).href;
