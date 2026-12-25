@@ -7,3 +7,5 @@ PadGuide.setup({ game: 'first-spark', theme: { bg: '#1d1230', ink: '#fff3dc', ca
       { w: 150, h: 'Climbing', rows: [['up', 'Climb a tree', 'Stand at the trunk'], ['X > LS', 'Climb a wall', 'Jump at it and keep pushing toward it'], ['X > LS > X', 'Swing on a vine', 'Jump into it, swing left and right, jump off'], ['X > LS > X', 'Hang under a branch', 'Move along it. Circle lets go'], ['O + X', 'Drop through a branch']] },
       { w: 150, h: 'In water', rows: [['LS + X', 'Burst', 'As a fish: dart where the stick points, or leap out'], ['X', 'Jump out', 'As a land animal, from the surface'], ['hold O', 'Dive', 'Later bodies, with strong lungs']] },
       { w: 150, h: 'Gifts from your children', p: ['These work only after you choose the right child.'], rows: [['X > X', 'Jump again in the air'], ['hold X', 'Glide down slowly']] }]]] });
+// "Back" is a button in menus and a body part here, so the body part gets its Russian name by hand
+if (Lang.ru) TRAITS.back.n = 'Спина';

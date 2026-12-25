@@ -31,3 +31,5 @@ button[disabled]{opacity:.42}button.sel,.pad button:focus-visible,button:focus-v
 
 #fps{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 4px);transform:translateX(-50%);z-index:50;pointer-events:none;font:600 11px/1.5 ui-monospace,Menlo,monospace;color:#fff;background:rgba(0,0,0,.55);padding:1px 8px;border-radius:8px;white-space:nowrap}
 .alb .kid{cursor:default}.alb canvas{width:100%;border-radius:12px}.alb .no b{opacity:.55}.alb .yr{color:#ffc062;font-weight:700;font-size:13px;display:block}.alb .kid b,.alb .kid .sm{display:block}
+:lang(ru) .map button{font-size:10.5px}
+@media(max-height:500px){.title{gap:7px}.title h1{font-size:34px;margin:0}.title p{margin:0;font-size:15px}.title .row{margin:0}.title button{min-height:40px;padding-top:6px;padding-bottom:6px}}
