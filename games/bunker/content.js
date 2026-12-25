@@ -1,4 +1,4 @@
-/* All words of the game. Second person speaks to the Voice, who plays the stranger. */
+/* All words of the game. Second person speaks to the Stranger, who plays the stranger. */
 (function () {
   'use strict';
   const TRADES = [
@@ -15,7 +15,7 @@
     [['What is the answer to “Who walks?”', 'Only the wind', 'A tired friend', 'Nobody yet'], ['What do sentries leave for the next watch?', 'A warm stone', 'Half a biscuit', 'A lit match'], ['How many knocks mean “open slowly”?', 'Two', 'Four', 'Five'], ['What do we call a quiet night?', 'A borrowed night', 'A white night', 'A fat night']],
     [['How do we end a tale when children are frightened?', 'And the kettle sang', 'And the dog came home', 'And it was Tuesday'], ['What stops a quarrel at table?', 'Swapping seats', 'Passing salt', 'A shared song'], ['Who always gets the first verse?', 'The youngest', 'The cook', 'The newcomer'], ['What must never be in a night story?', 'A mirror', 'A train', 'A twin']]
   ];
-  // Real memories. The Voice sees these only for lines that are true, so a lie has to be made up on the spot.
+  // Real memories. The Stranger sees these only for lines that are true, so a lie has to be made up on the spot.
   const MEM_TRADE = [
     ['You trained on a river ferry turned hospital. A nurse called Oda taught you to work by candle.', 'You once set a baker’s arm with two bread paddles. The baker still sent rolls every Friday.', 'Your first patient was your own teacher, who complained the whole time.', 'You ran a clinic in a school gym. The basketball hoop held the drip bags.'],
     ['You kept a cinema projector running for nine years with parts from a sewing machine.', 'You fixed lifts in a twelve-floor tower and know every joke about being stuck.', 'Your grandmother’s rule: listen to the engine before you touch it.', 'You got a tram moving again on a bridge, in the rain, with a borrowed belt.'],
@@ -35,7 +35,7 @@
     { name: 'Light fingers', say: 'They stole the medicine money at the last camp.', out: 'The spare fuel is gone, traded away for something nobody will talk about.' },
     { name: 'Old feud', say: 'They swore revenge on this bunker’s last crew.', out: 'An old grudge ended with a wrench in the air filter.' }
   ];
-  /* Twenty-four people. look: skin, hair colour, hair style, extras. "play" helps the Voice act. */
+  /* Twenty-four people. look: skin, hair colour, hair style, extras. "play" helps the Stranger act. */
   const PEOPLE = [
     ['Ilsa Marrow', 61, 'Short sentences. Waits before each answer.', 1, 5, 'bun', 'glasses scarf old'], ['Tomas Bell', 34, 'Too friendly, too fast.', 2, 1, 'curly', 'stubble'],
     ['Wren Okafor', 27, 'Asks a question back every time.', 5, 0, 'puff', 'earring'], ['Dov Lindqvist', 52, 'Complains about the walk.', 0, 3, 'bald', 'beard'],
@@ -61,8 +61,8 @@
     { name: 'The Rise', line: 'The tide came in and kept coming.', twist: 'People saved what they could. Most bags hold something useful.', c: ['Bad water. Half the beds are full by noon.', 'The bilge pump is choking on reeds.', 'Salt has seeped into the soil trays.', 'The landing stage has drifted off in the dark.', 'A boat without lights is circling the hatch.', 'The dripping keeps everyone awake, and angry.'] },
     { name: 'The Bloom', line: 'Something in the forest learned to travel by air.', twist: 'Hard times. More people than usual have something to hide.', c: ['A cook is sneezing gold dust.', 'Roots have cracked the air filter.', 'The good crops are losing to the strange ones.', 'The path to the well has grown shut.', 'The vines are trying the door handle.', 'Someone swears the flowers are listening. Now everyone does.'] },
     { name: 'The Hush', line: 'They cannot see. They hear a dropped spoon from a mile away.', twist: 'Whisper only. Anyone who speaks aloud must finish the sentence in mime.', c: ['A cough that will not stop, on the worst night for it.', 'The generator has begun to rattle.', 'The hens must be fed something that keeps them quiet.', 'The silent road has a new hole in it.', 'Footsteps, slow, right above the hatch.', 'Two people are about to shout at each other.'] },
-    { name: 'The Red Wind', line: 'The desert got up and walked north.', twist: 'News travels badly. The Voice has overheard only two trade answers.', c: ['Red eyes, dry throats, one fall from a ladder.', 'Sand has eaten the fan bearings.', 'The seedlings are buried under a fine red sheet.', 'The way markers have been scoured blank.', 'Raiders are using the storm as cover.', 'The last orange has gone missing. Everyone has a theory.'] },
-    { name: 'The Lost Sun', line: 'Morning was due eleven weeks ago.', twist: 'Long queues, long talks. The Voice has overheard four trade answers.', c: ['Nobody can sleep, and nobody can wake.', 'The last lamp circuit is failing.', 'Without light, the lettuces are giving up.', 'The torch party has not come back.', 'Eyes at the edge of the lamplight.', 'Someone has started crossing days off the wrong calendar.'] }
+    { name: 'The Red Wind', line: 'The desert got up and walked north.', twist: 'News travels badly. The Stranger has overheard only two job answers.', c: ['Red eyes, dry throats, one fall from a ladder.', 'Sand has eaten the fan bearings.', 'The seedlings are buried under a fine red sheet.', 'The way markers have been scoured blank.', 'Raiders are using the storm as cover.', 'The last orange has gone missing. Everyone has a theory.'] },
+    { name: 'The Lost Sun', line: 'Morning was due eleven weeks ago.', twist: 'Long queues, long talks. The Stranger has overheard four job answers.', c: ['Nobody can sleep, and nobody can wake.', 'The last lamp circuit is failing.', 'Without light, the lettuces are giving up.', 'The torch party has not come back.', 'Eyes at the edge of the lamplight.', 'Someone has started crossing days off the wrong calendar.'] }
   ];
   // When the same kind of thing breaks twice in one shift.
   const AGAIN = ['A fall on the ladder. That arm looks wrong.', 'Now the water pump has started screaming.', 'Something is eating the seedlings from below.', 'The spare parts are in a depot nobody has mapped.', 'The hatch handle is turning. Slowly. From outside.', 'Somebody has drawn a line across the floor.'];
@@ -70,14 +70,14 @@
   const FAILED = ['They hold the bandage the wrong way round. Everyone sees it.', 'They pull the wrong lever, twice. Everyone sees it.', 'They water the weeds. Everyone sees it.', 'They walk out, turn left, and come back an hour later. No path.', 'They hide behind the shelves. Everyone sees it.', 'They tell a joke. It makes things much worse.'];
   const NOBODY = 'Nobody goes. The bunker takes the damage and remembers it.';
   const EVENTS = [
-    { name: 'Power cut', both: 'The scanner is dead. The Keeper cannot check this stranger.' }, { name: 'Loose tongue', both: 'The bunker radio was left on. Everyone hears what will break next.' },
-    { name: 'Spare fuel', both: 'The scanner has power to burn. A check on this stranger costs nothing.' }, { name: 'Whispers in the queue', both: 'The queue is talking. The Voice knows every trade answer for this stranger.' },
-    { name: 'Hard hour', both: 'The weather turns. Hearts count double if this stranger gets in.' }, { name: 'Amnesty', both: 'A trouble admitted now costs the Keeper nothing.' },
+    { name: 'Power cut', both: 'The scanner is dead. The Guard cannot check this stranger.' }, { name: 'Loose tongue', both: 'The bunker radio was left on. Everyone hears what will break next.' },
+    { name: 'Spare fuel', both: 'The scanner has power to burn. A check on this stranger costs nothing.' }, { name: 'Whispers in the queue', both: 'The queue is talking. The Stranger knows every job answer for this stranger.' },
+    { name: 'Hard hour', both: 'The weather turns. Hearts count double if this stranger gets in.' }, { name: 'Amnesty', both: 'A trouble admitted now costs the Guard nothing.' },
     { name: 'Second chance', both: 'Somebody who was turned away is back at the door, with new papers and a new story.' }
   ];
   const WISHES = {
-    voice: ['Get somebody in whose trouble you hid.', 'Get two people in on completely true papers.', 'Be checked while telling the truth.', 'Get somebody in with a false trade.', 'Get two of your three-heart people in.'],
-    keeper: ['Let in somebody who admits a trouble.', 'Catch a lie with a check.', 'Turn away three people.', 'Let in two people who say the same trade.', 'Let in somebody with nothing but a keepsake.']
+    voice: ['Get somebody in whose trouble you hid.', 'Get two people in with completely true papers.', 'Be checked while telling the truth.', 'Get somebody in with a false job.', 'Get two of your three-heart people in.'],
+    keeper: ['Let in somebody who admits a trouble.', 'Catch a lie with a check.', 'Turn away three people.', 'Let in two people who say the same job.', 'Let in somebody with nothing but a keepsake.']
   };
   /* One year later. By trade: a fake who got in, a real one who got in, one who was turned away. */
   const LATER = {

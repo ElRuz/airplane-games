@@ -47,7 +47,7 @@
   for (const k in add) W.LATER[k] = W.LATER[k].map((x, i) => [x].concat(add[k][i]));
   /* One new house rule after each chapter. It stays until the road ends. */
   W.RULES = [
-    { name: 'Spare batteries', say: 'The Keeper gets one more check.' }, { name: 'Stiff fines', say: 'A caught lie costs the Voice 1 more.' }, { name: 'Thin walls', say: 'The Voice hears what will break on the first night.' }, { name: 'Nobody left behind', say: 'Everybody is worth one more heart.' },
-    { name: 'Small comforts', say: 'A real keepsake earns the Keeper 2.' }, { name: 'Family first', say: 'Two friends together earn the Keeper 3, too.' }, { name: 'Big wishes', say: 'Secret wishes are worth 5.' }, { name: 'Proud people', say: 'Checking an honest person gives the Voice 1 more.' }
+    { name: 'Spare batteries', say: 'The Guard gets one more check.' }, { name: 'Stiff fines', say: 'A caught lie costs the Stranger 1 more.' }, { name: 'Thin walls', say: 'The Stranger hears what will break on the first night.' }, { name: 'Nobody left behind', say: 'Everybody is worth one more heart.' },
+    { name: 'Small comforts', say: 'A real keepsake earns the Guard 2.' }, { name: 'Family first', say: 'Two friends together earn the Guard 3, too.' }, { name: 'Big wishes', say: 'Secret wishes are worth 5.' }, { name: 'Proud people', say: 'Checking an honest person gives the Stranger 1 more.' }
   ];
 })();

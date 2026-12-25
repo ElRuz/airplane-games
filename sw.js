@@ -1,5 +1,5 @@
 // CACHE and FILES are filled in by build.mjs. FILES maps each path to a hash of its contents.
-const CACHE = 'plane-games-v935e30a834';
+const CACHE = 'plane-games-vc87b9f792b';
 const FILES = {
  "check/": "fe3880ffedf70bb5",
  "games/arena-zero/art.js": "7b6105a33b241516",
@@ -17,8 +17,8 @@ const FILES = {
  "games/arena-zero/topdown/game.js": "e73295f499c23f10",
  "games/arena-zero/topdown/": "47e297a7728822ff",
  "games/arena-zero/topdown/sim.js": "a05e0187324481dc",
- "games/bunker/art.js": "9b013b0e033bf27f",
- "games/bunker/content.js": "540e096e559c982b",
+ "games/bunker/art.js": "0f4970fe579840c8",
+ "games/bunker/content.js": "04bade26c15cc1b9",
  "games/bunker/cover.jpg": "8d97901dd896dc6a",
  "games/bunker/engine.js": "e866fe207fa13fc6",
  "games/bunker/fonts/barlow-condensed-latin-500-normal.woff2": "460f141ec8f6c9a1",
@@ -26,12 +26,19 @@ const FILES = {
  "games/bunker/fonts/barlow-condensed-latin-700-normal.woff2": "3787a5a419171630",
  "games/bunker/fonts/courier-prime-latin-400-normal.woff2": "f09844e1f4fe9e67",
  "games/bunker/fonts/courier-prime-latin-700-normal.woff2": "5c7ae1cc9aae1834",
- "games/bunker/game.js": "9b1fc7efe0d7ca13",
- "games/bunker/game.json": "4563d68c98c41197",
- "games/bunker/": "3c4793466b57b3d6",
- "games/bunker/more.js": "15339803ea98a906",
+ "games/bunker/fonts/fira-sans-condensed-cyrillic-500-normal.woff2": "8cbeef86156dede9",
+ "games/bunker/fonts/fira-sans-condensed-cyrillic-600-normal.woff2": "ac9bef32c39dadf7",
+ "games/bunker/fonts/fira-sans-condensed-cyrillic-700-normal.woff2": "44a1d8e5f606eb56",
+ "games/bunker/fonts/ibm-plex-mono-cyrillic-400-normal.woff2": "1431edf60f08a3d3",
+ "games/bunker/fonts/ibm-plex-mono-cyrillic-700-normal.woff2": "c1aafc728443dce7",
+ "games/bunker/game.js": "2c865498696ec0a4",
+ "games/bunker/game.json": "cab85ab49d0663ed",
+ "games/bunker/": "8131ffc953c5726b",
+ "games/bunker/more.js": "c7591b7dc28e0aa4",
+ "games/bunker/ru.js": "f2a59a1496949a55",
  "games/bunker/sound.js": "b82df3d6a964db70",
- "games/bunker/style.css": "166bbfb921391595",
+ "games/bunker/strings.js": "1e78ae1c04aebd2a",
+ "games/bunker/style.css": "376f3908f2a3db15",
  "games/elemental-duel/cover.jpg": "0c9c49e8c03f09c9",
  "games/elemental-duel/game.json": "b36e1e08c93aa4d2",
  "games/elemental-duel/": "93f26418f50c4479",
@@ -127,10 +134,10 @@ const FILES = {
  "games/twinlock/story.js": "750c8d1f510613fe",
  "games/twinlock/style.css": "2e222eb772e42146",
  "icon.png": "ed3491eb9d0fac0a",
- "./": "6a1e65374f0a9986",
+ "./": "99b75526666458f7",
  "manifest.webmanifest": "980ade8d6c0e943b",
  "offline.js": "3eaa28ea876c2efd",
- "build.json": "plane-games-v935e30a834"
+ "build.json": "plane-games-vc87b9f792b"
 };
 const sha = async b => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 16);
 const url = f => new URL(f, self.registration.scope).href;
