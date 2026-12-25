@@ -1,5 +1,5 @@
 // CACHE and FILES are filled in by build.mjs. FILES maps each path to a hash of its contents.
-const CACHE = 'plane-games-ve1b2b69cf9';
+const CACHE = 'plane-games-v9e6bd03c83';
 const FILES = {
  "check/": "4529c0e583a03e5f",
  "common.js": "d1a8d360ae3aa83d",
@@ -120,8 +120,8 @@ const FILES = {
  "games/night-float/charts.js": "afaaca68bfdcdc91",
  "games/night-float/cover.jpg": "9b8367c6f89cd33c",
  "games/night-float/duel.js": "e99b5a8053a1c0eb",
- "games/night-float/game.js": "c4edbd0f55ed0be8",
- "games/night-float/game.json": "9db5d48bd201a585",
+ "games/night-float/game.js": "0535d5244b8471b0",
+ "games/night-float/game.json": "0a5fe693658afac3",
  "games/night-float/img/edh.jpg": "c6d1e2f5c95e7785",
  "games/night-float/img/em.jpg": "fb01bfef5d1bc09a",
  "games/night-float/img/eye.jpg": "b990d83199090d07",
@@ -134,14 +134,15 @@ const FILES = {
  "games/night-float/img/scfe.jpg": "879be724d90be8aa",
  "games/night-float/img/stroke.jpg": "514edae444c21f79",
  "games/night-float/img/volv.jpg": "72d8659c77f7fd76",
- "games/night-float/": "6a9b2e03a9c91215",
+ "games/night-float/": "589f9e150d9fb6f6",
  "games/night-float/lab.js": "1874dd3ae8fa391f",
  "games/night-float/labdata.js": "f539441d18b72972",
- "games/night-float/leveldata.js": "6d729ccd8d1706a8",
- "games/night-float/levels.js": "b8f7155e4b9f3140",
+ "games/night-float/leveldata.js": "aaff18ca6cf8909b",
+ "games/night-float/levels.js": "b88979b427df422c",
  "games/night-float/media.js": "21feeeea860f7e86",
+ "games/night-float/pad.js": "23d7fdab57bbcd62",
  "games/night-float/sound.js": "8837eeea644cfae9",
- "games/night-float/style.css": "5858af6c49ce4782",
+ "games/night-float/style.css": "96cf8dcaaac4768d",
  "games/oathbound/cover.jpg": "4264f35b932245ae",
  "games/oathbound/engine.js": "380410716f4adafe",
  "games/oathbound/engine1.js": "6b10607e260b25c6",
@@ -198,10 +199,10 @@ const FILES = {
  "games/twinlock/story.js": "69eded15b9bdcf7b",
  "games/twinlock/style.css": "42b0bc8563e32fc4",
  "icon.png": "ed3491eb9d0fac0a",
- "./": "d47aaaea44ded037",
+ "./": "54b12b26cc9de048",
  "manifest.webmanifest": "980ade8d6c0e943b",
  "offline.js": "3eaa28ea876c2efd",
- "build.json": "plane-games-ve1b2b69cf9"
+ "build.json": "plane-games-v9e6bd03c83"
 };
 const sha = async b => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 16);
 const url = f => new URL(f, self.registration.scope).href;

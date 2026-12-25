@@ -117,3 +117,4 @@ body{font-size:17px;line-height:1.48}
 .lv{grid-template-columns:repeat(auto-fit,minmax(90px,1fr))}
 @media (max-height:800px){#sheet .opt{min-height:50px;padding:11px 16px;margin-top:9px;font-size:16.5px}#sheet .sure{margin:14px 0 8px!important}#sheet{padding-top:16px}}
 [data-tab=decide] #hots{display:none}
+.pdf{outline:4px solid #ff9d2e!important;outline-offset:3px;box-shadow:0 0 0 3px #1a2433!important}.keys{width:100%;border-collapse:collapse}.keys td{padding:10px 4px;border-top:1px solid #e2dccd;text-align:left}
