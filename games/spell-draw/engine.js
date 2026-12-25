@@ -4,20 +4,20 @@
   // dmg = damage and also how strong the shot is when two shots collide. fly = seconds to cross the arena.
   const SPELLS = {
     spark:   { name: 'Spark',    cost: 1, dmg: 3,  fly: 1.0, draw: 0.3,  color: '#ffd23f', tip: 'Quick poke. Swipe a straight line.' },
-    ember:   { name: 'Ember',    cost: 2, dmg: 7,  fly: 1.7, draw: 0.5,  color: '#ff6b35', tip: 'Fireball that keeps burning. Melts Frost.' },
-    ward:    { name: 'Ward',     cost: 2, dmg: 0,  fly: 0,   draw: 0.65, color: '#2ec4b6', tip: 'Bubble that stops one spell. Big spells push half through.' },
-    frost:   { name: 'Frost',    cost: 2, dmg: 6,  fly: 1.9, draw: 0.5,  color: '#4cc9f0', tip: 'Slows your rival’s mana. Cracks Boulder.' },
-    boulder: { name: 'Boulder',  cost: 4, dmg: 24, fly: 3.0, draw: 0.85, color: '#c98b5a', tip: 'Slow and heavy. Grounds Thunder.' },
-    thunder: { name: 'Thunder',  cost: 3, dmg: 12, fly: 1.1, draw: 0.75, color: '#ffe95c', tip: 'Very fast. Scatters Ember.' },
-    mirror:  { name: 'Mirror',   cost: 3, dmg: 0,  fly: 0,   draw: 0.8,  color: '#f78fd0', tip: 'For a moment, any spell bounces back harder.' },
+    ember:   { name: 'Ember',    cost: 2, dmg: 7,  fly: 1.7, draw: 0.5,  color: '#ff6b35', tip: 'A fireball that keeps burning. Beats Frost.' },
+    ward:    { name: 'Ward',     cost: 2, dmg: 0,  fly: 0,   draw: 0.65, color: '#2ec4b6', tip: 'A shield that stops one spell. Big spells still do half damage.' },
+    frost:   { name: 'Frost',    cost: 2, dmg: 6,  fly: 1.9, draw: 0.5,  color: '#4cc9f0', tip: 'Slows your rival’s mana. Beats Boulder.' },
+    boulder: { name: 'Boulder',  cost: 4, dmg: 24, fly: 3.0, draw: 0.85, color: '#c98b5a', tip: 'Slow, but hits very hard. Beats Thunder.' },
+    thunder: { name: 'Thunder',  cost: 3, dmg: 12, fly: 1.1, draw: 0.75, color: '#ffe95c', tip: 'Very fast. Beats Ember.' },
+    mirror:  { name: 'Mirror',   cost: 3, dmg: 0,  fly: 0,   draw: 0.8,  color: '#f78fd0', tip: 'For one second, any spell bounces back, stronger.' },
     mend:    { name: 'Mend',     cost: 3, dmg: 0,  fly: 0,   draw: 0.9,  color: '#7bd850', tip: 'Heals over 3 seconds. A solid hit stops it.' },
     pilfer:  { name: 'Pilfer',   cost: 2, dmg: 1,  fly: 1.6, draw: 0.75, color: '#b8c4ff', tip: 'A thieving bird steals 3 mana.' },
     star:    { name: 'Starfall', cost: 7, dmg: 32, fly: 2.8, draw: 1.4,  color: '#fff3b0', tip: 'The biggest spell there is.' },
-    gale:    { name: 'Gale',     cost: 2, dmg: 0,  fly: 0,   draw: 0.7,  color: '#a8f0c6', tip: 'Blows their spells back and speeds yours up.' },
-    serpent: { name: 'Serpent',  cost: 3, dmg: 11, fly: 2.1, draw: 0.7,  color: '#7ee081', tip: 'Slips straight through a Ward.' },
+    gale:    { name: 'Gale',     cost: 2, dmg: 0,  fly: 0,   draw: 0.7,  color: '#a8f0c6', tip: 'Slows their spells and speeds yours up.' },
+    serpent: { name: 'Serpent',  cost: 3, dmg: 11, fly: 2.1, draw: 0.7,  color: '#7ee081', tip: 'Goes straight through a Ward.' },
     familiar:{ name: 'Familiar', cost: 4, dmg: 0,  fly: 0,   draw: 0.8,  color: '#ffb35c', tip: 'A cat that keeps throwing sparks until it is hit hard.' },
     tide:    { name: 'Tide',     cost: 3, dmg: 11, fly: 2.4, draw: 0.8,  color: '#5aa9ff', tip: 'A wave that sweeps small spells out of the air.' },
-    tangle:  { name: 'Tangle',   cost: 2, dmg: 6,  fly: 1.8, draw: 0.9,  color: '#c79bff', tip: 'Ties up their wand for a moment.' }
+    tangle:  { name: 'Tangle',   cost: 2, dmg: 6,  fly: 1.8, draw: 0.9,  color: '#c79bff', tip: 'Your rival cannot cast for a moment.' }
   };
   const ORDER = ['spark', 'ember', 'ward', 'frost', 'boulder', 'thunder', 'mirror', 'mend', 'pilfer', 'star', 'gale', 'serpent', 'familiar', 'tide', 'tangle'];
   const BEATS = { ember: 'frost', frost: 'boulder', boulder: 'thunder', thunder: 'ember' };
@@ -234,13 +234,13 @@
     oops:   { name: 'Oops!', every: 9, tip: 'Sometimes a Boulder falls out of the wand by accident. Raise a Ward.' },
     heave:  { name: 'Heave!', tip: 'Every Boulder is bigger than the last one. Finish quickly.' },
     freeze: { name: 'Deep freeze', every: 11, tip: 'Freezes one of your runes. Any Ember you cast thaws it.' },
-    surge:  { name: 'Overcharge', every: 13, tip: 'Draws twice as fast for a while. One solid hit breaks it.' },
+    surge:  { name: 'Overcharge', every: 13, tip: 'Draws twice as fast for a while. Hit hard once to stop it.' },
     copy:   { name: 'Looking glass', tip: 'Cast the same rune twice in a row and the second one comes back.' },
     nap:    { name: 'Power nap', every: 15, tip: 'Falls asleep and heals fast until something hits.' },
-    steal:  { name: 'Borrowed', every: 12, tip: 'Steals a whole rune. One solid hit and you get it back.' },
+    steal:  { name: 'Borrowed', every: 12, tip: 'Steals one of your runes. Hit hard once to get it back.' },
     shower: { name: 'Meteor shower', every: 13, tip: 'Five falling stars at once. A Ward stops them all.' },
-    vanish: { name: 'Into the dark', every: 13, tip: 'Hides in shadow. Only light finds the way: Spark, Ember, Thunder or Starfall.' },
-    orbit:  { name: 'Two planets', every: 28, tip: 'Each planet eats one spell. Waste them on quick Sparks.' }
+    vanish: { name: 'Into the dark', every: 13, tip: 'Hides in shadow. Only Spark, Ember, Thunder and Starfall can hit.' },
+    orbit:  { name: 'Two planets', every: 28, tip: 'Each planet stops one spell. Break them with quick Sparks.' }
   };
   Bot.prototype.trick = function (dt) {
     const { d, i, c } = this, me = d.p[i], foe = d.p[1 - i];
@@ -274,7 +274,7 @@
     }
   }
   const BOSSES = [
-    { id: 'golem', at: 3, name: 'Grumblestone', line: 'You woke the mountain. It is not a morning person.', hint: 'Its shell shrugs off most spells. Something cold might crack it.', rage: 'The mountain is angry!', drop: 'staff', armor: 0.6, avalanche: true, spells: ['spark', 'boulder', 'tide'], c: { react: 0.9, slow: 1.5, miss: 0.05, smart: 0.2, pause: 1.3, style: { boulder: 3 } }, hp: 175 },
+    { id: 'golem', at: 3, name: 'Grumblestone', line: 'You woke the mountain. It is not a morning person.', hint: 'Its shell stops most of your damage. Cast Frost first to crack the shell.', rage: 'The mountain is angry!', drop: 'staff', armor: 0.6, avalanche: true, spells: ['spark', 'boulder', 'tide'], c: { react: 0.9, slow: 1.5, miss: 0.05, smart: 0.2, pause: 1.3, style: { boulder: 3 } }, hp: 175 },
     { id: 'kraken', at: 6, name: 'Old Inky', line: 'It has read every book that ever sank.', hint: 'When it holds up a rune, draw that rune before time runs out.', rage: 'Old Inky boils over!', drop: 'sand', trial: [1, 2], every: 8, dmg: 18, hit: 13, ink: 6, spells: ['spark', 'tide', 'tangle', 'frost'], c: { react: 0.8, slow: 1.4, miss: 0.05, smart: 0.4, pause: 1.1, chain: 0.3, style: { tide: 2 } }, hp: 290 },
     { id: 'dragon', at: 10, name: 'Nocturne', line: 'It ate the moon once. It is hungry again.', hint: 'In the air, only Thunder, Serpent, Spark and Starfall reach it. Gale brings it down.', rage: 'Nocturne swallows the light!', drop: 'fang', fly: true, trial: [2, 3], every: 13, dmg: 22, hit: 18, time: 2.8, spells: ['spark', 'ember', 'thunder', 'star', 'boulder', 'gale'], c: { react: 0.45, slow: 1.05, miss: 0.02, smart: 0.7, pause: 0.6, chain: 0.6, charge: 0.15, style: { ember: 2 } }, hp: 350 }
   ];

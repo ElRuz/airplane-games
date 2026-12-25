@@ -1,5 +1,5 @@
 // CACHE and FILES are filled in by build.mjs. FILES maps each path to a hash of its contents.
-const CACHE = 'plane-games-ve7b3b886b7';
+const CACHE = 'plane-games-v7ca54c9cd6';
 const FILES = {
  "check/": "fe3880ffedf70bb5",
  "games/arena-zero/art.js": "7b6105a33b241516",
@@ -95,11 +95,12 @@ const FILES = {
  "games/shadow-courier/": "afaaae3a1e74ec2f",
  "games/spell-draw/art.js": "e1dd85268f89c8ec",
  "games/spell-draw/cover.jpg": "773c0bef98b3fcda",
- "games/spell-draw/engine.js": "e832209ca5ca6efa",
- "games/spell-draw/game.js": "bf1a6c6d74f8049e",
- "games/spell-draw/game.json": "eb82889772ace989",
- "games/spell-draw/": "6f4be046f7a84f8a",
- "games/spell-draw/progress.js": "b3840d4813f5050b",
+ "games/spell-draw/engine.js": "d296ed4aa84511ac",
+ "games/spell-draw/game.js": "33bb973e03232f4d",
+ "games/spell-draw/game.json": "0f7dd53f378552a7",
+ "games/spell-draw/": "e6af31aea81f15c2",
+ "games/spell-draw/progress.js": "bb5cda98d084d3eb",
+ "games/spell-draw/ru.js": "64f1f256e32476e6",
  "games/spell-draw/runes.js": "23540f58ffa3dd01",
  "games/spell-draw/sound.js": "250a33268e0d3274",
  "games/spell-draw/story.js": "724762b282ddab73",
@@ -126,11 +127,12 @@ const FILES = {
  "games/twinlock/story.js": "750c8d1f510613fe",
  "games/twinlock/style.css": "2e222eb772e42146",
  "icon.png": "ed3491eb9d0fac0a",
- "./": "e605fc4fe3ca1672",
+ "./": "76615965b8fcc8a7",
  "manifest.webmanifest": "980ade8d6c0e943b",
  "offline.js": "3eaa28ea876c2efd",
- "build.json": "plane-games-ve7b3b886b7"
+ "build.json": "plane-games-v7ca54c9cd6"
 };
+const sha = async b => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 16);
 const url = f => new URL(f, self.registration.scope).href;
 
 self.addEventListener('install', e => e.waitUntil((async () => {
@@ -148,11 +150,16 @@ self.addEventListener('install', e => e.waitUntil((async () => {
         if (hit && hit.headers.get('x-hash') === hash) { res = hit; break; }
       }
       if (!res) {
-        const net = await fetch(url(file), { cache: 'reload' });
+        // ?v= skips older copies held by the web host. The hash check stops two versions being mixed
+        // when a new one is published during the download; the phone then retries on the next open.
+        const net = await fetch(url(file) + '?v=' + hash, { cache: 'reload' });
         if (!net.ok) throw new Error(file + ' ' + net.status);
+        const body = await net.arrayBuffer();
+        if (file !== 'build.json' && await sha(body) !== hash) throw new Error(file + ' changed during the download');
+        if (file === 'build.json' && JSON.parse(new TextDecoder().decode(body)).cache !== CACHE) throw new Error('newer version published');
         const headers = new Headers({ 'x-hash': hash });
         if (net.headers.get('content-type')) headers.set('content-type', net.headers.get('content-type'));
-        res = new Response(await net.arrayBuffer(), { headers });
+        res = new Response(body, { headers });
       }
       await store.put(url(file), res);
     }

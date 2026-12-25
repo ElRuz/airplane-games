@@ -5,7 +5,7 @@
   const E = typeof module !== 'undefined' ? require('./engine.js') : root.Engine;
   // fx is read by mods() below. l = item level, 1 to 5
   const ITEMS = {
-    oak:      { slot: 'wand', tier: 1, name: 'Oak Wand', col: '#b98256', tip: () => 'Plain, honest and yours.', fx: () => ({}) },
+    oak:      { slot: 'wand', tier: 1, name: 'Oak Wand', col: '#b98256', tip: () => 'Plain, honest and yours', fx: () => ({}) },
     quicksil: { slot: 'wand', tier: 1, name: 'Quicksilver', col: '#cfe3ee', tip: l => `Every spell flies ${10 + l * 3}% faster`, fx: l => ({ fly: 1.1 + l * 0.03 }) },
     cinder:   { slot: 'wand', tier: 2, set: 'dragon', name: 'Cinder Wand', col: '#ff6b35', tip: l => `Ember hits ${20 + l * 6}% harder`, fx: l => ({ power: { ember: 1.2 + l * 0.06 } }) },
     stormrod: { slot: 'wand', tier: 2, set: 'tempest', need: 'thunder', name: 'Storm Rod', col: '#ffe95c', tip: l => `Thunder hits ${20 + l * 6}% harder`, fx: l => ({ power: { thunder: 1.2 + l * 0.06 } }) },
@@ -15,7 +15,7 @@
     twin:     { slot: 'wand', tier: 3, name: 'Twin Wand', col: '#c79bff', tip: l => `Every ${l >= 4 ? 'fourth' : 'fifth'} attack fires twice`, fx: l => ({ twin: l >= 4 ? 4 : 5 }) },
     glass:    { slot: 'wand', tier: 3, name: 'Glass Wand', col: '#d8f6ff', tip: l => `Perfect runes fire twice. Messy ones hit ${20 - l * 2}% softer`, fx: l => ({ glass: 0.8 + l * 0.02 }) },
     starwand: { slot: 'wand', tier: 3, need: 'star', name: 'Starcaller', col: '#ffd23f', tip: l => `Starfall costs 2 less and hits ${l * 4}% harder`, fx: l => ({ cost: { star: 2 }, power: { star: 1 + l * 0.04 } }) },
-    plain:    { slot: 'robe', tier: 1, name: 'Apprentice Robe', col: '#ff6b5e', hat: '#d8433b', tip: () => 'Patched at the elbows.', fx: () => ({}) },
+    plain:    { slot: 'robe', tier: 1, name: 'Apprentice Robe', col: '#ff6b5e', hat: '#d8433b', tip: () => 'Patched at the elbows', fx: () => ({}) },
     moss:     { slot: 'robe', tier: 1, name: 'Mossweave', col: '#6fae5a', hat: '#3f7a3c', tip: l => `Heals ${(0.4 + l * 0.12).toFixed(1)} health a second`, fx: l => ({ heal: 0.4 + l * 0.12 }) },
     tortoise: { slot: 'robe', tier: 2, set: 'mountain', name: 'Tortoise Robe', col: '#8a7a55', hat: '#5d5238', tip: l => `Ward lasts ${30 + l * 8}% longer`, fx: l => ({ wardT: 1.3 + l * 0.08 }) },
     scale:    { slot: 'robe', tier: 2, set: 'dragon', name: 'Dragonscale', col: '#c2342f', hat: '#7d1c22', tip: l => `Anyone who hits you takes ${1 + l * 0.5} damage back`, fx: l => ({ thorns: 1 + l * 0.5 }) },
@@ -23,7 +23,7 @@
     silk:     { slot: 'robe', tier: 2, need: 'mirror', name: 'Mirror Silk', col: '#f59ac9', hat: '#c2487f', tip: l => `Mirror costs 1 less and lasts ${l * 8}% longer`, fx: l => ({ cost: { mirror: 1 }, mirrorT: 1 + l * 0.08 }) },
     night:    { slot: 'robe', tier: 3, name: 'Nightcloak', col: '#3a3f78', hat: '#23264f', tip: l => `Every ${l >= 4 ? 'fourth' : 'fifth'} hit passes right through you`, fx: l => ({ dodge: l >= 4 ? 4 : 5 }) },
     weave:    { slot: 'robe', tier: 3, name: 'Starweave', col: '#2b57a5', hat: '#ffd23f', tip: l => `Mana refills ${8 + l * 2}% faster`, fx: l => ({ regen: 1.08 + l * 0.02 }) },
-    none:     { slot: 'relic', tier: 0, name: 'Empty pocket', col: '#8a90a8', tip: () => 'Win chests to find a relic.', fx: () => ({}) },
+    none:     { slot: 'relic', tier: 0, name: 'Empty pocket', col: '#8a90a8', tip: () => 'Win chests to find a relic', fx: () => ({}) },
     jar:      { slot: 'relic', tier: 1, name: 'Spark Jar', col: '#ffd23f', tip: l => `Every Spark throws a second one worth ${1 + l * 0.4} damage`, fx: l => ({ sparks: 1 + l * 0.4 }) },
     ink:      { slot: 'relic', tier: 1, name: 'Steady Quill', col: '#5ab8ff', tip: l => `Perfect runes hit ${20 + l * 4}% harder instead of 15%`, fx: l => ({ neat: 0.2 + l * 0.04 }) },
     coin:     { slot: 'relic', tier: 1, name: 'Lucky Coin', col: '#ffb52e', tip: l => `${20 + l * 8}% more stardust`, fx: l => ({ dust: 1.2 + l * 0.08 }) },
