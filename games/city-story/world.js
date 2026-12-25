@@ -27,7 +27,7 @@ function showPlace(id, pos) {
   for (const s of P.spots) if (s.cat && cond(s.if)) { const c = catModel(...CATS.ginger); c.position.set(s.at[0], k.h(...s.at), s.at[1]); c.scale.setScalar(1.3); W.g.add(c); }
   W.motes = P.motes.map((p, i) => { const key = id + i; if (G.motes[key]) return null; const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: '#c8ff7a', blending: THREE.AdditiveBlending, depthWrite: false })); s.scale.setScalar(.5); s.position.set(...p); s.userData = { key, p }; W.g.add(s); return s; }).filter(Boolean);
   if (pos) { const c = nearFree(pos[0], pos[1]); W.me.position.set(c[0], k.h(...c), c[1]); W.cat.position.copy(W.me.position).add(new V3(-.6, 0, .4)); W.path = []; W.want = null; W.look = null; W.yawT = 0; W.yaw = 0; W.camAt = null; }
-  W.me.visible = true; W.cat.visible = !!G.f.cat || P.ch > 1; W.lamps = lit; refreshMarks(); W.dirty = 1;
+  if (pos) W.show = 0; W.me.visible = true; W.cat.visible = !!G.f.cat || P.ch > 1; W.lamps = lit; refreshMarks(); W.dirty = 1;
 }
 function refreshMarks() {
   if (!W.g) return; for (const m of W.markers) W.g.remove(m); W.markers = []; for (const { s, row, i } of spots(W.id)) { const key = W.id + '.' + s.id + '.' + i, go = row.go || s.exit, nw = !!(row.puz && !solved(row.puz) || row.get || row.use) || !G.seen[key], t = go ? 'exit' : !nw ? 'seen' : s.who || s.cat ? 'talk' : 'new', m = new THREE.Sprite(new THREE.SpriteMaterial({ map: markTex(t), depthTest: false, transparent: true })); m.position.set(s.at[0], W.k.h(...s.at) + (s.y || 1.3) + .35, s.at[1]); m.renderOrder = 9; m.userData = { s, row, i, key, y: m.position.y, t }; m.visible = G.opt.dots || t === 'exit'; W.g.add(m); W.markers.push(m); }
@@ -58,7 +58,7 @@ function movePerson(dt) {
   for (const s of W.motes) if (Math.hypot(s.position.x - p.x, s.position.z - p.z) < .8 && s.userData.p[1] < 1.5) { takeMote(s); break; }
 }
 function camera(dt) {
-  const p = W.me.position, k = W.k, P = PLACE[W.id]; W.yaw += (W.yawT - W.yaw) * Math.min(1, dt * 9); const L = innerWidth > innerHeight, dist = G.opt.dist * (L ? 1.05 : 1), mx = Math.max(0, k.w / 2 - 3.2), mz = Math.max(0, k.d / 2 - 3), t = new V3(Math.max(-mx, Math.min(mx, p.x)), p.y + .9, Math.max(-mz, Math.min(mz - (L ? 1 : 2.2), p.z)) - .6); if (!W.camAt) W.camAt = t.clone(); W.camAt.lerp(t, Math.min(1, dt * 5)); const el = W.pitch || .66; W.cam.position.set(W.camAt.x + Math.sin(W.yaw) * Math.cos(el) * dist, W.camAt.y + Math.sin(el) * dist, W.camAt.z + Math.cos(W.yaw) * Math.cos(el) * dist); W.cam.lookAt(W.camAt);
+  const p = W.me.position, k = W.k, P = PLACE[W.id]; W.yaw += (W.yawT - W.yaw) * Math.min(1, dt * 9); const L = innerWidth > innerHeight, dist = W.show ? 23 : G.opt.dist * (L ? 1.05 : 1), mx = Math.max(0, k.w / 2 - 3.2), mz = Math.max(0, k.d / 2 - 3), t = new V3(Math.max(-mx, Math.min(mx, p.x)), p.y + .9, Math.max(-mz, Math.min(mz - (L ? 1 : 2.2), p.z)) - .6); if (!W.camAt) W.camAt = t.clone(); W.camAt.lerp(t, Math.min(1, dt * 5)); const el = W.show ? .5 : W.pitch || .66; W.cam.position.set(W.camAt.x + Math.sin(W.yaw) * Math.cos(el) * dist, W.camAt.y + Math.sin(el) * dist, W.camAt.z + Math.cos(W.yaw) * Math.cos(el) * dist); W.cam.lookAt(W.camAt);
 }
 let lastF = 0, slow = 0, fcount = 0, fsum = 0;
 function frame(now) {
