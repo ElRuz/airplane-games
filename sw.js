@@ -1,5 +1,5 @@
 // CACHE and FILES are filled in by build.mjs. FILES maps each path to a hash of its contents.
-const CACHE = 'plane-games-v311e6a072c';
+const CACHE = 'plane-games-v966c65ee91';
 const FILES = {
  "check/": "bb8c74eb2c4504cc",
  "common.js": "418c2768fd82835d",
@@ -185,7 +185,7 @@ const FILES = {
  "games/number-tiles/fonts/rubik-cyrillic-700-normal.woff2": "5a01bc29908f1847",
  "games/number-tiles/fonts/rubik-latin-500-normal.woff2": "e55ac30273ff4f0d",
  "games/number-tiles/fonts/rubik-latin-700-normal.woff2": "e42ba8b51c2e699a",
- "games/number-tiles/game.js": "f1c86d4c9495c940",
+ "games/number-tiles/game.js": "ee9ecb4a73444965",
  "games/number-tiles/game.json": "2d4f89dd85ef77e5",
  "games/number-tiles/": "e6b13464305267ef",
  "games/number-tiles/lang.js": "a4c32cf5aecf8b89",
@@ -250,10 +250,10 @@ const FILES = {
  "games/twinlock/story.js": "69eded15b9bdcf7b",
  "games/twinlock/style.css": "42b0bc8563e32fc4",
  "icon.png": "ed3491eb9d0fac0a",
- "./": "10cd8e2bb3a308a6",
+ "./": "21bbc3de55b82951",
  "manifest.webmanifest": "980ade8d6c0e943b",
  "offline.js": "3eaa28ea876c2efd",
- "build.json": "plane-games-v311e6a072c"
+ "build.json": "plane-games-v966c65ee91"
 };
 const sha = async b => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 16);
 const url = f => new URL(f, self.registration.scope).href;
