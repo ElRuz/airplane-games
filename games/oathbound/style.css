@@ -72,3 +72,5 @@ html[lang=ru]{--serif:Georgia,"Times New Roman","DejaVu Serif",serif}html[lang=r
 .pad .foc{outline:3px solid #fff4d6;outline-offset:2px;z-index:2}.pad .nopad{display:none}.pad .onlypad{display:inline}
 .aim #ret{display:block;left:50%;top:50%;width:34px;height:34px;margin:-17px;border-radius:50%;border:2.5px solid #fff4d6cc;box-shadow:0 0 12px #000a,inset 0 0 6px #0008}
 #cur{position:absolute;width:30px;height:30px;margin:-15px;border-radius:50%;border:3px solid #fff4d6;box-shadow:0 0 8px #000;pointer-events:none}
+/* iPad sideways: menus and case screens are a centred column, so the pictures do not push the text off the screen */
+@media(min-width:900px) and (orientation:landscape){.scr{padding-left:max(18px,calc(50vw - 340px));padding-right:max(18px,calc(50vw - 340px))}#sheet>div{max-width:680px;margin-left:auto;margin-right:auto}}
