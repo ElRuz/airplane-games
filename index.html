@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Plane Games</title>
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script id="fit">(function(P,L){if(!navigator.maxTouchPoints||Math.min(screen.width,screen.height)<600)return;var m=document.querySelector('meta[name=viewport]'),now=0;function fit(){var w=innerWidth,h=innerHeight;if(!w||!h){w=screen.width;h=screen.height}var a=w/h,W=Math.max(400,Math.round(a*(a<1?P:L)));if(Math.abs(W-now)<9)return;now=W;m.content='width='+W+',user-scalable=no,viewport-fit=cover';again()}function again(){[120,500,1200].forEach(function(t){setTimeout(function(){dispatchEvent(new Event('resize'))},t)})}fit();addEventListener('resize',fit);addEventListener('pageshow',fit)})(956,800);</script>
 <meta name="apple-mobile-web-app-title" content="Plane Games">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png">
 <style>
@@ -39,6 +39,8 @@ h1{font-size:38px;line-height:1;margin:0;letter-spacing:-.02em}
 #filters button{flex:1 1 auto;min-height:48px;padding:0 6px;border:2px solid #fff5;border-radius:12px;background:none;color:#fff;font:700 16px -apple-system,system-ui,sans-serif;touch-action:manipulation}
 #filters button[aria-pressed=true]{background:#fff;color:#101a3a;border-color:#fff}
 #padhint{display:block;width:100%;min-height:64px;padding:11px 16px;border:2px solid #fff8;border-radius:12px;background:#ffffff14;color:#fff;text-align:left;font:500 15px/1.35 -apple-system,system-ui,sans-serif;margin-bottom:16px;touch-action:manipulation}#padhint b{display:block;font-size:17px}#padhint span{display:block}#padhint:active{background:#fff4}#padhint.wait{border-color:#ffd166}#padhint.wait b{color:#ffd166}#padhint.ok{border-color:#8ff0b0}#padhint.ok b{color:#8ff0b0}#padhint.blink{animation:blink .4s}@keyframes blink{0%{background:#fff9}}
+@media(min-width:600px){body{padding-left:24px;padding-right:24px}#list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}#list .pass{margin:0;display:flex;flex-direction:column}#list .pass[hidden]{display:none}#list .text{flex:1}.art{height:140px}}
+@media(min-width:900px){#list{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style></head><body>
 <header><h1>Plane Games</h1>
 <div class="lang" role="group" aria-label="Language / Язык"><button data-lang="en">EN</button><button data-lang="ru">РУ</button></div>
@@ -60,7 +62,7 @@ const TEXT = {
     padTap: ['Using a controller? Tap here', 'Playing by touch? Just pick a game.'], padPress: ['Now press any button on the controller', 'Nothing happens? Check Bluetooth in Settings.'], padOk: ['Controller connected', 'Move with the stick. Cross opens a game.'],
     cont: 'Continue', fAll: 'All', fTwo: 'For two', fShort: 'Short', fLong: 'Long',
     update: 'Update the games', check: 'Phone and controller check',
-    installTitle: 'Put the games on this iPhone',
+    installTitle: 'Put the games on this iPhone or iPad',
     install: '<li>Open this page in <b>Safari</b>.</li><li>Tap <b>Share</b> (a square with an arrow).</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Stay online. Open <b>Plane Games</b> from its new icon.</li><li>Wait for the green words <b>Ready for airplane mode</b>.</li>',
     checking: 'Checking…', ready: 'Ready for airplane mode', saving: (a, b) => `Saving ${a} of ${b}. Stay online.`,
     failed: 'Not saved yet. Go online, then close and reopen.', unsupported: 'This browser cannot save games. Use Safari.',
@@ -70,7 +72,7 @@ const TEXT = {
     padTap: ['Есть геймпад? Нажмите здесь', 'Играете пальцами? Просто выберите игру.'], padPress: ['Теперь нажмите любую кнопку на геймпаде', 'Не реагирует? Проверьте Bluetooth в Настройках.'], padOk: ['Геймпад подключён', 'Двигайте стик. Крестик открывает игру.'],
     cont: 'Продолжить', fAll: 'Все', fTwo: 'Вдвоём', fShort: 'Короткие', fLong: 'Длинные',
     update: 'Обновить игры', check: 'Проверка телефона и джойстика',
-    installTitle: 'Установите игры на этот iPhone',
+    installTitle: 'Установите игры на этот iPhone или iPad',
     install: '<li>Откройте эту страницу в <b>Safari</b>.</li><li>Нажмите <b>Поделиться</b> (квадрат со стрелкой).</li><li>Нажмите <b>На экран «Домой»</b>, затем <b>Добавить</b>.</li><li>Не отключайте интернет. Откройте <b>Plane Games</b> с нового значка.</li><li>Дождитесь зелёной надписи <b>Готово к авиарежиму</b>.</li>',
     checking: 'Проверяем…', ready: 'Готово к авиарежиму', saving: (a, b) => `Сохранено ${a} из ${b}. Не отключайте интернет.`,
     failed: 'Ещё не сохранено. Подключите интернет, закройте и откройте снова.', unsupported: 'Этот браузер не сохраняет игры. Откройте в Safari.',
