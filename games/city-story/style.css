@@ -23,7 +23,7 @@ h1,h2,h3{font-family:Title;font-weight:700;margin:0;line-height:1.1;text-wrap:ba
 .ic{width:48px;height:48px;border-radius:14px;background:rgba(13,32,48,.86);border:1.5px solid var(--line);display:grid;place-items:center;font-weight:700;flex:none}.ic svg{width:26px;height:26px}
 /* title */
 #title{justify-content:flex-end;gap:12px;background:linear-gradient(180deg,rgba(13,32,48,.75) 0,rgba(13,32,48,0) 34%,rgba(13,32,48,0) 46%,rgba(13,32,48,.92) 78%)}
-#title header{position:absolute;top:calc(var(--st) + 74px);left:20px;right:20px;text-align:center;text-shadow:0 2px 14px var(--ink)}#title h1{font-size:clamp(38px,11.5vw,58px)}#title header p{margin:8px 0 0;color:var(--gold)}
+#title header{pointer-events:none;position:absolute;top:calc(var(--st) + 74px);left:20px;right:20px;text-align:center;text-shadow:0 2px 14px var(--ink)}#title h1{font-size:clamp(38px,11.5vw,58px)}#title header p{margin:8px 0 0;color:var(--gold)}
 #title .bar{position:absolute;top:calc(var(--st) + 14px);left:16px;right:16px;display:flex;justify-content:space-between}
 .lang{display:flex;border:1.5px solid var(--line);border-radius:14px;overflow:hidden;background:rgba(13,32,48,.86)}.lang button{min-width:50px;height:48px;line-height:48px;font-weight:700}.lang .on{background:var(--gold);color:var(--ink)}
 /* playing */

@@ -1,5 +1,5 @@
 // CACHE and FILES are filled in by build.mjs. FILES maps each path to a hash of its contents.
-const CACHE = 'plane-games-vca6e33ef18';
+const CACHE = 'plane-games-vf9fe2e98bf';
 const FILES = {
  "check/": "c0ca57c031c159d6",
  "common.js": "418c2768fd82835d",
@@ -37,7 +37,7 @@ const FILES = {
  "games/bunker/fonts/ibm-plex-mono-cyrillic-700-normal.woff2": "c1aafc728443dce7",
  "games/bunker/game.js": "8b6be65c00daf3b7",
  "games/bunker/game.json": "cab85ab49d0663ed",
- "games/bunker/": "9f28d3ab68dc3c60",
+ "games/bunker/": "f73564c70b17e0b4",
  "games/bunker/more.js": "c7591b7dc28e0aa4",
  "games/bunker/ru.js": "f2a59a1496949a55",
  "games/bunker/sound.js": "b82df3d6a964db70",
@@ -68,7 +68,7 @@ const FILES = {
  "games/city-story/lib/three-LICENSE.txt": "bfe119ea4fd413f5",
  "games/city-story/lib/three.min.js": "7175e388a30c1ad6",
  "games/city-story/logic.js": "66a900a88a4048d0",
- "games/city-story/style.css": "e252aeb278a22f52",
+ "games/city-story/style.css": "11e7a88f0db32197",
  "games/city-story/world.js": "fd6acbce82d9242a",
  "games/elemental-duel/cover.jpg": "0c9c49e8c03f09c9",
  "games/elemental-duel/game.json": "b36e1e08c93aa4d2",
@@ -115,7 +115,7 @@ const FILES = {
  "games/first-spark/padguide-ru.js": "9468f59e884980a4",
  "games/first-spark/padguide.js": "098cacf63bb83105",
  "games/first-spark/padpages.js": "c9c5aee17267ebfd",
- "games/first-spark/r3.js": "86cf215ee2767505",
+ "games/first-spark/r3.js": "ee3f0d692e5702d8",
  "games/first-spark/r4.js": "f0402c26ab90e3e7",
  "games/first-spark/render.js": "7ddc4a9c65e11721",
  "games/first-spark/ru.js": "7fb03431f25339ad",
@@ -225,7 +225,7 @@ const FILES = {
  "games/spell-draw/engine.js": "d296ed4aa84511ac",
  "games/spell-draw/game.js": "33bb973e03232f4d",
  "games/spell-draw/game.json": "0f7dd53f378552a7",
- "games/spell-draw/": "3182fed88c1e71e5",
+ "games/spell-draw/": "b282cc8a867f5396",
  "games/spell-draw/progress.js": "bb5cda98d084d3eb",
  "games/spell-draw/ru.js": "64f1f256e32476e6",
  "games/spell-draw/runes.js": "23540f58ffa3dd01",
@@ -290,7 +290,7 @@ const FILES = {
  "./": "3dd76fed8737f55c",
  "manifest.webmanifest": "980ade8d6c0e943b",
  "offline.js": "3eaa28ea876c2efd",
- "build.json": "plane-games-vca6e33ef18"
+ "build.json": "plane-games-vf9fe2e98bf"
 };
 const sha = async b => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 16);
 const url = f => new URL(f, self.registration.scope).href;
