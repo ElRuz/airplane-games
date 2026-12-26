@@ -1,7 +1,7 @@
 /* Russian words for Arena Zero. The rules for # {} [a|b|c] are at the top of lang.js */
 Lang.add({
 "Arena Zero":"Arena Zero","ARENA ZER":"ARENA ZER","O":"O","EN /":"EN /","EN":"EN","Close":"Закрыть","Loading the arena":"Загрузка арены",
-"Split screen on one device":"Экран пополам на одном устройстве",
+"Split screen on one device":"Экран пополам",
 /* battle royale */
 "Last Ring":"Последнее кольцо","Jump in, find guns, stay in the ring. The last one alive wins.":"Прыгай, ищи оружие, держись в кольце. Побеждает последний выживший.","Halden":"Хальден","Each alone, also against each other":"Каждый сам за себя, и друг против друга",
 "Radio Hill":"Радиохолм","Docks":"Доки","Old Town":"Старый город","Camp":"Лагерь","Depot":"Склад","Farm":"Ферма","Ruins":"Руины","Village":"Деревня",
