@@ -15,6 +15,7 @@ jobs:
           set -euo pipefail
           mkdir -p "Plane Link/www"; cp -R native/* "Plane Link/"
           cp -R build.json check common.js games icon.png index.html manifest.webmanifest offline.js "Plane Link/www/"
+          perl -0pi -e "s/unsupported: '[^']*'/unsupported: 'Everything is on this device. No internet needed.'/; s/(.*)unsupported: '[^']*'/\${1}unsupported: 'Всё уже на этом устройстве. Интернет не нужен.'/s" "Plane Link/www/index.html"; grep -c "No internet needed" "Plane Link/www/index.html"
           cd "Plane Link"; sips -z 120 120 www/icon.png --out "Icon@2x.png" >/dev/null; sips -z 180 180 www/icon.png --out "Icon@3x.png" >/dev/null; sips -z 152 152 www/icon.png --out "Icon@2x~ipad.png" >/dev/null
           cd ..; ditto -c -k --keepParent "Plane Link" PlaneLink-Mac.zip; ls -la PlaneLink-Mac.zip
       - name: Build for iPhone and for the simulator
