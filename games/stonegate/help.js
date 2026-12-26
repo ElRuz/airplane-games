@@ -1,0 +1,24 @@
+'use strict';
+const L = s => Lang.t(s), ico = (k, c = '') => `<svg class="i" viewBox="0 0 512 512" aria-hidden="true"${c ? ` style="fill:${c}"` : ''}><path fill-rule="evenodd" d="${ICON[k]}"/></svg>`;
+const Help = (() => {
+  // a small picture made from real tiles. board: [tile, turns, x, y], occ: [board place, zone, player], glow: [board place, zone] to light up
+  function pic(c, board, occ = [], glow = []) {
+    const xs = board.map(b => b[2]), ys = board.map(b => b[3]), x0 = Math.min(...xs), y0 = Math.min(...ys), w = Math.max(...xs) - x0 + 1, h = Math.max(...ys) - y0 + 1, z = 1000 / w; c.width = 1000; c.height = z * h | 0; const g = c.getContext('2d'), Q = board.map(b => Art.tile(b[0], b[1], b[2], b[3]));
+    board.forEach((b, i) => { g.drawImage(Q[i].ground, (b[2] - x0) * z, (b[3] - y0) * z, z, z); g.strokeStyle = 'rgba(40,50,30,.35)'; g.lineWidth = 2; g.strokeRect((b[2] - x0) * z, (b[3] - y0) * z, z, z); });
+    board.map((b, i) => [b, i]).sort((a, b) => a[0][3] - b[0][3]).forEach(([b, i]) => g.drawImage(Q[i].top, (b[2] - x0) * z, (b[3] - y0 - Q[i].mg) * z, z, z * (1 + Q[i].mg)));
+    for (const [i, zn] of glow) { const b = board[i], M = Art.zones(b[0], b[1]), n = 64, s = document.createElement('canvas'); s.width = s.height = n; const q = s.getContext('2d'); q.fillStyle = '#ffe26e'; for (let k = 0; k < n * n; k++) if (M[k] === zn) q.fillRect(k % n, k / n | 0, 1, 1); g.globalAlpha = .38; g.drawImage(s, (b[2] - x0) * z, (b[3] - y0) * z, z, z); g.globalAlpha = 1; }
+    for (const [i, zn, p] of occ) { const b = board[i], q = Art.stand(b[0], b[1], zn); Art.token(g, p, TILES[b[0]][0][zn].k, (b[2] - x0 + q[0]) * z, (b[3] - y0 + q[1]) * z, z * .2); }
+  }
+  const CITY = [[4, 1, 0, 0], [6, 0, 1, 0], [4, 3, 2, 0]], nine = [[4, 2, 0, 0], [21, 0, 1, 0], [4, 1, 2, 0], [20, 0, 0, 1], [1, 0, 1, 1], [20, 0, 2, 1], [21, 2, 0, 2], [20, 1, 1, 2], [21, 1, 2, 2]];
+  const PAGES = [
+    { h: 'Your turn', p: ['You get one tile. Put it on a glowing square. City must meet city, road must meet road, field must meet field. The game shows only places that fit.', 'Then you may put one of your people on that tile. Or nobody.', 'You have 7 people. When the tiles run out, most points win.'], d: c => pic(c, [[3, 0, 0, 0], [9, 0, 1, 0], [21, 3, -1, 0]].map((b, i) => i === 1 ? [21, 0, 1, 0] : b), [[1, 1, 0]]) },
+    { h: 'City: knight', p: ['Put a knight in a city. When walls close it on all sides, you get 2 points for every tile and 2 for every shield.', 'Then your knight comes home and can work again.', 'A city still open at the end gives half: 1 for every tile and shield.'], d: c => pic(c, CITY, [[0, 0, 0]], [[0, 0], [1, 0], [2, 0]]), sum: '3 tiles × 2 = 6 points' },
+    { h: 'Road: highwayman', p: ['Put a highwayman on a road. It is finished when both ends stop at a village, a city or an abbey, or when it makes a ring.', 'You get 1 point for every tile of the road. Then your highwayman comes home.', 'A road still open at the end also gives 1 for every tile.'], d: c => pic(c, [[0, 3, 0, 0], [20, 1, 1, 0], [22, 1, 2, 0]], [[1, 1, 1]], [[0, 1], [1, 1], [2, 3]]), sum: '3 tiles × 1 = 3 points' },
+    { h: 'Abbey: monk', p: ['Put a monk in an abbey. When all 8 places around it have tiles, you get 9 points and your monk comes home.', 'At the end, an abbey that is not surrounded gives 1 point, and 1 more for each tile around it.'], d: c => pic(c, nine, [[4, 1, 0]], [[4, 1]]), sum: '1 + 8 tiles = 9 points' },
+    { h: 'Field: farmer', p: ['A farmer lies down in a field and stays there to the end of the game.', 'Then you get 3 points for every finished city that this field touches. Open cities do not count.', 'Roads and city walls are the borders of a field.'], d: c => pic(c, [...CITY, [1, 0, 0, 1], [4, 0, 1, 1], [1, 0, 2, 1]].slice(0, 3), [[1, 2, 1]], [[0, 1], [1, 2], [2, 1]]), sum: '1 finished city × 3 = 3 points' },
+    { h: 'Sharing', p: ['You cannot join a city, road or field that already has a person in it.', 'But two separate ones can grow together. Then the player with more people there gets all the points. If you are equal, both get all the points.'], d: c => pic(c, CITY, [[0, 0, 0], [2, 0, 1]], [[0, 0], [1, 0], [2, 0]]), sum: 'Equal: both get 6 points' },
+    { h: 'The last count', p: ['When the last tile is placed, everyone still on the land scores: open roads, open cities, abbeys, and then all fields.', 'The game shows each one and why it gives those points.', 'If a tile fits nowhere, it leaves the game and another one is drawn.'] }];
+  function html(i) { const q = PAGES[i]; return `<div class="help">${q.d ? '<canvas data-pic></canvas>' : ''}<h3>${L(q.h)}</h3>${q.sum ? `<div class="sum" style="margin-bottom:10px"><span>${L(q.sum)}</span></div>` : ''}${q.p.map(t => `<p>${L(t)}</p>`).join('')}</div>`; }
+  function paint(box, i) { const c = box.querySelector('[data-pic]'); if (c) PAGES[i].d(c); }
+  return { pic, html, paint, n: PAGES.length };
+})();
