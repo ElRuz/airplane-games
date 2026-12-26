@@ -87,17 +87,18 @@ const Lang = (() => {
   const KEY = 'plane-games-lang'; let ru = false; try { ru = localStorage.getItem(KEY) === 'ru'; } catch (e) {} if (/[?&]lang=ru/.test(location.search)) ru = true;
   const D = new Map(), PAT = [], missing = new Set(); let cache = new Map();
   const NUM = /\d+(?:[.,:]\d+)*/g, esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  function add(o) { for (const k in o) if (k.includes('{}')) PAT.push([new RegExp('^' + k.split('{}').map(p => esc(p).replace(/#/g, '(\\d+(?:[.,:]\\d+)*)')).join('([\\s\\S]*?)') + '$'), k, o[k]]); else D.set(k, o[k]); cache = new Map(); if (ru) { missing.clear(); node(document.documentElement); } }
+  function add(o) { for (const k in o) if (k.includes('{}') || /#/.test(k) && /\d/.test(k)) PAT.push([new RegExp('^' + k.split('{}').map(p => esc(p).replace(/#/g, '(\\d+(?:[.,:]\\d+)*)')).join('([\\s\\S]*?)') + '$'), k, o[k]]); else D.set(k, o[k]); cache = new Map(); if (ru) { missing.clear(); node(document.documentElement); } }
   const form = (n, f) => { const v = parseFloat(String(n).replace(',', '.')), a = Math.abs(v) % 100, b = a % 10; return f[v % 1 ? 1 : a > 10 && a < 20 ? 2 : b === 1 ? 0 : b > 1 && b < 5 ? 1 : 2]; };
   const fill = (v, nums, txt) => { let i = 0, last = nums[0]; return v.replace(/#(\d)?|\{(\d)\}|\[([^\]|]*\|[^\]]*)\]/g, (m, n, t, f) => t ? txt[t - 1] : f ? form(last, f.split('|')) : last = nums[n ? n - 1 : i++]); };
   function core(s) { // s has no spaces around it. Returns undefined when unknown
     let v = exact(s), m; if (v !== undefined) return v;
     if (/^[a-z]/.test(s) && (v = exact(s[0].toUpperCase() + s.slice(1))) !== undefined) return v[0].toLowerCase() + v.slice(1);
-    if ((m = /^([,.;:(•+]+\s*)([\s\S]+)$/.exec(s)) && (v = join(m[2])) !== undefined) return m[1] + v;
+    if ((m = /^([,.;:(•+♛★]+\s*)([\s\S]+)$/.exec(s)) && (v = join(m[2])) !== undefined) return m[1] + v;
     if ((m = /^([\s\S]*[^,.;:!?)•\s])(\s*[,.;:!?)•]+)$/.exec(s)) && (v = core(m[1])) !== undefined) return v + m[2];
   }
   function exact(s) {
-    if (!/[A-Za-z]/.test(s) || /^([LR][123]?|PS)$/.test(s) || /[а-яё]/i.test(s)) return s; let v = D.get(s); if (v !== undefined) return /[#[]/.test(v) ? fill(v, [], []) : v;
+    if (/^e?s$/.test(s)) return ''; // the English plural ending, when a text was built as chest + s
+    if (!/[A-Za-z]/.test(s) || /^([LR][123]?|PS|II|\d+x)$/.test(s) || /[а-яё]/i.test(s)) return s; let v = D.get(s); if (v !== undefined) return /[#[]/.test(v) ? fill(v, [], []) : v;
     const nums = s.match(NUM) || []; if (nums.length && (v = D.get(s.replace(NUM, '#'))) !== undefined) return fill(v, nums, []);
     for (const [r, k, val] of PAT) { const m = r.exec(s); if (!m) continue; const n = [], t = []; let i = 1; for (const c of k.match(/#|\{\}/g)) c === '#' ? n.push(m[i++]) : t.push(m[i++]); const T = t.map(x => join(x)); if (T.some(x => x === undefined)) continue; return fill(val, n, T); }
   }
@@ -1074,6 +1075,8 @@ Lang.add({"Jab":"Джеб",
 "Fast and close. Nothing slows them down. {}":"Быстро и вблизи. Ничто не замедляет. {1}",
 "Straight":"Прямой",
 "Escape":"Вырваться"});
+
+Lang.add({"Two devices": "Два устройства", "One screen": "Один экран", "Your fighter": "Твой боец", "Join": "Присоединиться", "Start": "Начать", "Pick your fighter. One of you presses Start, the other Join.": "Выбери бойца. Один нажимает «Начать», другой «Присоединиться».", "Linked. Waiting for the other player.": "Связь есть. Жду второго игрока.", "Waiting for the other player.": "Жду второго игрока.", "Waiting for the other device.": "Жду второе устройство.", "One presses Start, the other Join.": "Один нажимает «Начать», другой «Присоединиться».", "The other player left.": "Второй игрок вышел.", "Linked again. The match starts over.": "Связь вернулась. Бой начинается заново.", "Link lost. Move closer together.": "Связь пропала. Сядьте ближе.", "The two devices fell out of step. The match starts over.": "Устройства разошлись. Бой начинается заново.", "You win": "Ты победил(а)", "You lose": "Ты проиграл(а)"});
 
 'use strict';
 // ---------- Elemental Duel: rules. No drawing here, so matches can be simulated without a screen. ----------
@@ -2340,13 +2343,14 @@ const PadGuide = (() => {
     const end = ok => { e.remove(); q = null; wait = true; if (ok) onYes(); }; e.addEventListener('click', v => { v.stopPropagation(); if (v.target.closest('[data-yes]')) end(true); else if (v.target.closest('[data-no]')) end(false); }); H.append(e); q = e; wait = true; was = {}; let ax = {};
     const step = () => { if (q !== e) return; requestAnimationFrame(step); let any = false; for (const g of pads()) { const w = was[g.index] || [], now = IDX.map((_, i) => down(g, i)); was[g.index] = now; const y = Math.abs(g.axes[1] || 0) > .5; any = any || now.some(Boolean); if (!wait) { if (now[12] && !w[12] || now[13] && !w[13] || y && !ax[g.index]) e.querySelectorAll('button').forEach(b => b.classList.toggle('pgsel')); if (now[1] && !w[1]) return end(false); if (now[0] && !w[0]) return end(e.querySelector('.pgsel').hasAttribute('data-yes')); } ax[g.index] = y; } if (wait && !any) wait = false; }; requestAnimationFrame(step);
   }
+  // menu() without a screen only remembers what is held, call it that way while the game is being played. o.id names a screen that is rebuilt on every change, so the choice stays in place.
   // Moves through any menu with a controller: stick or direction pad picks the nearest control, X presses it, sliders move left and right, the right stick scrolls.
   const nav = { was: {}, at: {} }; function menu(box, o = {}) {
     if (busy()) return; const now0 = performance.now(), sel = o.cls || 'sel'; for (const g of pads()) {
-      const w = nav.was[g.index], b = IDX.map((_, i) => down(g, i)), ax = g.axes[0] || 0, ay = g.axes[1] || 0, m = Math.hypot(ax, ay); nav.was[g.index] = b; const hit = i => w && b[i] && !w[i];
+      const w = nav.was[g.index], b = IDX.map((_, i) => down(g, i)), ax = g.axes[0] || 0, ay = g.axes[1] || 0, m = Math.hypot(ax, ay); nav.was[g.index] = b; if (!box) { nav.id = null; continue; } const hit = i => w && b[i] && !w[i];
       const d = m > .55 ? (Math.abs(ax) > Math.abs(ay) ? [Math.sign(ax), 0] : [0, Math.sign(ay)]) : b[12] ? [0, -1] : b[13] ? [0, 1] : b[14] ? [-1, 0] : b[15] ? [1, 0] : null, a = nav.at[g.index] || (nav.at[g.index] = { t: 0 }), fresh = d && (!a.d || now0 > a.t); if (d && !a.d) a.t = now0 + 380; else if (fresh) a.t = now0 + 130; a.d = d;
       const L = [...box.querySelectorAll('button,input[type=range]')].filter(e => !e.disabled && !e.hidden && e.getClientRects().length), rs = g.axes[3] || 0, scr = o.scroll || box; if (Math.abs(rs) > .25) scr.scrollTop += rs * 14; if (!L.length) { if (hit(1) && o.back) o.back(); continue; }
-      let cur = box.querySelector('.' + sel); if (!L.includes(cur)) { if (cur) cur.classList.remove(sel); cur = null; } const pick = e => { if (cur) cur.classList.remove(sel); e.classList.add(sel); cur = e; e.scrollIntoView({ block: 'nearest', inline: 'nearest' }); if (o.sound) o.sound(); };
+      let cur = box.querySelector('.' + sel); if (!L.includes(cur)) { if (cur) cur.classList.remove(sel); cur = null; } const id = o.id || box; if (nav.id !== id) { nav.id = id; nav.i = -1; } else if (!cur && nav.i >= 0 && L.length) { cur = L[Math.min(nav.i, L.length - 1)]; cur.classList.add(sel); } nav.i = L.indexOf(cur); const pick = e => { if (cur) cur.classList.remove(sel); e.classList.add(sel); cur = e; e.scrollIntoView({ block: 'nearest', inline: 'nearest' }); if (o.sound) o.sound(); };
       if (fresh) { if (!cur) pick(o.first && L.find(e => e.matches(o.first)) || L[0]); else if (cur.type === 'range' && d[0]) { cur.value = +cur.value + d[0] * (cur.max - cur.min) / 10; cur.dispatchEvent(new Event('input', { bubbles: true })); } else {
         const c = cur.getBoundingClientRect(); let best = null, bs = 1e9; for (const e of L) { if (e === cur) continue; const r = e.getBoundingClientRect(), gap = d[0] ? (d[0] > 0 ? r.left - c.right : c.left - r.right) : d[1] > 0 ? r.top - c.bottom : c.top - r.bottom; if (gap < -8) continue; const off = d[0] ? Math.max(0, r.top - c.bottom, c.top - r.bottom) + Math.abs(r.top + r.height / 2 - c.top - c.height / 2) * .2 : Math.max(0, r.left - c.right, c.left - r.right) + Math.abs(r.left + r.width / 2 - c.left - c.width / 2) * .2, s = Math.max(0, gap) + off * 2.4; if (s < bs) { bs = s; best = e; } }
         if (best) pick(best); else if (d[1]) scr.scrollTop += d[1] * 90; } }
@@ -2359,6 +2363,112 @@ const PadGuide = (() => {
   return { setup(c) { C = c; }, open, close, busy, hint, ask, menu, get on() { return !!root; } };
 })();
 window.PadGuide = PadGuide;
+
+'use strict';
+// Two devices, one game, no internet. Source: games-src/shared/link/link.js; each game gets a copy.
+// The game always sends its whole state, so a missed message can never leave the two devices different.
+// Two ways to carry it: a code on the screen that the other camera reads, or, inside the Plane Link app, Bluetooth.
+// Link.setup({ key, code, theme, onstate(data, me, joined), onstatus() }); Link.create(); Link.send(data, name); Link.scan(name); Link.join(); Link.show(name)
+const Link = (() => {
+  const VER = 1, CAP = 560, RU = () => !!(window.Lang && Lang.ru), T = (en, ru) => RU() ? ru : en;
+  const native = window.PlaneNative || null; let C = null, R = null, box = null, stream = null, loop = 0, cyc = 0, status = 'off', lastName = '', mode = '', wake = null;
+  const store = () => { try { R ? localStorage.setItem(C.key + 'link', JSON.stringify(R)) : localStorage.removeItem(C.key + 'link'); } catch (e) {} };
+  const esc = s => String(s).replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';');
+
+  // ---------- bytes ----------
+  async function squeeze(b, on) { const s = new Blob([b]).stream().pipeThrough(on ? new CompressionStream('deflate-raw') : new DecompressionStream('deflate-raw')); return new Uint8Array(await new Response(s).arrayBuffer()); }
+  const crc = b => { let c = 0xffff; for (const x of b) { c ^= x << 8; for (let i = 0; i < 8; i++) c = c & 0x8000 ? (c << 1 ^ 0x1021) & 0xffff : c << 1 & 0xffff; } return c; };
+  // a frame: 'P' 'L', version, part, parts, check of the whole message (2 bytes), then its share of the bytes
+  async function frames(msg) { const b = await squeeze(new TextEncoder().encode(JSON.stringify(msg)), true), n = Math.ceil(b.length / CAP), k = crc(b), z = Math.ceil(b.length / n), out = []; for (let i = 0; i < n; i++) { const p = b.subarray(i * z, (i + 1) * z), f = new Uint8Array(7 + p.length); f.set([80, 76, VER, i, n, k >> 8, k & 255]); f.set(p, 7); out.push(f); } return out; }
+  function collector() { let k = -1, n = 0, got = []; return { get n() { return n; }, get have() { return got.filter(Boolean).length; }, async add(f) { // gives the message once every part is there
+    if (!f || f.length < 8 || f[0] !== 80 || f[1] !== 76) return { err: 'other' }; if (f[2] !== VER) return { err: 'version' }; const c = f[5] << 8 | f[6]; if (c !== k || n !== f[4]) { k = c; n = f[4]; got = []; } got[f[3]] = f.slice(7); if (this.have < n) return null;
+    const b = new Uint8Array(got.reduce((s, p) => s + p.length, 0)); let o = 0; for (const p of got) { b.set(p, o); o += p.length; } if (crc(b) !== k) { got = []; return null; } try { return { msg: JSON.parse(new TextDecoder().decode(await squeeze(b, false))) }; } catch (e) { return { err: 'version' }; } } }; }
+
+  // ---------- which message counts ----------
+  function take(m, joining) { // returns '' when the message was used, or why not
+    if (!m || m.v !== VER) return 'version'; if (m.g !== C.code) return 'game'; const same = R && R.i === m.i;
+    if (same && !joining) { if (m.f === R.me) return 'own'; if (m.s <= R.s) return 'old'; } else if (!joining) return 'match'; else if (same && m.f === R.me) return 'own'; else if (same && m.s < R.s) return 'old';
+    R = { i: m.i, s: m.s, me: 1 - m.f, d: null }; store(); keepAwake(); C.onstate(m.d, R.me, !same); return '';
+  }
+  const pack = () => ({ v: VER, g: C.code, i: R.i, s: R.s, f: R.me, d: R.d });
+
+  // ---------- Bluetooth, only inside the app ----------
+  const live = () => !!native && status === 'linked', post = m => native.post({ op: 'send', data: JSON.stringify(m) });
+  function radio(host) { if (native) { try { localStorage.setItem('plane-link-host', host ? '1' : '0'); } catch (e) {} native.post({ op: host ? 'host' : 'join' }); } }
+  if (native) native.on = (e, d) => {
+    if (e === 'state') { status = d; if (!C) return; if (d === 'linked') { post({ v: VER, hello: 1, g: C.code }); if (R && R.d) post(pack()); } if (mode === 'pair') pair(); C.onstatus && C.onstatus(d); }
+    if (e === 'msg' && C) { let m; try { m = JSON.parse(d); } catch (x) { return; } if (m.raw !== undefined) { if (m.g === C.code && C.onraw) C.onraw(m.raw); return; } if (m.hello) { if (m.g === C.code && R && R.d) post(pack()); return; } const r = take(m, mode === 'pair' && joining || !R); if (!r) close(); else if (r === 'match' && mode !== 'pair') { C.oninvite && C.oninvite(() => { if (!take(m, true)) close(); }); } }
+  };
+  let joining = false, rawPair = false;
+  function pair() { // waiting for the other device to come close
+    const w = { off: '', looking: joining ? T('Looking for the other device…', 'Ищу второе устройство…') : T('Waiting for the other device…', 'Жду второе устройство…'), linked: joining ? T('Linked. Waiting for the game…', 'Связь есть. Жду игру…') : T('Linked!', 'Связь есть!'), 'bluetooth-off': T('Bluetooth is off. Turn it on in Settings.', 'Bluetooth выключен. Включи его в Настройках.'), 'not-allowed': T('Allow Bluetooth: Settings > Apps > Plane Link.', 'Разреши Bluetooth: Настройки > Приложения > Plane Link.') }[status] || T('Bluetooth did not start. Close this and try again.', 'Bluetooth не включился. Закрой и попробуй ещё раз.');
+    if (status === 'linked' && (!joining || rawPair)) { close(); return; }
+    screen('pair', `<h2>${T('Link by Bluetooth', 'Связь по Bluetooth')}</h2><p>${joining ? T('On the other device: open this same game and start a game for two devices.', 'На втором устройстве: открой эту же игру и начни игру на двух устройствах.') : T('On the other device: open Plane Link, this same game, and press Join.', 'На втором устройстве: открой Plane Link, эту же игру и нажми «Присоединиться».')}</p><div class="lk-dot"></div><p><b>${w}</b></p>`, [['x', T('Close', 'Закрыть')]]);
+  }
+
+  // ---------- screens ----------
+  const CSS = `.lk{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:var(--lkbg);color:var(--lkink);font:500 18px/1.35 var(--lkfont);text-align:center;padding:max(16px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));box-sizing:border-box;-webkit-user-select:none;user-select:none}.lk *{box-sizing:border-box}.lk h2{margin:0;font:700 28px/1.1 var(--lkhead)}.lk p{margin:0;max-width:30em}
+.lk button{all:unset;box-sizing:border-box;cursor:pointer;min-height:54px;padding:8px 18px;border-radius:14px;background:var(--lkcard);font-weight:700;text-align:center;width:100%;max-width:420px}.lk button.big{background:var(--lkhot);color:#fff}.lk button.lksel{outline:4px solid var(--lkink);outline-offset:2px}.lk-b{display:flex;flex-direction:column;gap:10px;width:100%;align-items:center;flex:none}
+.lk canvas{background:#fff;border-radius:14px;display:block;flex:none;touch-action:none}.lk-v{position:relative;width:min(100%,58vh,620px);aspect-ratio:1;border-radius:18px;overflow:hidden;background:#000;flex:none}.lk-v video{width:100%;height:100%;object-fit:cover;display:block}.lk-v i{position:absolute;inset:11%;border:4px solid #fff;border-radius:18px;opacity:.85}.lk .lk-s{min-height:2.7em;display:flex;align-items:center;justify-content:center;font-weight:700}
+.lk-dot{width:34px;height:34px;border-radius:50%;background:var(--lkhot);animation:lk 1.2s ease-in-out infinite alternate}@keyframes lk{to{transform:scale(.55);opacity:.5}}@media (orientation:landscape) and (max-height:600px){.lk{gap:8px}.lk h2{font-size:22px}.lk-b{flex-direction:row;justify-content:center}.lk button{min-height:46px;width:auto}}`;
+  function screen(m, html, btns) {
+    if (!document.getElementById('lkcss')) { const s = document.createElement('style'); s.id = 'lkcss'; s.textContent = CSS; document.head.append(s); }
+    if (mode !== m || !box) { if (box) box.remove(); box = document.createElement('div'); box.className = 'lk'; const t = C.theme; for (const k in t) box.style.setProperty('--lk' + k, t[k]); for (const n of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'touchstart', 'touchmove', 'touchend', 'mousedown', 'keydown']) box.addEventListener(n, e => e.stopPropagation()); box.addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('button'); if (b && ACT[b.dataset.k]) ACT[b.dataset.k](); }); (C.host ? C.host() : document.body).append(box); if (C.host) box.style.position = 'absolute'; if (!pads) { pads = true; requestAnimationFrame(pad); } }
+    mode = m; box.innerHTML = html + `<div class="lk-b">${btns.map(([k, t, c]) => `<button type="button" data-k="${k}" class="${c || ''}">${t}</button>`).join('')}</div>`;
+  }
+  let pads = false; function pad() { if (!box) { pads = false; return; } requestAnimationFrame(pad); if (window.PadGuide) PadGuide.menu(box, { id: 'lk' + mode, cls: 'lksel', first: '.big', back: () => close() }); }
+  const ACT = { x: () => close(), scan: () => scan(lastName), flip: () => { back = !back; camera(); }, again: () => camera() };
+  function stop() { clearInterval(cyc); cyc = 0; loop++; if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; } }
+  function close() { const m = mode; stop(); mode = ''; joining = false; if (box) { box.remove(); box = null; } if (m && C.onclose) C.onclose(m); }
+  async function keepAwake() { try { if (R && navigator.wakeLock && !document.hidden && (!wake || wake.released)) wake = await navigator.wakeLock.request('screen'); } catch (e) {} }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && C) keepAwake(); });
+
+  // ---------- my code, for the other camera ----------
+  function paint(cv, bytes, px) { const q = qrcode(0, 'L'); q.addData(String.fromCharCode(...bytes), 'Byte'); q.make(); const n = q.getModuleCount(), full = n + 6, d = Math.min(4, window.devicePixelRatio || 1), m = Math.max(1, Math.floor(px * d / full)); cv.width = cv.height = m * full; cv.style.width = cv.style.height = m * full / d + 'px'; const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); g.fillStyle = '#000'; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) g.fillRect((x + 3) * m, (y + 3) * m, m, m); }
+  async function show(name) {
+    if (!R || !R.d) return; lastName = name || lastName; if (native) { if (status !== 'linked') { joining = false; pair(); } return; } const f = await frames(pack()); stop(); const n = esc(lastName);
+    screen('code', `<h2>${T(`${n}, scan this`, `${n}, отсканируй`)}</h2><canvas role="img" aria-label="${T('Code to scan', 'Код для сканирования')}"></canvas><p>${R.s < 2 ? T(`On the other device: open this same game and press <b>Join on this device</b>.`, `На втором устройстве: открой эту же игру и нажми <b>«Присоединиться с этого устройства»</b>.`) : T(`${n}: press <b>Scan</b> on your device and hold it over this code.`, `${n}: нажми <b>«Сканировать»</b> на своём устройстве и наведи на этот код.`)}</p>`, [['scan', T(`Then scan ${n}'s screen`, `Потом отсканировать экран: ${n}`), 'big'], ['x', T('Look at the game', 'Смотреть на игру')]]);
+    const cv = box.querySelector('canvas'), room = () => Math.min(box.clientWidth - 24, box.clientHeight * .58, 640); let i = 0; const step = () => paint(cv, f[i++ % f.length], room()); step(); if (f.length > 1) cyc = setInterval(step, 260); api.frames = f;
+  }
+
+  // ---------- the camera ----------
+  let back = true, zx = null; const reader = () => zx || (zx = (async () => { const u = new URL('./zxing_reader.wasm', location.href), b = await (await fetch(u)).arrayBuffer(); await ZXingWASM.prepareZXingModule({ overrides: { wasmBinary: b }, fireImmediately: true }); })().catch(e => { zx = null; throw e; }));
+  function scan(name, join) { lastName = name || lastName; stop(); joining = !!join; if (native) { joining = !!join; if (join) radio(false); return pair(); } camera(); }
+  async function camera() {
+    stop(); const me = loop, n = esc(lastName);
+    screen('scan', `<h2>${joining ? T('Join the game', 'Присоединиться') : T(`Scan ${n}'s screen`, `Сканируй экран: ${n}`)}</h2><div class="lk-v"><video playsinline muted autoplay></video><i></i></div><p class="lk-s" role="status">${T('Hold the code inside the frame.', 'Держи код внутри рамки.')}</p>`, [['flip', T('Use the other camera', 'Другая камера')], ['x', T('Cancel', 'Отмена')]]);
+    const v = box.querySelector('video'), s = t => { const e = box && box.querySelector('.lk-s'); if (e && e.textContent !== t) e.textContent = t; };
+    const fail = t => { if (me !== loop) return; screen('scan2', `<h2>${T('The camera did not start', 'Камера не включилась')}</h2><p>${t}</p>`, [['again', T('Try again', 'Ещё раз'), 'big'], ['x', T('Cancel', 'Отмена')]]); };
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return fail(T('This browser cannot use the camera here.', 'Здесь этот браузер не может включить камеру.'));
+    try { const q = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: back ? 'environment' : 'user', width: { ideal: 1920 }, height: { ideal: 1080 } } }); if (me !== loop) return q.getTracks().forEach(t => t.stop()); stream = q; v.srcObject = q; await v.play().catch(() => {}); await reader(); }
+    catch (e) { return fail(e.name === 'NotAllowedError' ? T('Press Try again and choose Allow. If no question appears: Settings > Apps > Safari > Camera > Allow.', 'Нажми «Ещё раз» и выбери «Разрешить». Если вопроса нет: Настройки > Приложения > Safari > Камера > Разрешить.') : T('Close other apps that use the camera, then try again.', 'Закрой другие приложения с камерой и попробуй ещё раз.')); }
+    const cv = document.createElement('canvas'), g = cv.getContext('2d', { willReadFrequently: true }), col = collector(); let small = false;
+    while (me === loop) {
+      const w = v.videoWidth, h = v.videoHeight; if (w && h) {
+        // the square the player sees, read at full detail and, every second time, at half: near and blurred codes read better small
+        const a = Math.min(w, h), z = Math.min(a, small ? 540 : 1080); small = !small; if (cv.width !== z) cv.width = cv.height = z; g.drawImage(v, (w - a) / 2, (h - a) / 2, a, a, 0, 0, z, z); let r = []; try { r = await ZXingWASM.readBarcodes(g.getImageData(0, 0, z, z), { formats: ['QRCode'], tryHarder: true, maxNumberOfSymbols: 1 }); } catch (e) {} if (me !== loop) return;
+        if (r[0] && r[0].bytes && r[0].bytes.length) { const o = await col.add(r[0].bytes); if (me !== loop) return; if (o === null) s(`${col.have} / ${col.n}`); else { const why = o.err || take(o.msg, joining); if (!why) { beep(); return mode === 'scan' ? close() : undefined; } s(WHY(why)); } }
+      }
+      await new Promise(f => setTimeout(f, 45));
+    }
+  }
+  const WHY = k => ({ other: T('That is not a code from this game.', 'Это код не из этой игры.'), version: T('The two devices have different versions. Update Plane Games on both.', 'На устройствах разные версии. Обнови Plane Games на обоих.'), game: T('That code is from another game. Open the same game on both devices.', 'Это код другой игры. Открой одну и ту же игру на обоих устройствах.'), own: T('That is your own code. Scan the other device.', 'Это твой код. Сканируй второе устройство.'), old: T('You already have this one. The other turn is not finished yet.', 'Это уже есть. Другой ход ещё не закончен.'), match: T('That is a different match. Go to the first screen and press Join.', 'Это другая партия. Вернись на первый экран и нажми «Присоединиться».') })[k];
+  function beep() { try { const A = beep.a = beep.a || new (window.AudioContext || window.webkitAudioContext)(), o = A.createOscillator(), g = A.createGain(); if (A.state !== 'running') A.resume(); o.frequency.value = 1100; g.gain.setValueAtTime(.08, A.currentTime); g.gain.exponentialRampToValueAtTime(.0001, A.currentTime + .15); o.connect(g).connect(A.destination); o.start(); o.stop(A.currentTime + .15); } catch (e) {} }
+
+  const api = {
+    setup(c) { C = c; try { R = JSON.parse(localStorage.getItem(c.key + 'link')); } catch (e) { R = null; } if (native) native.post({ op: 'state' }); },
+    // a new match, started on this device
+    create() { R = { i: 1 + Math.floor(Math.random() * 4294967294), s: 0, me: 0, d: null }; store(); radio(true); keepAwake(); },
+    // sends the state. quiet: only by Bluetooth, no code on the screen
+    send(data, name, quiet) { if (!R) return; R.s++; R.d = JSON.parse(JSON.stringify(data)); store(); lastName = name || lastName; if (live()) post(pack()); else if (!quiet) return show(name); },
+    show, scan: n => scan(n, false), join: () => scan('', true), resume() { keepAwake(); if (native && status !== 'linked') { let h = R && R.me === 0; native.post({ op: h ? 'host' : 'join' }); } }, close, live, native: !!native,
+    // for games in real time: a plain two-way pipe
+    raw: m => { if (live()) native.post({ op: 'send', data: JSON.stringify({ g: C.code, raw: m }) }); }, pair(join) { rawPair = true; joining = !!join; radio(!join); pair(); },
+    get me() { return R ? R.me : 0; }, get on() { return !!box; }, get status() { return status; }, get can() { return !!native || !!(navigator.mediaDevices && window.CompressionStream); }, _take: take, _collector: collector, _frames: frames, _pack: pack, frames: null
+  };
+  return api;
+})();
+window.Link = Link;
 
 // ---------- Game, menus, saves and controls ----------
 const $ = s => document.querySelector(s), ELS = ['water', 'earth', 'fire', 'air'], CAP = { water: 'Water', earth: 'Earth', fire: 'Fire', air: 'Air' };
@@ -2397,7 +2507,7 @@ function layout() {
 }
 const blank = () => ({ x: 0, y: 0, p: 0, k: 0, b: 0, z: 0, t: 0, g: 0 }), touch = [blank(), blank()], held = new Map(), keys = {}, edge = [blank(), blank()]; let Z = [];
 function zones() {
-  Z = []; const two = G && G.mode === 'versus', H = V.h; V.ground = two ? H * .6 : H * .79; V.zoom = (two ? .91 : G && G.mode === 'practice' ? 1.12 : 1.3) * H / 440; V.off = !G || G.demo ? (G && G.solo ? (G.mode === 'pose' && screen === 'armory' ? V.w * .3 : V.w * .27) : 200) : 0; V.solo = !!(G && G.solo); if (!G || G.demo) return;
+  Z = []; const two = G && G.mode === 'versus' && !G.net, H = V.h; V.ground = two ? H * .6 : H * .79; V.zoom = (two ? .91 : G && G.mode === 'practice' ? 1.12 : 1.3) * H / 440; V.off = !G || G.demo ? (G && G.solo ? (G.mode === 'pose' && screen === 'armory' ? V.w * .3 : V.w * .27) : 200) : 0; V.solo = !!(G && G.solo); if (!G || G.demo) return;
   // Six buttons in two rows, the same places for everyone: Guard Throw Surge above Punch Kick Bend
   const side = (p, x0, x1, r, gap, sr) => {
     const y1 = H - V.b - r - 2, y0 = y1 - gap; Z.push({ p, k: 'stick', x: x0 + sr + 8, y: H - V.b - sr - 12, r: sr, zx0: x0 - 70, zx1: x1 - gap * 2 - r * 2 - 16, zy: two ? V.ground + 4 : 90 });
@@ -2431,8 +2541,8 @@ function readPads() {
     let p = pads.indexOf(g.index); if (p < 0) { if (Object.values(now).some(Boolean)) { p = pads.indexOf(-1); if (p >= 0) { pads[p] = g.index; toast(`Controller ${p + 1} connected`); PadGuide.hint(); } } if (p < 0) continue; }
     const ax = g.axes[0] || 0, ay = g.axes[1] || 0, rx = g.axes[2] || 0, ry = g.axes[3] || 0, rs = now.rs = Math.hypot(rx, ry) > .6, x = now[14] ? -1 : now[15] ? 1 : Math.abs(ax) > .35 ? Math.sign(ax) : 0, y = now[12] ? 1 : now[13] ? -1 : Math.abs(ay) > .5 ? -Math.sign(ay) : 0;
     if (hit(8)) { padGuide(); return [blank(), blank()]; }
-    if (x || y || Object.values(now).some(Boolean)) padUsed[G && G.mode !== 'versus' ? 0 : p] = true;
-    if (screen === 'fight' && !paused && G) { const q = G.mode === 'versus' ? p : 0, o = out[q]; if (x) o.x = x; if (y) o.y = y; if (now[0]) o.y = 1; if (now[4]) o.g = 1; if (hit(6)) edge[q].d = 1; if (hit(11)) { edge[q].p = 1; edge[q].art = 1; } if (hit(10)) { edge[q].z = 1; edge[q].fx = 0; edge[q].fy = -1; } if (rs && !prev.rs) { edge[q].b = 1; edge[q].fx = Math.abs(rx) > Math.abs(ry) ? Math.sign(rx) : 0; edge[q].fy = Math.abs(ry) >= Math.abs(rx) ? -Math.sign(ry) : 0; } if (hit(2)) edge[q].p = 1; if (hit(3)) edge[q].k = 1; if (hit(1)) edge[q].b = 1; if (hit(5)) edge[q].z = 1; if (hit(7)) edge[q].t = 1; if (hit(9)) pause(); }
+    if (x || y || Object.values(now).some(Boolean)) padUsed[G && (G.mode !== 'versus' || G.net) ? 0 : p] = true;
+    if (screen === 'fight' && !paused && G) { const q = G.mode === 'versus' && !G.net ? p : 0, o = out[q]; if (x) o.x = x; if (y) o.y = y; if (now[0]) o.y = 1; if (now[4]) o.g = 1; if (hit(6)) edge[q].d = 1; if (hit(11)) { edge[q].p = 1; edge[q].art = 1; } if (hit(10)) { edge[q].z = 1; edge[q].fx = 0; edge[q].fy = -1; } if (rs && !prev.rs) { edge[q].b = 1; edge[q].fx = Math.abs(rx) > Math.abs(ry) ? Math.sign(rx) : 0; edge[q].fy = Math.abs(ry) >= Math.abs(rx) ? -Math.sign(ry) : 0; } if (hit(2)) edge[q].p = 1; if (hit(3)) edge[q].k = 1; if (hit(1)) edge[q].b = 1; if (hit(5)) edge[q].z = 1; if (hit(7)) edge[q].t = 1; if (hit(9)) pause(); }
     else menuPad(p, x, y, hit, prev.x !== x || prev.y !== y || tick - (prev.at || 0) > 14, now, g.index);
     if (screen !== 'fight' && Math.abs(ry) > .25) { const sc = document.querySelector('.scr.on .scroll'); if (sc) sc.scrollTop += ry * 14; }
     now.x = x; now.y = y; if (!now.at) now.at = prev.at || 0;
@@ -2453,7 +2563,7 @@ addEventListener('keydown', e => { if (e.repeat) return; keys[e.code] = 1; SND.i
 function inputs(P2) { return [0, 1].map(p => { const t = touch[p], k = KM[p], g = P2[p], e = edge[p], i = { x: t.x || g.x || (keys[k.x1] ? 1 : 0) - (keys[k.x0] ? 1 : 0), y: t.y || g.y || (keys[k.up] ? 1 : 0) - (keys[k.dn] ? 1 : 0), p: e.p, k: e.k, b: e.b, z: e.z, t: e.t, d: e.d, art: e.art, fx: e.fx, fy: e.fy, g: t.g || g.g || (keys[k.g] ? 1 : 0) }; edge[p] = blank(); return i; }); }
 
 // ---------- Matches ----------
-function begin(o) { G = Object.assign({ rigs: [new Rig(), new Rig()], acc: 0, over: 0 }, o); G.S = new Sim(o.a, o.b, { need: o.need || 2, seed: Date.now() % 1e6, startHp: o.startHp, untimed: o.untimed, arena: o.arena }); G.brain = o.level !== undefined ? new Brain(o.level, Date.now() % 99991, o.style) : null; hudS[0].hp = hudS[1].hp = 1; FX.p = []; FX.words = []; paused = false; cam.x = W / 2; edge[0] = blank(); edge[1] = blank(); touch[0] = blank(); touch[1] = blank(); held.clear(); buildScene(G.scene); show(o.demo ? screen : 'fight'); zones(); if (!o.demo) SND.play('gong'); }
+function begin(o) { G = Object.assign({ rigs: [new Rig(), new Rig()], acc: 0, over: 0 }, o); G.S = new Sim(o.a, o.b, { need: o.need || 2, seed: o.seed || Date.now() % 1e6, startHp: o.startHp, untimed: o.untimed, arena: o.arena }); G.brain = o.level !== undefined ? new Brain(o.level, Date.now() % 99991, o.style) : null; hudS[0].hp = hudS[1].hp = 1; FX.p = []; FX.words = []; paused = false; cam.x = W / 2; edge[0] = blank(); edge[1] = blank(); touch[0] = blank(); touch[1] = blank(); held.clear(); buildScene(G.scene); show(o.demo ? screen : 'fight'); zones(); if (!o.demo) SND.play('gong'); }
 function demo() { const a = ELS[Math.random() * 4 | 0], b = ELS[(ELS.indexOf(a) + 1 + (Math.random() * 3 | 0)) % 4], W2 = Object.keys(WEAPONS), i = Math.random() * CLIMB.length | 0, F = foeSpec(i, 0, DIFF[0]); begin({ demo: 1, mode: 'demo', a: { ...hero(a), name: '', mods: {}, hp: 125 }, b: { el: b === F.el ? F.el : b, look: F.look.replace(F.el, b), wpn: F.wpn, rar: F.rar, name: '' }, scene: SCN[a], level: .75, untimed: 1 }); G.brain2 = new Brain(.75, Date.now() % 7777); G.S.pt = 90; }
 // A still figure behind the menus: your fighter, or the rival you are about to meet
 function pose(o, scene, flip) { const k = JSON.stringify([o.el, o.look, o.wpn, o.rar, o.charm, scene, flip]); if (G && G.solo === k) return; const r = G && G.solo && !!G.flip === !!flip && G.scene === scene ? G.rigs[0] : null; begin({ demo: 1, mode: 'pose', solo: k, flip, a: { ...o, name: '' }, b: { el: 'air', name: '' }, scene, untimed: 1 }); if (r) { G.rigs[0] = r; r.chains = null; } G.S.pt = -1e9; const f = G.S.f[0]; f.x = W / 2; f.dir = flip ? -1 : 1; G.S.f[1].x = W / 2 + (flip ? -400 : 400); cam.x = f.x; }
@@ -2476,6 +2586,30 @@ function versus() {
   if (save.vm === 2) return gauntlet('duo'); if (save.vm === 1 && !night) night = { w: [0, 0], perks: [[], []], wpn: save.vw.slice(), last: '' }; const N = save.vm === 1 ? night : null, P2 = p => { const m = MODS(); if (N) for (const id of N.perks[p]) PERKS.find(q => q.id === id).f(m); return { el: save.vs[p], name: 'Player ' + (p + 1), hp: 125 * (1 + save.edge[p] * .25), wpn: N ? N.wpn[p] : save.vw[p], rar: 1, mods: m, tech: allTech }; };
   let sc = PLACES[save.va][1]; if (!sc) { const L = ['marsh', 'forge', 'canyon', 'cloud', 'bamboo', 'lake', 'roof'].filter(x => !N || x !== N.last); sc = L[Math.random() * L.length | 0]; } if (N) N.last = sc; begin({ mode: 'versus', need: N ? 1 : 2, a: P2(0), b: P2(1), scene: sc, arena: RULE[sc] || '' });
 }
+// Two devices, live by Bluetooth (only in the Plane Link app). Both run the same fight: each sends its buttons for a moment ahead, and a frame is played only when both sets are there.
+const NET = {
+  me: 0, open: false, pick2: 0, peer: null, DELAY: 5, f: 0, last: 0, box: [[], []], out: [], wait: 0, stall: 0, sums: [null, null],
+  pick: () => ({ el: save.vs[0], w: save.vw[0], e: save.edge[0] }),
+  lobby(me) { NET.me = me; NET.open = true; NET.peer = null; vsWins = [0, 0]; if (Link.live()) NET.greet(); Link.pair(!!me); },
+  greet() { Link.raw({ hi: NET.pick(), me: NET.me }); toast('Linked. Waiting for the other player.', 4000); },
+  again() { NET.open = true; toast('Waiting for the other player.', 60000); Link.raw({ hi: NET.pick(), me: NET.me }); NET.host(); },
+  host() { if (NET.me || !NET.open || !NET.peer) return; const P = (p, c) => ({ el: c.el, name: 'Player ' + (p + 1), hp: 125 * (1 + c.e * .25), wpn: c.w, rar: 1, mods: MODS(), tech: allTech }); let sc = PLACES[save.va][1]; if (!sc) sc = ['marsh', 'forge', 'canyon', 'cloud', 'bamboo', 'lake', 'roof'][Math.random() * 7 | 0]; if (NET.stall > 90) NET.DELAY = Math.min(9, NET.DELAY + 2); const o = { delay: NET.DELAY, a: P(0, NET.pick()), b: P(1, NET.peer), scene: sc, arena: RULE[sc] || '', seed: 1 + Math.floor(Math.random() * 1e6) }; Link.raw({ go: o }); NET.go(o); },
+  go(o) { NET.open = false; NET.peer = null; NET.f = NET.last = NET.stall = 0; NET.DELAY = o.delay; NET.sums = [null, null]; NET.box = [[], []]; NET.out = []; toast('Fight!', 900); begin({ mode: 'versus', net: 1, need: 2, ...JSON.parse(JSON.stringify(o)) }); },
+  got(m) {
+    if (m.hi) { if (m.me === NET.me) return NET.open && toast('One presses Start, the other Join.', 4000); const fresh = !NET.peer; NET.peer = m.hi; if (NET.open && fresh && NET.me) Link.raw({ hi: NET.pick(), me: 1 }); if (!NET.me && G && G.net && !G.over) NET.open = true; NET.host(); }
+    if (m.re && G && G.net) { NET.open = true; Link.raw({ hi: NET.pick(), me: NET.me }); } if (m.go && NET.me && (NET.open || G && G.net)) NET.go(m.go); if (m.i && G && G.net && m.n === G.seed) { if (m.c && Math.abs(m.c[0] - NET.f) < 200) NET.sums[1 - NET.me] = m.c; NET.check(); m.i.forEach((v, k) => { NET.box[1 - NET.me][m.f + k] = v; }); } if (m.bye && G && G.net) { paused = false; title(); toast('The other player left.', 3000); }
+  },
+  // sends this frame's buttons (played DELAY frames later) and says whether the next frame can be played
+  ready(P2) {
+    const f = NET.f; if (NET.last <= f) { const i = inputs(P2)[0], v = [i.x, i.y, i.p, i.k, i.b, i.z, i.t, i.d, i.art, i.fx, i.fy, i.g].map(q => q || 0); NET.box[NET.me][f + NET.DELAY] = v; NET.out.push(v); NET.last = f + 1; if (NET.out.length > 1) { NET.push(f + NET.DELAY + 1); } }
+    const ok = f < NET.DELAY || !!(NET.box[0][f] && NET.box[1][f]); if (ok) NET.wait = 0; else { G.acc = Math.min(G.acc, 34); if (++NET.wait === 45) toast('Waiting for the other device.', 1500); if (NET.wait > 90) NET.wait = 0; NET.stall++; if (NET.out.length) NET.push(f + NET.DELAY + 1); } return ok;
+  },
+  push(end) { Link.raw({ n: G.seed, f: end - NET.out.length, i: NET.out, c: NET.sums[NET.me] }); NET.out = []; },
+  // once a second both compare the fight; if it ever differs, the host starts the match again
+  check() { const [a, b] = NET.sums; if (NET.me || !a || !b || a[0] !== b[0] || G.over) return; if (a[1] !== b[1]) { NET.sums = [null, null]; Link.raw({ re: 1 }); NET.open = true; toast('The two devices fell out of step. The match starts over.', 3000); } },
+  take() { if (NET.f % 60 === 0) { NET.sums[NET.me] = [NET.f, JSON.stringify(G.S.f.map(f => [f.x, f.y, f.hp, f.dir]))]; NET.check(); } const f = NET.f++, un = (v, p) => { if (!v) return blank(); const [x, y, a, k, b, z, t, d, art, fx, fy, g] = v; return { x, y, p: a, k, b, z, t, d, art, fx, fy, g }; }; const r = [un(NET.box[0][f]), un(NET.box[1][f])]; delete NET.box[0][f]; delete NET.box[1][f]; return r; }
+};
+Link.setup({ key: 'elemental-duel.', code: 4, host: () => stage, theme: { bg: '#04070d', ink: '#f4f1ea', card: '#223047', hot: '#b4431f', font: 'Avenir Next,Helvetica Neue,sans-serif', head: 'Optima,Candara,sans-serif' }, onstate() {}, onraw: m => NET.got(m), onstatus(s) { if (s === 'linked') { if (NET.open) NET.greet(); else if (G && G.net && !G.over && !NET.me) { NET.open = true; Link.raw({ re: 1 }); NET.peer = null; toast('Linked again. The match starts over.', 3000); } } else if (G && G.net && !G.over) toast('Link lost. Move closer together.', 5000); } });
 const LESSONS = [ // text, done?, what the partner does: 1 attacks, 2 guards
   ['Slide the left pad to walk. Push up to jump.', L => L.moved > 50 && L.jump], ['Tap Punch three times.', L => L.hook], ['Mix them: Punch, Punch, Kick.', L => L.spin], ['Hold toward your rival and tap Kick. It is slow, but it crushes guards.', L => L.heavy],
   ['Hold Guard and block two hits.', L => L.guard >= 2, 1], ['Perfect guard: tap Guard just before the hit lands.', L => L.parry, 1], ['Your partner is guarding. Step in close and tap Throw.', L => L.toss, 2],
@@ -2577,7 +2711,7 @@ function finish(w) {
     const done = settle(S, win), bt = done.length ? ` Bounty done: ${done.map(d => d.t + ', ' + d.c + ' coins').join('. ')}.` : '';
     if (win) { gaunt.n++; const c = Math.round((10 + gaunt.n * 4) * (1 + H.lv * .02)); gaunt.coins += c; H.coins += c; gainXp(H, 22); const f = S.f[0]; gaunt.hp = Math.min(f.maxhp, f.hp + f.maxhp * .28); if (gaunt.n > save.best) { save.best = gaunt.n; save.bestEl = gaunt.el; } let box = ''; if (gaunt.n % 5 === 0) { const l = give(H, rollItem(H, actOf(Math.min(H.pos, 28)) + 1, .5, Math.random)); gaunt.items.push(l.id); box = ` You found ${ITEM[l.id].n}.`; } h = gaunt.n + (gaunt.n === 1 ? ' rival down' : ' rivals down'); t = `${c} coins. You recover to ${Math.round(gaunt.hp)} health.${box || ` A chest waits after rival ${Math.ceil((gaunt.n + 1) / 5) * 5}.`}${bt}`; b = [gaunt.n % 2 === 0 ? ['Choose a scroll', () => perkPick(), 1] : ['Next rival', () => gauntlet(), 1], ['Stop here', title]]; }
     else { h = 'The night wins'; t = `You beat ${gaunt.n} and earned ${gaunt.coins} coins${gaunt.items.length ? ' and ' + gaunt.items.map(i => ITEM[i].n).join(', ') : ''}. Your record is ${save.best}.${bt}`; b = [['Try again', () => gauntlet(true), 1], ['Armory' + (H.news.length ? ' •' : ''), () => armory()], ['Menu', title]]; } store(); }
-  else if (m === 'versus') { vsWins[w]++; H.coins += 20; store(); h = `Player ${w + 1} wins`; t = `Tonight: Player 1 has ${vsWins[0]}, Player 2 has ${vsWins[1]}. Every match adds 20 coins to the climb.`; b = [['Rematch', versus, 1], ['Change fighters', vsPick], ['Menu', title]]; }
+  else if (m === 'versus') { vsWins[w]++; H.coins += 20; store(); h = `Player ${w + 1} wins`; t = `Tonight: Player 1 has ${vsWins[0]}, Player 2 has ${vsWins[1]}. Every match adds 20 coins to the climb.`; b = [['Rematch', G.net ? NET.again : versus, 1], ['Change fighters', G.net ? () => { Link.raw({ bye: 1 }); vsPick(); } : vsPick], ['Menu', G.net ? () => { Link.raw({ bye: 1 }); title(); } : title]]; if (G.net) h = w === NET.me ? 'You win' : 'You lose'; }
   else { h = 'You are ready'; t = 'Every element uses the same buttons, so you can switch any time.'; b = [['Begin the climb', climb, 1], ['Menu', title]]; }
   SND.play(win || m === 'versus' ? 'win' : 'lose'); $('#rh').textContent = h; $('#rt').innerHTML = t; btns($('#rb'), b); const g = G; setTimeout(() => { if (G === g) show('result'); }, wait);
 }
@@ -2648,7 +2782,7 @@ function perkPick(then) {
   $('#pl').replaceChildren(...pick.map(p => { const b = document.createElement('button'); b.className = 'scroll-card ' + (p.el || 'any'); const h = document.createElement('b'), s = document.createElement('span'); h.textContent = p.n; s.textContent = p.d + (p.el ? `. Works while you fight as ${CAP[p.el]}` : ''); b.append(h, s); b.onclick = () => { SND.init(); SND.play('heal'); own.push(p.id); done(); }; return b; }));
 }
 function vsPick() {
-  night = null; if (!G || G.mode !== 'demo') demo(); show('vs'); [0, 1].forEach(p => { elRow($('#v' + p), save.vs[p], el => { save.vs[p] = el; store(); refoc(vsPick); }, p); $('#vd' + p).textContent = DESC[save.vs[p]]; const w = $('#vw' + p), W2 = Object.keys(WEAPONS); w.textContent = 'Weapon: ' + WEAPONS[save.vw[p]].name; w.onclick = () => { SND.init(); SND.play('tap'); save.vw[p] = W2[(W2.indexOf(save.vw[p]) + 1) % W2.length]; store(); refoc(vsPick); }; $('#vn' + p).textContent = WEAPONS[save.vw[p]].note + '. ' + ART[save.vw[p]].name + ': Toward + Punch.'; const b = $('#vh' + p); b.textContent = 'Health ' + ['100%', '125%', '150%'][save.edge[p]]; b.onclick = () => { SND.init(); SND.play('tap'); save.edge[p] = (save.edge[p] + 1) % 3; store(); refoc(vsPick); }; }); $('#vm').textContent = MODES[save.vm][1]; const cyc = (k, n) => () => { save[k] = (save[k] + 1) % n; store(); refoc(vsPick); }; btns($('#vb'), [[`Mode: ${MODES[save.vm][0]}`, cyc('vm', 3)], ...(save.vm < 2 ? [[`Arena: ${PLACES[save.va][0]}`, cyc('va', PLACES.length)]] : []), ['Fight', () => { vsWins = [0, 0]; versus(); }, 1]]);
+  night = null; if (!G || G.mode !== 'demo') demo(); show('vs'); [0, 1].forEach(p => { elRow($('#v' + p), save.vs[p], el => { save.vs[p] = el; store(); refoc(vsPick); }, p); $('#vd' + p).textContent = DESC[save.vs[p]]; const w = $('#vw' + p), W2 = Object.keys(WEAPONS); w.textContent = 'Weapon: ' + WEAPONS[save.vw[p]].name; w.onclick = () => { SND.init(); SND.play('tap'); save.vw[p] = W2[(W2.indexOf(save.vw[p]) + 1) % W2.length]; store(); refoc(vsPick); }; $('#vn' + p).textContent = WEAPONS[save.vw[p]].note + '. ' + ART[save.vw[p]].name + ': Toward + Punch.'; const b = $('#vh' + p); b.textContent = 'Health ' + ['100%', '125%', '150%'][save.edge[p]]; b.onclick = () => { SND.init(); SND.play('tap'); save.edge[p] = (save.edge[p] + 1) % 3; store(); refoc(vsPick); }; }); $('#vm').textContent = MODES[save.vm][1]; $('#v1').parentElement.style.visibility = NET.pick2 ? 'hidden' : ''; $('#v0').previousElementSibling.textContent = NET.pick2 ? 'Your fighter' : 'Player 1'; const cyc = (k, n) => () => { save[k] = (save[k] + 1) % n; store(); refoc(vsPick); }; if (NET.pick2) { $('#vm').textContent = 'Pick your fighter. One of you presses Start, the other Join.'; return btns($('#vb'), [['One screen', () => { NET.pick2 = 0; vsPick(); }], [`Arena: ${PLACES[save.va][0]}`, cyc('va', PLACES.length)], ['Join', () => NET.lobby(1)], ['Start', () => NET.lobby(0), 1]]); } btns($('#vb'), [...(Link.native ? [['Two devices', () => { NET.pick2 = 1; vsPick(); }]] : []), [`Mode: ${MODES[save.vm][0]}`, cyc('vm', 3)], ...(save.vm < 2 ? [[`Arena: ${PLACES[save.va][0]}`, cyc('va', PLACES.length)]] : []), ['Fight', () => { vsWins = [0, 0]; versus(); }, 1]]);
 }
 const row = (k, n, d) => `<tr><td>${k}</td><td>${n}</td><td>${d}</td></tr>`, head = t => `<tr><th colspan="3">${t}</th></tr>`;
 const BD = { // what each bend does, in plain words
@@ -2694,7 +2828,7 @@ function combos(el = save.el) {
 let drag = null, dragged = false; stage.addEventListener('pointerdown', e => { const sc = e.target.closest('.scroll'); dragged = false; drag = sc ? { sc, y: toStage(e).y, v: 0 } : null; }); addEventListener('pointermove', e => { if (!drag) return; const y = toStage(e).y, d = drag.y - y; if (!dragged && Math.abs(d) < 8) return; dragged = true; drag.sc.scrollTop += d; drag.v = d; drag.y = y; });
 const undrag = () => { if (!drag) return; const g = drag; drag = null; let v = Math.max(-40, Math.min(40, g.v)); const go = () => { if (drag || Math.abs(v) < .5) return; g.sc.scrollTop += v; v *= .94; requestAnimationFrame(go); }; if (dragged) go(); }; addEventListener('pointerup', undrag); addEventListener('pointercancel', undrag);
 function settings() { if (!G || G.mode !== 'demo') demo(); show('settings'); let n = 0; $('#settings h2').onclick = () => { if (++n === 7) { const H = save.h; for (const t of ITEMS) if (!H.own[t.id]) H.own[t.id] = { lv: Math.max(H.lv, 12), st: 0 }; H.lv = Math.max(H.lv, 12); H.pos = CLIMB.length; H.duel = 5; H.coins += 5000; store(); toast('Everything is open for testing'); } }; const set = () => { SND.on = save.snd; SND.music = save.mus; store(); }; btns($('#sb'), [[`Sound: ${save.snd ? 'on' : 'off'}`, () => { save.snd = !save.snd; set(); refoc(settings); }], [`Music: ${save.mus ? 'on' : 'off'}`, () => { save.mus = !save.mus; set(); refoc(settings); }], ['English / Русский', Lang.toggle], ['Controller', () => PadGuide.open()], ['Reset progress', () => PadGuide.ask({ title: 'Start from zero?', text: 'You lose your level, gear, coins, scrolls and records in Elemental Duel. This cannot be undone.', yes: 'Delete my progress', no: 'Keep my progress', onYes: () => Lang.wipe('elemental-duel.') })]]); }
-function pause() { if (paused || !G || G.demo || G.over) return; paused = true; held.clear(); touch[0] = blank(); touch[1] = blank(); store(); show('pause'); btns($('#pb'), [['Resume', resume, 1], ['Moves', () => moves(() => show('pause'), G.S.f[0].el)], ['Controller', () => PadGuide.open()], ...(G.mode === 'practice' ? [['Show me', () => { resume(); showMe(); }], ['Next combo', () => { resume(); setTrial(G.tr + 1); }], ['All combos', () => { paused = false; G = null; combos(); }]] : []), [`Sound: ${save.snd ? 'on' : 'off'}`, () => { save.snd = !save.snd; SND.on = save.snd; store(); paused = false; pause(); }], ...(G.mode === 'versus' ? [['Change elements', () => { paused = false; vsPick2(); }]] : []), ['Leave', () => { paused = false; title(); }]]); }
+function pause() { if (paused || !G || G.demo || G.over) return; paused = true; held.clear(); touch[0] = blank(); touch[1] = blank(); store(); show('pause'); btns($('#pb'), [['Resume', resume, 1], ['Moves', () => moves(() => show('pause'), G.S.f[0].el)], ['Controller', () => PadGuide.open()], ...(G.mode === 'practice' ? [['Show me', () => { resume(); showMe(); }], ['Next combo', () => { resume(); setTrial(G.tr + 1); }], ['All combos', () => { paused = false; G = null; combos(); }]] : []), [`Sound: ${save.snd ? 'on' : 'off'}`, () => { save.snd = !save.snd; SND.on = save.snd; store(); paused = false; pause(); }], ...(G.mode === 'versus' && !G.net ? [['Change elements', () => { paused = false; vsPick2(); }]] : []), ['Leave', () => { paused = false; if (G.net) Link.raw({ bye: 1 }); title(); }]]); }
 function vsPick2() { G = null; vsPick(); }
 function resume() { paused = false; edge[0] = blank(); edge[1] = blank(); last = performance.now(); show('fight'); }
 let tm; function toast(t, ms = 1800) { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(tm); tm = setTimeout(() => e.classList.remove('on'), ms); }
@@ -2703,8 +2837,8 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { sto
 // ---------- Touch controls on screen ----------
 function drawPads(c) {
   if (screen !== 'fight' || !G || G.demo) return; const act = new Set([...held.values()].map(h => h.z));
-  if (G.mode === 'versus') { c.fillStyle = '#ffffff1a'; c.fillRect(V.w / 2 - .5, V.ground + 22, 1, V.h - V.ground - 40); }
-  for (const z of Z) { const f = G.S.f[z.p], C = COL[f.el]; if (padUsed[z.p]) continue; const on = act.has(z); c.lineWidth = 2;
+  if (G.mode === 'versus' && !G.net) { c.fillStyle = '#ffffff1a'; c.fillRect(V.w / 2 - .5, V.ground + 22, 1, V.h - V.ground - 40); }
+  for (const z of Z) { const f = G.S.f[G.net ? NET.me : z.p], C = COL[f.el]; if (padUsed[z.p]) continue; const on = act.has(z); c.lineWidth = 2;
     if (z.k === 'stick') { let h = null; for (const q of held.values()) if (q.z === z) h = q; const x = h ? h.ox : z.x, y = h ? h.oy : z.y; c.globalAlpha = h ? .9 : .6; c.fillStyle = '#0006'; c.beginPath(); c.arc(x, y, z.r, 0, TAU); c.fill(); c.strokeStyle = '#ffffff66'; c.stroke(); c.fillStyle = '#ffffff77'; for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2, X = x + Math.cos(a) * z.r * .76, Y = y + Math.sin(a) * z.r * .76; c.beginPath(); c.moveTo(X + Math.cos(a) * 6, Y + Math.sin(a) * 6); c.lineTo(X + Math.cos(a + 2.3) * 7, Y + Math.sin(a + 2.3) * 7); c.lineTo(X + Math.cos(a - 2.3) * 7, Y + Math.sin(a - 2.3) * 7); c.fill(); } c.beginPath(); c.arc(x + (h ? h.dx : 0), y + (h ? h.dy : 0), z.r * .42, 0, TAU); c.fillStyle = h ? '#fff' : '#ffffff88'; c.fill(); }
     else { const full = f.surge >= 100, dim = z.k === 'z' && !full || z.k === 'b' && f.chi < 1; c.globalAlpha = dim ? .5 : .92; const r = z.r * (on ? .92 : 1), main = 'pkb'.includes(z.k); c.fillStyle = on ? '#fff' : z.k === 'b' ? C.d : z.k === 'z' && full ? C.c : z.k === 'k' ? '#5b2430dd' : z.k === 'p' ? '#2b3040dd' : '#0b0f18bb'; c.beginPath(); c.arc(z.x, z.y, r, 0, TAU); c.fill(); c.lineWidth = main ? 2.2 : 1.4; c.strokeStyle = z.k === 'b' || z.k === 'z' ? C.c : z.k === 'k' ? '#ffb3a0' : main ? '#fff' : '#ffffff88'; c.stroke();
       if (z.k === 'z') { if (full) { c.globalAlpha = .4 + .4 * Math.sin(tick * .2); c.beginPath(); c.arc(z.x, z.y, r + 5, 0, TAU); c.stroke(); c.globalAlpha = 1; } else if (f.surge > 0) { c.lineWidth = 4; c.globalAlpha = .9; c.beginPath(); c.arc(z.x, z.y, r, -Math.PI / 2, -Math.PI / 2 + TAU * f.surge / 100); c.stroke(); } }
@@ -2715,7 +2849,7 @@ let last = performance.now(), slow = 0;
 function frame(now) {
   requestAnimationFrame(frame); let dt = Math.min(60, now - last); last = now;
   slow = dt > 40 ? slow + 1 : Math.max(0, slow - .5); if (slow > 60 && V.d > 1.3) { slow = 0; V.d -= .35; cv.width = Math.round(V.w * V.d); cv.height = Math.round(V.h * V.d); } const P2 = readPads(); if (!G) return; const S = G.S; let stepped = false;
-  if (!paused) { G.acc += dt * (S.phase === 'ko' && S.pt < 34 && S.freeze === 0 ? .36 : 1); let n = 0; while (G.acc >= 16.6 && n < 4) { G.acc -= 16.667; n++; tick++; stepped = true; const i = G.solo ? [{}, {}] : G.demo ? [G.brain2 ? G.brain2.think(S, S.f[0]) : {}, null] : inputs(P2); if (G.mode === 'practice') { if (G.show) i[0] = showStep(S); i[1] = {}; practiceStep(S); } if (G.brain) i[1] = G.brain.think(S, S.f[1]); else if (G.mode === 'lesson') i[1] = lessonStep(S); const cur = G; S.step(i); events(S); if (G !== cur) return; for (const f of S.f) if (!S.freeze || G.rigs[f.side].flash) G.rigs[f.side].update(f, S, tick); if (S.freeze > 0 && S.dark) for (const f of S.f) G.rigs[f.side].update(f, S, tick); FX.step(S, G.scene); } if (n === 4) G.acc = 0; } else tick++;
+  if (!paused) { G.acc += dt * (S.phase === 'ko' && S.pt < 34 && S.freeze === 0 ? .36 : 1); let n = 0; while (G.acc >= 16.6 && n < 4 && (!G.net || NET.ready(P2))) { G.acc -= 16.667; n++; tick++; stepped = true; const i = G.solo ? [{}, {}] : G.demo ? [G.brain2 ? G.brain2.think(S, S.f[0]) : {}, null] : G.net ? NET.take() : inputs(P2); if (G.mode === 'practice') { if (G.show) i[0] = showStep(S); i[1] = {}; practiceStep(S); } if (G.brain) i[1] = G.brain.think(S, S.f[1]); else if (G.mode === 'lesson') i[1] = lessonStep(S); const cur = G; S.step(i); events(S); if (G !== cur) return; for (const f of S.f) if (!S.freeze || G.rigs[f.side].flash) G.rigs[f.side].update(f, S, tick); if (S.freeze > 0 && S.dark) for (const f of S.f) G.rigs[f.side].update(f, S, tick); FX.step(S, G.scene); } if (n === 4) G.acc = 0; } else tick++;
   if (!stepped) return; render();
   SND.tick(screen === 'fight');
 }
