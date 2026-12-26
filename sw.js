@@ -1,26 +1,26 @@
 // CACHE and FILES are filled in by build.mjs. FILES maps each path to a hash of its contents.
-const CACHE = 'plane-games-v554c5bae2e';
+const CACHE = 'plane-games-v2f325d23e6';
 const FILES = {
  "check/": "bb8c74eb2c4504cc",
  "common.js": "418c2768fd82835d",
- "games/arena-zero/art.js": "58f35603087642ad",
- "games/arena-zero/audio.js": "da55d413f39e8b96",
- "games/arena-zero/cover.png": "eb842d3f12049bdd",
+ "games/arena-zero/art.js": "6d5737bc30298d80",
+ "games/arena-zero/audio.js": "2cc632aba52cc961",
+ "games/arena-zero/cover.png": "b80957284b320f9a",
  "games/arena-zero/game.json": "49d4b448e89b36e4",
- "games/arena-zero/": "6028ab946f94b63b",
+ "games/arena-zero/": "47726f4aee25b7fb",
  "games/arena-zero/lang.js": "bba00da84ee06988",
  "games/arena-zero/lib/three-LICENSE.txt": "bfe119ea4fd413f5",
  "games/arena-zero/lib/three.min.js": "7175e388a30c1ad6",
- "games/arena-zero/main.js": "07de9033112d2a0a",
+ "games/arena-zero/main.js": "f0cc16b84964fb1a",
  "games/arena-zero/maps.js": "9eecb16efe3c41bd",
  "games/arena-zero/modes.js": "7e09853ccd791b86",
  "games/arena-zero/padguide.js": "d3cd78fe2a60095e",
- "games/arena-zero/sim.js": "a52d8454751ac4d3",
+ "games/arena-zero/sim.js": "9c586f7b5ebd03f8",
  "games/arena-zero/topdown/audio.js": "8234d158793f3ab2",
  "games/arena-zero/topdown/game.js": "e73295f499c23f10",
  "games/arena-zero/topdown/": "47e297a7728822ff",
  "games/arena-zero/topdown/sim.js": "a05e0187324481dc",
- "games/arena-zero/words.js": "0c2f08fcd6ff89ac",
+ "games/arena-zero/words.js": "bb35703ed948a5b5",
  "games/bunker/art.js": "0f4970fe579840c8",
  "games/bunker/content.js": "04bade26c15cc1b9",
  "games/bunker/cover.jpg": "8d97901dd896dc6a",
@@ -278,7 +278,7 @@ const FILES = {
  "./": "97a536c779f0edf2",
  "manifest.webmanifest": "980ade8d6c0e943b",
  "offline.js": "3eaa28ea876c2efd",
- "build.json": "plane-games-v554c5bae2e"
+ "build.json": "plane-games-v2f325d23e6"
 };
 const sha = async b => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 16);
 const url = f => new URL(f, self.registration.scope).href;
