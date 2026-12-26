@@ -2,6 +2,15 @@
 // Russian words of this game: English on the left. lang.js explains # and {}
 Lang.add({
 "Mammoth Valley": "Долина мамонтов",
+"Two devices": "Два устройства",
+"Join a game": "Присоединиться",
+"Scan": "Сканировать",
+"Show my code": "Мой код",
+"The tile appears here when the turn is over.": "Карта появится здесь, когда ход закончится.",
+"Looking for the other device…": "Ищу второе устройство…",
+"When the turn is over, scan the other screen.": "Когда ход закончится, отсканируй второй экран.",
+"Each of you holds your own device. They link by Bluetooth. You are Red.": "У каждого своё устройство. Связь по Bluetooth. Ты играешь за красных.",
+"Each of you holds your own device. After a turn, the other camera scans your screen. You are Red.": "У каждого своё устройство. После хода второй игрок сканирует твой экран камерой. Ты играешь за красных.",
 "Red": "Красные",
 "Blue": "Синие",
 "Computer": "Компьютер",

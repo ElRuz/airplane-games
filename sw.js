@@ -1,5 +1,5 @@
 // CACHE and FILES are filled in by build.mjs. FILES maps each path to a hash of its contents.
-const CACHE = 'plane-games-v8304bc810f';
+const CACHE = 'plane-games-v7b234869b1';
 const FILES = {
  "check/": "bb8c74eb2c4504cc",
  "common.js": "418c2768fd82835d",
@@ -138,16 +138,20 @@ const FILES = {
  "games/island-settlers/fonts/d-cyrillic.woff2": "989e00154624c25c",
  "games/island-settlers/fonts/d-latin.woff2": "ef76f5b653a019cd",
  "games/island-settlers/game.json": "922fc8ebadf2954f",
- "games/island-settlers/": "f3b03d2837aeebf6",
+ "games/island-settlers/": "23d94cba48cdff48",
  "games/island-settlers/lang.js": "a4c32cf5aecf8b89",
  "games/island-settlers/lib/three-LICENSE.txt": "8b378ebe60e2fe50",
  "games/island-settlers/lib/three.min.js": "4a8aa5161d73e7aa",
+ "games/island-settlers/link.js": "d3a1b8481a765f8a",
  "games/island-settlers/padguide-ru.js": "9468f59e884980a4",
  "games/island-settlers/padguide.js": "098cacf63bb83105",
+ "games/island-settlers/qrcode.js": "79ec86f82856005b",
  "games/island-settlers/sound.js": "70e6b22c0aedc3d8",
  "games/island-settlers/style.css": "05dfde3d9f38d727",
  "games/island-settlers/text.js": "baae145eec8bb230",
- "games/island-settlers/ui.js": "ae96edc0f9c64035",
+ "games/island-settlers/ui.js": "7311d3741bce6a09",
+ "games/island-settlers/zxing.js": "456a27a109cfc601",
+ "games/island-settlers/zxing_reader.wasm": "98354cd653ca45dd",
  "games/night-float/art.js": "c3fab06486834244",
  "games/night-float/cases.js": "566c23d664eea928",
  "games/night-float/charts.js": "afaaca68bfdcdc91",
@@ -237,21 +241,25 @@ const FILES = {
  "games/stone-age-tiles/fonts/text500-latin.woff2": "9b31628996f45b3d",
  "games/stone-age-tiles/fonts/text700-cyrillic.woff2": "09564356bebafaae",
  "games/stone-age-tiles/fonts/text700-latin.woff2": "2e1f5d4cf3c30e51",
- "games/stone-age-tiles/game.js": "c839fdca092f6395",
+ "games/stone-age-tiles/game.js": "4629d48a4c7362b4",
  "games/stone-age-tiles/game.json": "3cbc944c1321257a",
  "games/stone-age-tiles/geo.js": "29186cc79f339d6f",
  "games/stone-age-tiles/help.js": "8dbb5c60299000d5",
  "games/stone-age-tiles/icons.js": "c28a7c709a6152f7",
- "games/stone-age-tiles/": "37e0b8a3ec55cf72",
+ "games/stone-age-tiles/": "074a3c9246911df0",
  "games/stone-age-tiles/lang.js": "a4c32cf5aecf8b89",
+ "games/stone-age-tiles/link.js": "d3a1b8481a765f8a",
  "games/stone-age-tiles/padguide-ru.js": "9468f59e884980a4",
  "games/stone-age-tiles/padguide.js": "098cacf63bb83105",
- "games/stone-age-tiles/ru.js": "fe692f6294bf0a85",
+ "games/stone-age-tiles/qrcode.js": "79ec86f82856005b",
+ "games/stone-age-tiles/ru.js": "4966383f93ab27ff",
  "games/stone-age-tiles/shape.js": "f52f464b7ac9e4c3",
  "games/stone-age-tiles/sound.js": "fcf316a2e69b7f4f",
  "games/stone-age-tiles/style.css": "7c8d040819386d2e",
  "games/stone-age-tiles/tiles.js": "d58b37948ee61ba1",
  "games/stone-age-tiles/view.js": "d0373738509855f3",
+ "games/stone-age-tiles/zxing.js": "456a27a109cfc601",
+ "games/stone-age-tiles/zxing_reader.wasm": "98354cd653ca45dd",
  "games/titan-towers/cover.jpg": "34c95a0bf8017ce1",
  "games/titan-towers/game.json": "b6a8385e49f07cc3",
  "games/titan-towers/": "af6a687d1c0fb7ef",
@@ -282,7 +290,7 @@ const FILES = {
  "./": "97a536c779f0edf2",
  "manifest.webmanifest": "980ade8d6c0e943b",
  "offline.js": "3eaa28ea876c2efd",
- "build.json": "plane-games-v8304bc810f"
+ "build.json": "plane-games-v7b234869b1"
 };
 const sha = async b => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 16);
 const url = f => new URL(f, self.registration.scope).href;
