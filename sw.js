@@ -1,5 +1,5 @@
 // CACHE and FILES are filled in by build.mjs. FILES maps each path to a hash of its contents.
-const CACHE = 'plane-games-v4ceff8629e';
+const CACHE = 'plane-games-v554c5bae2e';
 const FILES = {
  "check/": "bb8c74eb2c4504cc",
  "common.js": "418c2768fd82835d",
@@ -36,7 +36,7 @@ const FILES = {
  "games/bunker/fonts/ibm-plex-mono-cyrillic-400-normal.woff2": "1431edf60f08a3d3",
  "games/bunker/fonts/ibm-plex-mono-cyrillic-700-normal.woff2": "c1aafc728443dce7",
  "games/bunker/game.js": "8b6be65c00daf3b7",
- "games/bunker/game.json": "b8b738356bdae463",
+ "games/bunker/game.json": "cab85ab49d0663ed",
  "games/bunker/": "8131ffc953c5726b",
  "games/bunker/more.js": "c7591b7dc28e0aa4",
  "games/bunker/ru.js": "f2a59a1496949a55",
@@ -275,10 +275,10 @@ const FILES = {
  "games/twinlock/story.js": "69eded15b9bdcf7b",
  "games/twinlock/style.css": "42b0bc8563e32fc4",
  "icon.png": "ed3491eb9d0fac0a",
- "./": "1fd8969ea85203e0",
+ "./": "97a536c779f0edf2",
  "manifest.webmanifest": "980ade8d6c0e943b",
  "offline.js": "3eaa28ea876c2efd",
- "build.json": "plane-games-v4ceff8629e"
+ "build.json": "plane-games-v554c5bae2e"
 };
 const sha = async b => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 16);
 const url = f => new URL(f, self.registration.scope).href;
