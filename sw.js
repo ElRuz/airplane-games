@@ -1,5 +1,5 @@
 // CACHE and FILES are filled in by build.mjs. FILES maps each path to a hash of its contents.
-const CACHE = 'plane-games-v45fb4fe996';
+const CACHE = 'plane-games-v554c5bae2e';
 const FILES = {
  "check/": "bb8c74eb2c4504cc",
  "common.js": "418c2768fd82835d",
@@ -223,6 +223,31 @@ const FILES = {
  "games/spell-draw/runes.js": "23540f58ffa3dd01",
  "games/spell-draw/sound.js": "250a33268e0d3274",
  "games/spell-draw/story.js": "724762b282ddab73",
+ "games/stone-age-tiles/ai.js": "98bacebd78bb1191",
+ "games/stone-age-tiles/art.js": "8faa6c75af0b6a11",
+ "games/stone-age-tiles/cover.jpg": "de4207769e844f70",
+ "games/stone-age-tiles/engine.js": "e9e6057a208f0389",
+ "games/stone-age-tiles/fonts/head-cyrillic.woff2": "01c4836416673790",
+ "games/stone-age-tiles/fonts/head-latin.woff2": "a389e4cd24a43f55",
+ "games/stone-age-tiles/fonts/text500-cyrillic.woff2": "b8b780274a1e0de1",
+ "games/stone-age-tiles/fonts/text500-latin.woff2": "9b31628996f45b3d",
+ "games/stone-age-tiles/fonts/text700-cyrillic.woff2": "09564356bebafaae",
+ "games/stone-age-tiles/fonts/text700-latin.woff2": "2e1f5d4cf3c30e51",
+ "games/stone-age-tiles/game.js": "9bce66014b0759f6",
+ "games/stone-age-tiles/game.json": "3cbc944c1321257a",
+ "games/stone-age-tiles/geo.js": "29186cc79f339d6f",
+ "games/stone-age-tiles/help.js": "8dbb5c60299000d5",
+ "games/stone-age-tiles/icons.js": "c28a7c709a6152f7",
+ "games/stone-age-tiles/": "fb244a103ed0e2b5",
+ "games/stone-age-tiles/lang.js": "a4c32cf5aecf8b89",
+ "games/stone-age-tiles/padguide-ru.js": "9468f59e884980a4",
+ "games/stone-age-tiles/padguide.js": "098cacf63bb83105",
+ "games/stone-age-tiles/ru.js": "fe692f6294bf0a85",
+ "games/stone-age-tiles/shape.js": "f52f464b7ac9e4c3",
+ "games/stone-age-tiles/sound.js": "fcf316a2e69b7f4f",
+ "games/stone-age-tiles/style.css": "a1b3d73211b58c6a",
+ "games/stone-age-tiles/tiles.js": "d58b37948ee61ba1",
+ "games/stone-age-tiles/view.js": "48a9c0632e44a357",
  "games/titan-towers/cover.jpg": "34c95a0bf8017ce1",
  "games/titan-towers/game.json": "b6a8385e49f07cc3",
  "games/titan-towers/": "af6a687d1c0fb7ef",
@@ -250,10 +275,10 @@ const FILES = {
  "games/twinlock/story.js": "69eded15b9bdcf7b",
  "games/twinlock/style.css": "42b0bc8563e32fc4",
  "icon.png": "ed3491eb9d0fac0a",
- "./": "21bbc3de55b82951",
+ "./": "97a536c779f0edf2",
  "manifest.webmanifest": "980ade8d6c0e943b",
  "offline.js": "3eaa28ea876c2efd",
- "build.json": "plane-games-v45fb4fe996"
+ "build.json": "plane-games-v554c5bae2e"
 };
 const sha = async b => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 16);
 const url = f => new URL(f, self.registration.scope).href;
