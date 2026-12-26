@@ -24,7 +24,7 @@ function padMenu() {
   const move = (dx, dy) => {
     const list = items(), now = document.activeElement;
     document.body.classList.add('pad');
-    if (!list.includes(now)) { (document.querySelector('.pass') || list[0])?.focus(); return; }
+    if (!list.includes(now)) { (document.querySelector('#continue:not([hidden]), .pass') || list[0])?.focus(); return; }
     const a = now.getBoundingClientRect(), ax = a.left + a.width / 2, ay = a.top + a.height / 2;
     let best = null, score = Infinity;
     for (const e of list) {

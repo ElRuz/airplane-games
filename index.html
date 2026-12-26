@@ -31,6 +31,13 @@ h1{font-size:38px;line-height:1;margin:0;letter-spacing:-.02em}
 #install h2{margin:0 0 6px;font-size:21px;line-height:1.2}#install ol{margin:0;padding-left:24px}#install li{margin:5px 0}
 .only{display:block;margin-top:4px;font-size:14px}
 .pad :focus{outline:4px solid #8ff0b0;outline-offset:3px}
+#continue{display:flex;align-items:center;gap:14px;min-height:76px;margin-bottom:16px;padding:8px 18px 8px 8px;border-radius:18px;background:#fff;color:#101a3a;text-decoration:none;touch-action:manipulation}
+#continue[hidden]{display:none}#continue:active{transform:scale(.98)}
+#continue i{flex:none;width:96px;height:60px;border-radius:12px;background:center/cover}
+#continue span{display:block;font-size:15px}#continue b{display:block;font-size:21px;line-height:1.15}
+#filters{display:flex;gap:8px;margin-bottom:16px}
+#filters button{flex:1 1 auto;min-height:48px;padding:0 6px;border:2px solid #fff5;border-radius:12px;background:none;color:#fff;font:700 16px -apple-system,system-ui,sans-serif;touch-action:manipulation}
+#filters button[aria-pressed=true]{background:#fff;color:#101a3a;border-color:#fff}
 #padhint{display:block;width:100%;min-height:64px;padding:11px 16px;border:2px solid #fff8;border-radius:12px;background:#ffffff14;color:#fff;text-align:left;font:500 15px/1.35 -apple-system,system-ui,sans-serif;margin-bottom:16px;touch-action:manipulation}#padhint b{display:block;font-size:17px}#padhint span{display:block}#padhint:active{background:#fff4}#padhint.wait{border-color:#ffd166}#padhint.wait b{color:#ffd166}#padhint.ok{border-color:#8ff0b0}#padhint.ok b{color:#8ff0b0}#padhint.blink{animation:blink .4s}@keyframes blink{0%{background:#fff9}}
 </style></head><body>
 <header><h1>Plane Games</h1>
@@ -38,7 +45,9 @@ h1{font-size:38px;line-height:1;margin:0;letter-spacing:-.02em}
 <div id="status" role="status"></div></header>
 <button id="update" data-t="update"></button>
 <section id="install" hidden><h2 data-t="installTitle"></h2><ol data-t="install"></ol></section>
+<a id="continue" hidden><i></i><div><span data-t="cont"></span><b></b></div></a>
 <button id="padhint" type="button" aria-live="polite"></button>
+<div id="filters" role="group"><button type="button" data-f="all" data-t="fAll"></button><button type="button" data-f="two" data-t="fTwo"></button><button type="button" data-f="short" data-t="fShort"></button><button type="button" data-f="long" data-t="fLong"></button></div>
 <div id="list"></div>
 <a class="check" href="check/" data-t="check"></a>
 <p id="version"></p>
@@ -49,6 +58,7 @@ const GAMES = [{"id":"elemental-duel","order":1,"title":"Elemental Duel","taglin
 const TEXT = {
   en: {
     padTap: ['Using a controller? Tap here', 'Playing by touch? Just pick a game.'], padPress: ['Now press any button on the controller', 'Nothing happens? Check Bluetooth in Settings.'], padOk: ['Controller connected', 'Move with the stick. Cross opens a game.'],
+    cont: 'Continue', fAll: 'All', fTwo: 'For two', fShort: 'Short', fLong: 'Long',
     update: 'Update the games', check: 'Phone and controller check',
     installTitle: 'Put the games on this iPhone',
     install: '<li>Open this page in <b>Safari</b>.</li><li>Tap <b>Share</b> (a square with an arrow).</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Stay online. Open <b>Plane Games</b> from its new icon.</li><li>Wait for the green words <b>Ready for airplane mode</b>.</li>',
@@ -58,6 +68,7 @@ const TEXT = {
     version: v => `Version ${v}. Both phones should match.` },
   ru: {
     padTap: ['Есть геймпад? Нажмите здесь', 'Играете пальцами? Просто выберите игру.'], padPress: ['Теперь нажмите любую кнопку на геймпаде', 'Не реагирует? Проверьте Bluetooth в Настройках.'], padOk: ['Геймпад подключён', 'Двигайте стик. Крестик открывает игру.'],
+    cont: 'Продолжить', fAll: 'Все', fTwo: 'Вдвоём', fShort: 'Короткие', fLong: 'Длинные',
     update: 'Обновить игры', check: 'Проверка телефона и джойстика',
     installTitle: 'Установите игры на этот iPhone',
     install: '<li>Откройте эту страницу в <b>Safari</b>.</li><li>Нажмите <b>Поделиться</b> (квадрат со стрелкой).</li><li>Нажмите <b>На экран «Домой»</b>, затем <b>Добавить</b>.</li><li>Не отключайте интернет. Откройте <b>Plane Games</b> с нового значка.</li><li>Дождитесь зелёной надписи <b>Готово к авиарежиму</b>.</li>',
@@ -82,11 +93,39 @@ const length = g => {
   const s = g.length.replace(/\bside branches\b/g, 'побочных ветвей').replace(/\bmin\b/g, 'мин').replace(/\bh\b/g, 'ч').replace(/\bstory\b/g, 'истории');
   return /[a-z]/i.test(s) ? g.length : s; // never half in one language, half in the other
 };
+// The last game opened, for the Continue button. It stays after the app is closed.
+const LAST_KEY = 'plane-games-last';
+const lastGame = () => { try { return GAMES.find(g => g.id === localStorage.getItem(LAST_KEY)); } catch (e) { return undefined; } };
+// Filters: "For two" can be combined with "Short" or "Long". They last until the app is closed.
+// Short: a round can be done in about 5 minutes. Long: can fill 15 minutes or more. A game can be both.
+const FILTER_KEY = 'plane-games-filter';
+let filter = new Set(); try { filter = new Set((sessionStorage.getItem(FILTER_KEY) || '').split(',').filter(Boolean)); } catch (e) { /* shows all games */ }
+const isShort = g => !/^\d+ h|^hours/i.test(g.length) && parseInt(g.length, 10) <= 5;
+const isLong = g => /\bh\b|hour/i.test(g.length) || Math.max(...(g.length.match(/\d+/g) || [0]).map(Number)) >= 15 || !isShort(g);
+const shown = () => {
+  const games = GAMES.filter(g => (!filter.has('two') || g.players !== '1') && (!filter.has('short') || isShort(g)) && (!filter.has('long') || isLong(g)));
+  return filter.has('two') ? games.sort((a, b) => (b.players === '2') - (a.players === '2')) : games; // games made only for two come first
+};
+document.querySelectorAll('#filters button').forEach(b => b.addEventListener('click', () => {
+  const f = b.dataset.f;
+  if (f === 'all') filter.clear();
+  else if (!filter.delete(f)) { if (f === 'short') filter.delete('long'); if (f === 'long') filter.delete('short'); filter.add(f); }
+  try { sessionStorage.setItem(FILTER_KEY, [...filter].join()); } catch (e) { /* still filters now */ }
+  draw();
+}));
+function drawContinue(ru) {
+  const g = lastGame(), a = document.getElementById('continue'); a.hidden = !g; if (!g) return;
+  a.href = `games/${g.id}/`; a.querySelector('b').textContent = ru && ({ ...RU[g.id], ...g }).title_ru || g.title;
+  a.querySelector('i').style.background = g.cover ? `center/cover url("games/${g.id}/${g.cover}")` : g.color;
+}
 function draw() {
   t = applyText(TEXT); const ru = getLang() === 'ru';
-  list.replaceChildren(...GAMES.map(game => {
+  drawContinue(ru);
+  document.querySelectorAll('#filters button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === 'all' ? !filter.size : filter.has(b.dataset.f))));
+  list.replaceChildren(...shown().map(game => {
     const g = { ...RU[game.id], ...game };
     const a = el('a', 'pass'); a.href = `games/${g.id}/`; a.style.setProperty('--c', g.color);
+    a.addEventListener('click', () => { try { localStorage.setItem(LAST_KEY, g.id); } catch (e) { /* no Continue button */ } });
     if (g.cover) { const art = el('div', 'art'); art.style.backgroundImage = `url("games/${g.id}/${g.cover}")`; a.append(art); }
     const box = el('div', 'text'); box.append(el('h2', '', ru && g.title_ru || g.title), el('p', '', ru && g.tagline_ru || g.tagline));
     if (ru && !g.has_ru) box.append(el('span', 'only', t.only));
@@ -100,6 +139,7 @@ let drawPadHint; langSwitch(draw); draw(); padMenu(); drawPadHint = padHint(TEXT
 document.getElementById('install').hidden = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
 // Two-phone games need the same version on both phones, so show a short code to compare.
 fetch('build.json').then(r => r.json()).then(b => { version = b.cache.slice(-4).toUpperCase(); draw(); }).catch(() => {});
+addEventListener('pageshow', e => { if (e.persisted) draw(); }); // back from a game without a reload
 let applying = false;
 navigator.serviceWorker?.addEventListener('controllerchange', () => { if (applying) location.reload(); });
 offlineStatus((state, have, total, waiting) => {
