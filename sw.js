@@ -1,5 +1,5 @@
 // CACHE and FILES are filled in by build.mjs. FILES maps each path to a hash of its contents.
-const CACHE = 'plane-games-v6bb2dde59e';
+const CACHE = 'plane-games-v311e6a072c';
 const FILES = {
  "check/": "bb8c74eb2c4504cc",
  "common.js": "418c2768fd82835d",
@@ -124,6 +124,30 @@ const FILES = {
  "games/first-spark/ui.js": "06096f2e62b7a5f4",
  "games/first-spark/wild.js": "e9acce72fa885959",
  "games/first-spark/world.js": "9d86c3cb66e07eb2",
+ "games/island-settlers/ai.js": "1bef29669fdaefa7",
+ "games/island-settlers/art.js": "47384ebcc9167b27",
+ "games/island-settlers/board3d.js": "ecdc74c45c31df8f",
+ "games/island-settlers/cover.jpg": "dcc4a9ec2e3eaf68",
+ "games/island-settlers/engine.js": "1d08eac1bb34aec0",
+ "games/island-settlers/fonts/c500-cyrillic.woff2": "9bd2a43f57eaa4e3",
+ "games/island-settlers/fonts/c500-latin.woff2": "1ff086a5b07c55c5",
+ "games/island-settlers/fonts/c700-cyrillic.woff2": "1dcb82770cb3dd04",
+ "games/island-settlers/fonts/c700-latin.woff2": "2e9b5f89d07e1eec",
+ "games/island-settlers/fonts/c800-cyrillic.woff2": "1be2729373bedbc5",
+ "games/island-settlers/fonts/c800-latin.woff2": "def29b9381a03ab9",
+ "games/island-settlers/fonts/d-cyrillic.woff2": "989e00154624c25c",
+ "games/island-settlers/fonts/d-latin.woff2": "ef76f5b653a019cd",
+ "games/island-settlers/game.json": "922fc8ebadf2954f",
+ "games/island-settlers/": "9fb60e9addbe51fa",
+ "games/island-settlers/lang.js": "a4c32cf5aecf8b89",
+ "games/island-settlers/lib/three-LICENSE.txt": "8b378ebe60e2fe50",
+ "games/island-settlers/lib/three.min.js": "4a8aa5161d73e7aa",
+ "games/island-settlers/padguide-ru.js": "9468f59e884980a4",
+ "games/island-settlers/padguide.js": "098cacf63bb83105",
+ "games/island-settlers/sound.js": "70e6b22c0aedc3d8",
+ "games/island-settlers/style.css": "5f945beefc89d97f",
+ "games/island-settlers/text.js": "baae145eec8bb230",
+ "games/island-settlers/ui.js": "ae96edc0f9c64035",
  "games/night-float/art.js": "c3fab06486834244",
  "games/night-float/cases.js": "566c23d664eea928",
  "games/night-float/charts.js": "afaaca68bfdcdc91",
@@ -226,10 +250,10 @@ const FILES = {
  "games/twinlock/story.js": "69eded15b9bdcf7b",
  "games/twinlock/style.css": "42b0bc8563e32fc4",
  "icon.png": "ed3491eb9d0fac0a",
- "./": "a4d94e2f1381e140",
+ "./": "10cd8e2bb3a308a6",
  "manifest.webmanifest": "980ade8d6c0e943b",
  "offline.js": "3eaa28ea876c2efd",
- "build.json": "plane-games-v6bb2dde59e"
+ "build.json": "plane-games-v311e6a072c"
 };
 const sha = async b => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 16);
 const url = f => new URL(f, self.registration.scope).href;
