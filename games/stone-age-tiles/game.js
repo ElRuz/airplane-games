@@ -23,7 +23,7 @@
     top.innerHTML = P[0] + `<button class="mid" data-a="menu" aria-label="Menu"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>${ico('tiles')} ${S.deck.length + (S.tile !== null && !S.bonus ? 1 : 0)}</span></button>` + P[1];
   }
   const toolbar = () => { tools.innerHTML = btn('own', ico('eye'), own ? 'on' : '', 'aria-label="Who owns what"') + btn('fit', ico('fit'), '', 'aria-label="Show all the land"'); };
-  function place() { const h = panel.offsetHeight; tools.style.bottom = h + 12 + 'px'; View.area = { t: Math.max(0, top.getBoundingClientRect().bottom || 0), b: h + 66 }; }
+  function place() { if (matchMedia('(min-width:900px) and (orientation:landscape)').matches) { tools.style.bottom = ''; View.area = { t: Math.max(0, top.getBoundingClientRect().bottom || 0), b: 20, r: panel.offsetWidth }; return; } const h = panel.offsetHeight; tools.style.bottom = h + 12 + 'px'; View.area = { t: Math.max(0, top.getBoundingClientRect().bottom || 0), b: h + 66 }; }
   const say = (h, w, x = '') => `<h2>${h}</h2>${w ? `<div class="why">${w}</div>` : ''}${x}`, small = t => ` <span style="font:700 17px Golos;color:var(--soft)">${t}</span>`;
   const specialOf = t => { const z = TILES[t][0].find(z => SPECIAL[z.p]); return z ? z.p : null; };
   function render() {

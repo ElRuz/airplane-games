@@ -83,7 +83,7 @@ function hint() {
 function sort() { prefs.sort = prefs.sort === 'run' ? 'same' : 'run'; keep(); snd('pick'); draw(); }
 
 // ---------- drawing: the table packs its sets into rows and picks the largest tile that fits ----------
-const SIZES = [50, 46, 43, 40, 37, 34, 32, 30, 28, 25], R = 1.27; let place = new Map(), rects = [];
+const SIZES = [74, 68, 62, 56, 50, 46, 43, 40, 37, 34, 32, 30, 28, 25], R = 1.27; let place = new Map(), rects = [];
 function pack(w, W, H, fresh) {
   const gap = Math.max(9, w * .28), h = w * R + 12, rows = Math.floor((H - 6) / h), wide = s => Math.min(s.t.length * w, W - 12) + 6, use = Array(rows).fill(6), put_ = new Map(); if (rows < 1 || G.sets.some(s => s.t.length > 13 ? w > 25 : s.t.length * w > W - 12)) return null; const wait = [];
   if (fresh) wait.push(...G.sets); else for (const s of G.sets) { if (s.row >= 0 && s.row < rows && use[s.row] + wide(s) <= W - 2) { put_.set(s.id, s.row); use[s.row] += wide(s) + gap; } else wait.push(s); }
@@ -95,7 +95,7 @@ function layout() {
   const x = {}; rects = []; for (const s of G.sets) { s.row = p.put.get(s.id); const n = s.t.length, st = Math.min(p.w, (W - 12) / n), l = x[s.row] || 6, t = 6 + s.row * p.h; rects.push({ id: s.id, x: l, y: t, w: st * (n - 1) + p.w + 6, h: p.w * R + 6 }); s.t.forEach((i, k) => place.set(i, { x: l + 3 + k * st, y: t + 3, w: p.w - 1 })); x[s.row] = l + st * (n - 1) + p.w + 6 + p.gap; }
 }
 function rackOrder() { const v = viewer().rack.slice(), a = prefs.sort === 'run'; return v.sort((p, q) => { const x = T[p], y = T[q]; if (x.j || y.j) return x.j && y.j ? p - q : x.j ? 1 : -1; return a ? x.c - y.c || x.n - y.n : x.n - y.n || x.c - y.c; }); }
-function rackLayout() { const list = rackOrder(), W = rackBox.clientWidth - 12, H = rackBox.clientHeight - 10; let w = 49, c; for (; w > 22; w--) { c = Math.floor((W + 3) / (w + 3)); if (Math.ceil(list.length / c) * (w * R + 5) <= H) break; } const rows = Math.ceil(list.length / c) || 1, y0 = (H - rows * (w * R + 5)) / 2 + 6; list.forEach((i, k) => place.set(i, { x: 6 + (W - c * (w + 3) + 3) / 2 + k % c * (w + 3), y: y0 + Math.floor(k / c) * (w * R + 5), w, rack: true })); return list; }
+function rackLayout() { const list = rackOrder(), W = rackBox.clientWidth - 12, H = rackBox.clientHeight - 10; let w = innerWidth > 600 ? 68 : 49, c; for (; w > 22; w--) { c = Math.floor((W + 3) / (w + 3)); if (Math.ceil(list.length / c) * (w * R + 5) <= H) break; } const rows = Math.ceil(list.length / c) || 1, y0 = (H - rows * (w * R + 5)) / 2 + 6; list.forEach((i, k) => place.set(i, { x: 6 + (W - c * (w + 3) + 3) / 2 + k % c * (w + 3), y: y0 + Math.floor(k / c) * (w * R + 5), w, rack: true })); return list; }
 const wipeTiles = () => { for (const e of els.values()) e.remove(); els.clear(); for (const e of plates.values()) e.remove(); plates.clear(); };
 function draw() {
   if (!G || !G.P.length) return; const hide = G.stage === 'pass' || G.stage === 'first' || G.stage === 'got' && !fixed(); place = new Map(); const A = app.getBoundingClientRect(), tb = table.getBoundingClientRect(), rb = rackBox.getBoundingClientRect(); layout(); const rackIds = hide ? [] : rackLayout();
