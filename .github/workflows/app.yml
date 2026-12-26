@@ -1,0 +1,26 @@
+name: Build the app
+on:
+  push:
+    branches: ['claude/project-thread-ic02ii']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile
+        run: |
+          set -euo pipefail
+          xcodebuild -version; xcrun --sdk iphoneos --show-sdk-version
+          A=Payload/PlaneGames.app; mkdir -p $A/www
+          xcrun -sdk iphoneos swiftc -O -parse-as-library -target arm64-apple-ios17.0 native/App.swift -o $A/PlaneGames
+          cp native/Info.plist $A/; plutil -convert binary1 $A/Info.plist; plutil -lint $A/Info.plist
+          cp -R build.json check common.js games icon.png index.html manifest.webmanifest offline.js sw.js $A/www/
+          for s in "120 @2x" "180 @3x" "152 @2x~ipad"; do set -- $s; sips -z $1 $1 icon.png --out "$A/Icon$2.png" >/dev/null; done
+          zip -qry PlaneLink.ipa Payload; ls -la PlaneLink.ipa; vtool -show $A/PlaneGames | head -12
+      - name: Publish
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          gh release view app-test >/dev/null 2>&1 || gh release create app-test --prerelease --title "Plane Link (test build)" --notes "Unsigned test build of the app version." --target "$GITHUB_SHA"
+          gh release upload app-test PlaneLink.ipa --clobber
