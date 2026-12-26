@@ -64,7 +64,8 @@ const Pace = {
   show(s) { const on = Settings.fps === undefined ? !!window.PREVIEW : Settings.fps; if (!on) { if (this.el) this.el.style.display = 'none'; return; } if (!this.el) { this.el = document.createElement('div'); this.el.id = 'fps'; document.body.appendChild(this.el); } this.el.style.display = 'block'; this.el.textContent = s; }
 };
 const R3 = {
-  ok: false, on: false, chunks: new Map(), views: new Map(), lv: 2,
+  // starts at the step that ran smoothly last time, so a slower phone does not stutter again at every start
+  ok: false, on: false, chunks: new Map(), views: new Map(), lv: (() => { try { const v = localStorage.getItem('first-spark.quality'); return v === null ? 2 : Math.max(0, Math.min(2, v | 0)); } catch (e) { return 2; } })(),
   init() {
     const cv = document.createElement('canvas'); cv.id = 'gl'; cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;display:none'; document.body.insertBefore(cv, document.body.firstChild);
     try { this.r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); } catch (e) { return; }
@@ -78,7 +79,7 @@ const R3 = {
   show(v) { if (this.on !== v) { this.on = v; this.cv.style.display = v ? 'block' : 'none'; } },
   size() { if (!this.ok) return; this.r.setPixelRatio(Math.min(LEVELS[this.lv].px, window.devicePixelRatio || 1)); this.r.setSize(innerWidth, innerHeight, false); },
   level(n) { // picture quality step, 0 lightest to 4 sharpest
-    n = clamp(n, 0, LEVELS.length - 1); const L = LEVELS[n], S = this.sun.shadow; if (n === this.lv) return; this.lv = n; this.size(); if (S.mapSize.x !== L.sh) { S.mapSize.set(L.sh, L.sh); if (S.map) { S.map.dispose(); S.map = null; } this.r.shadowMap.needsUpdate = true; }
+    n = clamp(n, 0, LEVELS.length - 1); const L = LEVELS[n], S = this.sun.shadow; if (n === this.lv) return; this.lv = n; if (!Settings.pic) try { localStorage.setItem('first-spark.quality', n); } catch (e) {} this.size(); if (S.mapSize.x !== L.sh) { S.mapSize.set(L.sh, L.sh); if (S.map) { S.map.dispose(); S.map = null; } this.r.shadowMap.needsUpdate = true; }
   },
   buildSky() {
     this.skyU = { top: { value: this.k.top }, hor: { value: this.k.hor }, sun: { value: this.k.sun }, sd: { value: V3(0, 0, -1) }, uT: Wet.t, nt: { value: 0 } }; const m = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: this.skyU, vertexShader: 'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position.z=gl_Position.w*.999999;}', fragmentShader: `varying vec3 d;uniform vec3 top,hor,sun,sd;uniform float uT,nt;
