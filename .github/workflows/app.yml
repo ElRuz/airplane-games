@@ -5,23 +5,32 @@ on:
 permissions:
   contents: write
 jobs:
+  zip:
+    # the project for the Mac needs no Mac to put together
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - name: Put the project together
+        run: bash native/make-project.sh
+      - name: Publish
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          gh release view app-test >/dev/null 2>&1 || gh release create app-test --prerelease --title "Plane Link (test build)" --notes "Plane Link for Mac and Xcode." --target "$GITHUB_SHA"
+          gh release upload app-test PlaneLink-Mac.zip --clobber
   build:
-    runs-on: macos-latest
+    # Mac machines are often all taken, so three kinds are asked for and each reports by itself
+    strategy: { fail-fast: false, matrix: { os: [macos-15, macos-26, macos-15-intel] } }
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v5
       - name: Put the project together
-        run: |
-          set -euo pipefail
-          mkdir -p "Plane Link/www"; cp -R native/* "Plane Link/"
-          cp -R build.json check common.js games icon.png index.html manifest.webmanifest offline.js "Plane Link/www/"
-          perl -0pi -e "s/unsupported: '[^']*'/unsupported: 'Everything is on this device. No internet needed.'/; s/(.*)unsupported: '[^']*'/\${1}unsupported: 'Всё уже на этом устройстве. Интернет не нужен.'/s" "Plane Link/www/index.html"; grep -c "No internet needed" "Plane Link/www/index.html"
-          cd "Plane Link"; sips -z 120 120 www/icon.png --out "Icon@2x.png" >/dev/null; sips -z 180 180 www/icon.png --out "Icon@3x.png" >/dev/null; sips -z 152 152 www/icon.png --out "Icon@2x~ipad.png" >/dev/null
-          cd ..; ditto -c -k --keepParent "Plane Link" PlaneLink-Mac.zip; ls -la PlaneLink-Mac.zip
+        run: bash native/make-project.sh
       - name: Build for iPhone and for the simulator
         run: |
           set -euo pipefail
-          cd "Plane Link"; xcodebuild -version
+          exec > >(tee "log_${{ matrix.os }}.txt") 2>&1; cd "Plane Link"; xcodebuild -version
           xcodebuild -project PlaneLink.xcodeproj -scheme PlaneLink -configuration Release -sdk iphoneos -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO build | tail -4
           xcodebuild -project PlaneLink.xcodeproj -scheme PlaneLink -configuration Debug -sdk iphonesimulator -derivedDataPath /tmp/ds CODE_SIGNING_ALLOWED=NO build | tail -4
           mkdir -p /tmp/ipa/Payload; cp -R /tmp/dd/Build/Products/Release-iphoneos/PlaneLink.app /tmp/ipa/Payload/; (cd /tmp/ipa; zip -qry "$GITHUB_WORKSPACE/PlaneLink.ipa" Payload)
@@ -30,11 +39,11 @@ jobs:
           set -uo pipefail
           mkdir -p shots; A=/tmp/ds/Build/Products/Debug-iphonesimulator/PlaneLink.app
           D=$(xcrun simctl list devices available | grep -E "iPhone .*Pro Max" | tail -1 | grep -oE "[0-9A-F-]{36}"); xcrun simctl boot $D; xcrun simctl bootstatus $D -b | tail -1; xcrun simctl install $D "$A"; xcrun simctl privacy $D grant bluetooth com.elruz.planelink || true
-          for u in index.html games/number-tiles/index.html games/island-settlers/index.html games/arena-zero/index.html games/first-spark/index.html; do xcrun simctl terminate $D com.elruz.planelink 2>/dev/null; xcrun simctl launch $D com.elruz.planelink -open $u; sleep 9; n=$(echo $u | tr / _); xcrun simctl io $D screenshot --type=jpeg shots/$n.jpg; done
+          for u in index.html games/number-tiles/index.html games/island-settlers/index.html games/elemental-duel/index.html games/arena-zero/index.html games/first-spark/index.html; do xcrun simctl terminate $D com.elruz.planelink 2>/dev/null; xcrun simctl launch $D com.elruz.planelink -open $u; sleep 9; n=$(echo $u | tr / _); xcrun simctl io $D screenshot --type=jpeg shots/$n.jpg; done
           ls -la shots
       - name: Publish
         if: always()
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          gh release view app-test >/dev/null 2>&1 || gh release create app-test --prerelease --title "Plane Link (test build)" --notes "Plane Link for Mac and Xcode." --target "$GITHUB_SHA"
-          gh release upload app-test PlaneLink-Mac.zip PlaneLink.ipa shots/*.jpg --clobber
+          shopt -s nullglob; for f in shots/*.jpg; do mv "$f" "shots/${{ matrix.os }}_$(basename "$f")"; done
+          gh release upload app-test log_*.txt shots/*.jpg --clobber
