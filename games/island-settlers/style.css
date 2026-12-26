@@ -35,3 +35,8 @@ body.home #top,body.home #who,body.home #panel{visibility:hidden}.nm{display:fle
 .pass{align-self:center;width:78px;height:78px;border-radius:50%;background:var(--c);display:grid;place-items:center;margin-top:6px;flex:none;box-shadow:0 0 0 4px rgba(255,255,255,.85)}.pass .ic{color:inherit}
 .four .pl .s{display:grid;grid-template-columns:1fr 1fr;gap:2px 4px}
 body.home .sea{transform:translateY(52px)}html[lang=ru] #home h1{font-size:38px}
+
+/* iPad: sheets are a centred card; sideways, the board is on the left and the cards on the right */
+@media(min-width:600px){#sheet{align-items:center;justify-content:center}.sh{max-width:600px;border-radius:22px;padding:20px 20px 22px}#home>.btn,#home>.two{width:100%;max-width:560px;align-self:center}#panel{padding-left:max(12px,calc(50vw - 310px));padding-right:max(12px,calc(50vw - 310px))}#who{padding-left:16px;padding-right:16px}}
+@media(min-width:900px) and (orientation:landscape){#app{display:grid;grid-template:44px auto minmax(0,1fr)/minmax(0,1fr) 400px}#top{grid-area:1/1/2/3}#who{grid-area:2/2;flex-wrap:wrap;align-content:start;padding:8px 12px 10px}#who .pl{flex:1 1 45%}#board{grid-area:2/1/4/2}#panel{grid-area:3/2;height:auto;border-radius:22px 0 0 0;padding:16px 14px max(14px,env(safe-area-inset-bottom))}}
+@media(min-width:900px) and (orientation:landscape){.home #board{grid-column:1/3}}
