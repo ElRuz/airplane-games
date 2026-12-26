@@ -55,8 +55,11 @@ function padMenu() {
 function padHint(texts) {
   const box = document.getElementById('padhint'); if (!box) return;
   let seen = false, tapped = false; try { tapped = sessionStorage.getItem('plane-games-tapped') === '1'; } catch (e) { /* asks for one more tap */ }
-  const draw = () => { const t = texts[getLang()]; box.textContent = seen ? t.padOk : tapped ? t.padPress : t.padTap; box.className = seen ? 'ok' : ''; };
-  addEventListener('click', e => { if (!e.isTrusted || tapped) return; tapped = true; try { sessionStorage.setItem('plane-games-tapped', '1'); } catch (x) { /* fine */ } draw(); });
+  const draw = () => { const t = texts[getLang()], [head, more] = seen ? t.padOk : tapped ? t.padPress : t.padTap; box.innerHTML = '<b></b><span></span>'; box.firstChild.textContent = head; box.lastChild.textContent = more; box.className = seen ? 'ok' : tapped ? 'wait' : ''; };
+  const tap = () => { if (tapped) return; tapped = true; try { sessionStorage.setItem('plane-games-tapped', '1'); } catch (x) { /* fine */ } draw(); };
+  // The line is a real button: iPhones make no click for plain text. pointerup covers a tap anywhere else; scrolling ends in pointercancel.
+  box.addEventListener('click', () => { tap(); box.classList.remove('blink'); void box.offsetWidth; box.classList.add('blink'); });
+  addEventListener('pointerup', e => { if (e.isTrusted) tap(); });
   setInterval(() => { const now = [...(navigator.getGamepads?.() || [])].some(p => p && p.connected); if (now !== seen) { seen = now; draw(); } }, 300);
   draw(); return draw;
 }

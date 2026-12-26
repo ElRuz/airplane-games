@@ -23,7 +23,7 @@ details{border:2px solid #fff5;border-radius:14px;padding:12px 14px}summary{font
 .lang button{min-width:48px;min-height:44px;border:0;background:none;color:#fff;font:700 16px -apple-system,system-ui,sans-serif}
 .lang button[aria-pressed=true]{background:#fff;color:#101a3a}.keep{margin:0;font-weight:500}
 canvas{width:62px;height:62px;display:block}
-#padhint{padding:13px 16px;border-radius:12px;background:#0004;font-weight:700;margin-bottom:16px}#padhint.ok{color:#8ff0b0}
+#padhint{display:block;width:100%;min-height:64px;padding:11px 16px;border:2px solid #fff8;border-radius:12px;background:#ffffff14;color:#fff;text-align:left;font:500 15px/1.35 -apple-system,system-ui,sans-serif;margin-bottom:16px;touch-action:manipulation}#padhint b{display:block;font-size:17px}#padhint span{display:block}#padhint:active{background:#fff4}#padhint.wait{border-color:#ffd166}#padhint.wait b{color:#ffd166}#padhint.ok{border-color:#8ff0b0}#padhint.ok b{color:#8ff0b0}#padhint.blink{animation:blink .4s}@keyframes blink{0%{background:#fff9}}
 </style></head><body>
 <nav><a href="../index.html" data-t="back"></a><div class="lang" role="group" aria-label="Language / Язык"><button data-lang="en">EN</button><button data-lang="ru">РУ</button></div></nav>
 <h1 data-t="title"></h1>
@@ -35,14 +35,14 @@ canvas{width:62px;height:62px;display:block}
 <div class="pads"><div class="pad" data-t="p2l"></div><div class="pad" data-t="p2r"></div><div class="pad" data-t="p1l"></div><div class="pad" data-t="p1r"></div></div>
 <details><summary data-t="pairTitle"></summary><ol data-t="pair"></ol></details>
 <p class="row"><span data-t="q5"></span><b id="count"></b></p>
-<div id="padhint" role="status"></div>
+<button id="padhint" type="button" aria-live="polite"></button>
 <div id="ctls"></div>
 <p class="keep" data-t="hold"></p>
 <script src="../common.js"></script>
 <script src="../offline.js"></script>
 <script>
 const TEXT = {
-  en: { padTap: 'Using a controller? Tap here first.', padPress: 'Using a controller? Press any button on it.', padOk: 'Controller connected', back: 'Back to games', title: 'Phone check', planeTitle: 'Test airplane mode',
+  en: { padTap: ['Using a controller? Tap here', 'Then test every button below.'], padPress: ['Now press any button on the controller', 'Nothing happens? Check Bluetooth in Settings.'], padOk: ['Controller connected', 'Now test every button below.'], back: 'Back to games', title: 'Phone check', planeTitle: 'Test airplane mode',
     plane: '<li>Open <b>Plane Games</b> from its icon while online.</li><li>Wait for <b>Ready for airplane mode</b>.</li><li>Close the app.</li><li>Turn on airplane mode. Turn Wi-Fi off.</li><li>Open the app again and start each game once.</li>',
     q1: '1. Opened from its icon', q2: '2. Saved for offline', q3: '3. Times opened (must go up)', q4: '4. Hold all four boxes together', q5: '5. Press every button, circle both sticks',
     p2l: 'Player 2<br>left', p2r: 'Player 2<br>right', p1l: 'Player 1<br>left', p1r: 'Player 1<br>right',
@@ -52,7 +52,7 @@ const TEXT = {
     of4: n => `${n} of 4`, passed: 'Passed', of2: n => `${n} of 2`, player: n => `Player ${n}`, press: 'Press any button', gone: 'Disconnected', odd: 'Unknown button layout',
     score: (b, s) => `${b}/16 buttons, ${s}/2 sticks`,
     names: ['Cross', 'Circle', 'Square', 'Triangle', 'L1', 'R1', 'L2', 'R2', 'Create', 'Options', 'L3', 'R3', 'Up', 'Down', 'Left', 'Right'] },
-  ru: { padTap: 'Есть геймпад? Сначала коснитесь здесь.', padPress: 'Есть геймпад? Нажмите на нём любую кнопку.', padOk: 'Геймпад подключён', back: 'К играм', title: 'Проверка телефона', planeTitle: 'Проверка авиарежима',
+  ru: { padTap: ['Есть геймпад? Нажмите здесь', 'Затем проверьте все кнопки ниже.'], padPress: ['Теперь нажмите любую кнопку на геймпаде', 'Не реагирует? Проверьте Bluetooth в Настройках.'], padOk: ['Геймпад подключён', 'Теперь проверьте все кнопки ниже.'], back: 'К играм', title: 'Проверка телефона', planeTitle: 'Проверка авиарежима',
     plane: '<li>С интернетом откройте <b>Plane Games</b> со значка.</li><li>Дождитесь надписи <b>Готово к авиарежиму</b>.</li><li>Закройте приложение.</li><li>Включите авиарежим. Выключите Wi-Fi.</li><li>Снова откройте приложение и запустите каждую игру.</li>',
     q1: '1. Открыто со значка', q2: '2. Сохранено без интернета', q3: '3. Число запусков (должно расти)', q4: '4. Держите все четыре поля сразу', q5: '5. Нажмите все кнопки, покрутите стики',
     p2l: 'Игрок 2<br>слева', p2r: 'Игрок 2<br>справа', p1l: 'Игрок 1<br>слева', p1r: 'Игрок 1<br>справа',
