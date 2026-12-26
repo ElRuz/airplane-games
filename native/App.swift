@@ -14,7 +14,7 @@ struct Web: UIViewRepresentable {
         c.allowsInlineMediaPlayback = true
         c.mediaTypesRequiringUserActionForPlayback = []
         let u = c.userContentController
-        u.addUserScript(WKUserScript(source: "window.PlaneNative={version:1,post:m=>webkit.messageHandlers.link.postMessage(m)}", injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        u.addUserScript(WKUserScript(source: "window.PlaneNative={version:1,post:m=>webkit.messageHandlers.link.postMessage(m)};Object.defineProperty(navigator,'standalone',{value:true})", injectionTime: .atDocumentStart, forMainFrameOnly: true))
         u.add(Bridge.shared, name: "link")
         let v = WKWebView(frame: .zero, configuration: c)
         v.scrollView.contentInsetAdjustmentBehavior = .never
@@ -22,7 +22,7 @@ struct Web: UIViewRepresentable {
         v.isOpaque = false; v.backgroundColor = .black
         v.navigationDelegate = Bridge.shared
         Bridge.shared.web = v
-        v.load(URLRequest(url: URL(string: "plane://app/index.html")!))
+        v.load(URLRequest(url: URL(string: "plane://app/" + (UserDefaults.standard.string(forKey: "open") ?? "index.html"))!))
         return v
     }
     func updateUIView(_ v: WKWebView, context: Context) {}

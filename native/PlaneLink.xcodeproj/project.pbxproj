@@ -1,0 +1,28 @@
+// !$*UTF8*$!
+{ archiveVersion = 1; classes = {}; objectVersion = 56; objects = {
+A1B2C3D4E5F6000000000005 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App.swift; sourceTree = "<group>"; };
+A1B2C3D4E5F6000000000006 = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000000005; };
+A1B2C3D4E5F6000000000007 = {isa = PBXFileReference; lastKnownFileType = folder; path = www; sourceTree = "<group>"; };
+A1B2C3D4E5F6000000000008 = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000000007; };
+A1B2C3D4E5F6000000000009 = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+A1B2C3D4E5F6000000000A00 = {isa = PBXFileReference; lastKnownFileType = image.png; path = "Icon@2x.png"; sourceTree = "<group>"; };
+A1B2C3D4E5F6000000000B00 = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000000A00; };
+A1B2C3D4E5F6000000000A01 = {isa = PBXFileReference; lastKnownFileType = image.png; path = "Icon@3x.png"; sourceTree = "<group>"; };
+A1B2C3D4E5F6000000000B01 = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000000A01; };
+A1B2C3D4E5F6000000000A02 = {isa = PBXFileReference; lastKnownFileType = image.png; path = "Icon@2x~ipad.png"; sourceTree = "<group>"; };
+A1B2C3D4E5F6000000000B02 = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000000A02; };
+A1B2C3D4E5F6000000000004 = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PlaneLink.app; sourceTree = BUILT_PRODUCTS_DIR; };
+A1B2C3D4E5F6000000000002 = {isa = PBXGroup; children = (A1B2C3D4E5F6000000000005, A1B2C3D4E5F6000000000009, A1B2C3D4E5F6000000000007, A1B2C3D4E5F6000000000A00, A1B2C3D4E5F6000000000A01, A1B2C3D4E5F6000000000A02, A1B2C3D4E5F6000000000003, ); sourceTree = "<group>"; };
+A1B2C3D4E5F6000000000003 = {isa = PBXGroup; children = (A1B2C3D4E5F6000000000004, ); name = Products; sourceTree = "<group>"; };
+A1B2C3D4E5F600000000000C = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A1B2C3D4E5F6000000000006, ); runOnlyForDeploymentPostprocessing = 0; };
+A1B2C3D4E5F600000000000D = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (A1B2C3D4E5F6000000000008, A1B2C3D4E5F6000000000B00, A1B2C3D4E5F6000000000B01, A1B2C3D4E5F6000000000B02, ); runOnlyForDeploymentPostprocessing = 0; };
+A1B2C3D4E5F600000000000E = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+A1B2C3D4E5F600000000000F = {isa = PBXNativeTarget; buildConfigurationList = A1B2C3D4E5F6000000000011; buildPhases = (A1B2C3D4E5F600000000000C, A1B2C3D4E5F600000000000E, A1B2C3D4E5F600000000000D, ); buildRules = (); dependencies = (); name = PlaneLink; productName = PlaneLink; productReference = A1B2C3D4E5F6000000000004; productType = "com.apple.product-type.application"; };
+A1B2C3D4E5F6000000000001 = {isa = PBXProject; attributes = {LastUpgradeCheck = 2600; }; buildConfigurationList = A1B2C3D4E5F6000000000010; compatibilityVersion = "Xcode 14.0"; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en, Base, ); mainGroup = A1B2C3D4E5F6000000000002; productRefGroup = A1B2C3D4E5F6000000000003; projectDirPath = ""; projectRoot = ""; targets = (A1B2C3D4E5F600000000000F, ); };
+A1B2C3D4E5F6000000000012 = {isa = XCBuildConfiguration; buildSettings = {ALWAYS_SEARCH_USER_PATHS = NO; IPHONEOS_DEPLOYMENT_TARGET = 17.0; SDKROOT = iphoneos; SWIFT_VERSION = 5.0; CLANG_ENABLE_MODULES = YES; ONLY_ACTIVE_ARCH = YES; SWIFT_OPTIMIZATION_LEVEL = "-Onone"; GCC_OPTIMIZATION_LEVEL = 0; }; name = Debug; };
+A1B2C3D4E5F6000000000013 = {isa = XCBuildConfiguration; buildSettings = {ALWAYS_SEARCH_USER_PATHS = NO; IPHONEOS_DEPLOYMENT_TARGET = 17.0; SDKROOT = iphoneos; SWIFT_VERSION = 5.0; CLANG_ENABLE_MODULES = YES; SWIFT_COMPILATION_MODE = wholemodule; VALIDATE_PRODUCT = YES; }; name = Release; };
+A1B2C3D4E5F6000000000014 = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_STYLE = Automatic; GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = Info.plist; PRODUCT_BUNDLE_IDENTIFIER = com.elruz.planelink; PRODUCT_NAME = PlaneLink; TARGETED_DEVICE_FAMILY = "1,2"; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; SUPPORTS_MACCATALYST = NO; LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks"; ENABLE_USER_SCRIPT_SANDBOXING = NO; }; name = Debug; };
+A1B2C3D4E5F6000000000015 = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_STYLE = Automatic; GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = Info.plist; PRODUCT_BUNDLE_IDENTIFIER = com.elruz.planelink; PRODUCT_NAME = PlaneLink; TARGETED_DEVICE_FAMILY = "1,2"; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; SUPPORTS_MACCATALYST = NO; LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks"; ENABLE_USER_SCRIPT_SANDBOXING = NO; }; name = Release; };
+A1B2C3D4E5F6000000000010 = {isa = XCConfigurationList; buildConfigurations = (A1B2C3D4E5F6000000000012, A1B2C3D4E5F6000000000013, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+A1B2C3D4E5F6000000000011 = {isa = XCConfigurationList; buildConfigurations = (A1B2C3D4E5F6000000000014, A1B2C3D4E5F6000000000015, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+}; rootObject = A1B2C3D4E5F6000000000001; }
