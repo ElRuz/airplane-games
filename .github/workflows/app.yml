@@ -36,7 +36,7 @@ jobs:
           mkdir -p /tmp/ipa/Payload; cp -R /tmp/dd/Build/Products/Release-iphoneos/PlaneLink.app /tmp/ipa/Payload/; (cd /tmp/ipa; zip -qry "$GITHUB_WORKSPACE/PlaneLink.ipa" Payload)
       - name: Open it in the simulator
         run: |
-          set -uo pipefail
+          set +e; exec > >(tee -a "log_${{ matrix.os }}.txt") 2>&1
           mkdir -p shots; A=/tmp/ds/Build/Products/Debug-iphonesimulator/PlaneLink.app
           D=$(xcrun simctl list devices available | grep -E "iPhone .*Pro Max" | tail -1 | grep -oE "[0-9A-F-]{36}"); xcrun simctl boot $D; xcrun simctl bootstatus $D -b | tail -1; xcrun simctl install $D "$A"; xcrun simctl privacy $D grant bluetooth com.elruz.planelink || true
           for u in index.html games/number-tiles/index.html games/island-settlers/index.html games/elemental-duel/index.html games/arena-zero/index.html games/first-spark/index.html; do xcrun simctl terminate $D com.elruz.planelink 2>/dev/null; xcrun simctl launch $D com.elruz.planelink -open $u; sleep 9; n=$(echo $u | tr / _); xcrun simctl io $D screenshot --type=jpeg shots/$n.jpg; done
