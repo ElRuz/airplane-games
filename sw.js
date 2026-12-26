@@ -1,5 +1,5 @@
 // CACHE and FILES are filled in by build.mjs. FILES maps each path to a hash of its contents.
-const CACHE = 'plane-games-v2f325d23e6';
+const CACHE = 'plane-games-vadf4de73a0';
 const FILES = {
  "check/": "bb8c74eb2c4504cc",
  "common.js": "418c2768fd82835d",
@@ -185,15 +185,19 @@ const FILES = {
  "games/number-tiles/fonts/rubik-cyrillic-700-normal.woff2": "5a01bc29908f1847",
  "games/number-tiles/fonts/rubik-latin-500-normal.woff2": "e55ac30273ff4f0d",
  "games/number-tiles/fonts/rubik-latin-700-normal.woff2": "e42ba8b51c2e699a",
- "games/number-tiles/game.js": "ee9ecb4a73444965",
+ "games/number-tiles/game.js": "48b6a534fd66e8e4",
  "games/number-tiles/game.json": "2d4f89dd85ef77e5",
- "games/number-tiles/": "e6b13464305267ef",
+ "games/number-tiles/": "36b3d23b32853b39",
  "games/number-tiles/lang.js": "a4c32cf5aecf8b89",
+ "games/number-tiles/link.js": "d3a1b8481a765f8a",
  "games/number-tiles/padguide-ru.js": "9468f59e884980a4",
  "games/number-tiles/padguide.js": "098cacf63bb83105",
+ "games/number-tiles/qrcode.js": "79ec86f82856005b",
  "games/number-tiles/rules.js": "11f4599216b26ee9",
  "games/number-tiles/style.css": "049c0efaaeb446b3",
  "games/number-tiles/words.js": "c8c4f4bf239efca1",
+ "games/number-tiles/zxing.js": "456a27a109cfc601",
+ "games/number-tiles/zxing_reader.wasm": "98354cd653ca45dd",
  "games/oathbound/cover.jpg": "4264f35b932245ae",
  "games/oathbound/engine.js": "380410716f4adafe",
  "games/oathbound/engine1.js": "6b10607e260b25c6",
@@ -278,7 +282,7 @@ const FILES = {
  "./": "97a536c779f0edf2",
  "manifest.webmanifest": "980ade8d6c0e943b",
  "offline.js": "3eaa28ea876c2efd",
- "build.json": "plane-games-v2f325d23e6"
+ "build.json": "plane-games-vadf4de73a0"
 };
 const sha = async b => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 16);
 const url = f => new URL(f, self.registration.scope).href;
