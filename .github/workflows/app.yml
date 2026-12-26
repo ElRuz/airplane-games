@@ -19,8 +19,8 @@ jobs:
           gh release view app-test >/dev/null 2>&1 || gh release create app-test --prerelease --title "Plane Link (test build)" --notes "Plane Link for Mac and Xcode." --target "$GITHUB_SHA"
           gh release upload app-test PlaneLink-Mac.zip --clobber
   build:
-    # Mac machines are often all taken, so three kinds are asked for and each reports by itself
-    strategy: { fail-fast: false, matrix: { os: [macos-15, macos-26, macos-15-intel] } }
+    # macos-15 was the quickest to get and to run
+    strategy: { fail-fast: false, matrix: { os: [macos-15] } }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     steps:
