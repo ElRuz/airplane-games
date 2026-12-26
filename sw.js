@@ -1,5 +1,5 @@
 // CACHE and FILES are filled in by build.mjs. FILES maps each path to a hash of its contents.
-const CACHE = 'plane-games-v966c65ee91';
+const CACHE = 'plane-games-v45fb4fe996';
 const FILES = {
  "check/": "bb8c74eb2c4504cc",
  "common.js": "418c2768fd82835d",
@@ -127,7 +127,7 @@ const FILES = {
  "games/island-settlers/ai.js": "1bef29669fdaefa7",
  "games/island-settlers/art.js": "47384ebcc9167b27",
  "games/island-settlers/board3d.js": "ecdc74c45c31df8f",
- "games/island-settlers/cover.jpg": "dcc4a9ec2e3eaf68",
+ "games/island-settlers/cover.jpg": "d8f6152826294408",
  "games/island-settlers/engine.js": "1d08eac1bb34aec0",
  "games/island-settlers/fonts/c500-cyrillic.woff2": "9bd2a43f57eaa4e3",
  "games/island-settlers/fonts/c500-latin.woff2": "1ff086a5b07c55c5",
@@ -145,7 +145,7 @@ const FILES = {
  "games/island-settlers/padguide-ru.js": "9468f59e884980a4",
  "games/island-settlers/padguide.js": "098cacf63bb83105",
  "games/island-settlers/sound.js": "70e6b22c0aedc3d8",
- "games/island-settlers/style.css": "5f945beefc89d97f",
+ "games/island-settlers/style.css": "bdffd79b65c358e7",
  "games/island-settlers/text.js": "baae145eec8bb230",
  "games/island-settlers/ui.js": "ae96edc0f9c64035",
  "games/night-float/art.js": "c3fab06486834244",
@@ -253,7 +253,7 @@ const FILES = {
  "./": "21bbc3de55b82951",
  "manifest.webmanifest": "980ade8d6c0e943b",
  "offline.js": "3eaa28ea876c2efd",
- "build.json": "plane-games-v966c65ee91"
+ "build.json": "plane-games-v45fb4fe996"
 };
 const sha = async b => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 16);
 const url = f => new URL(f, self.registration.scope).href;
