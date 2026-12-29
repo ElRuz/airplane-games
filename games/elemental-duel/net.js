@@ -16,9 +16,8 @@ const DuelNet = (() => {
   const CSS = `.nt{flex-direction:column;justify-content:space-between;gap:8px}.nt .mid{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:12px}.nt h2{font-size:30px}.nt p{max-width:60ch}.nt .two{display:flex;gap:14px;flex-wrap:wrap}.nt .two button{flex:0 1 300px;min-height:84px;text-align:left}.nt .two b{display:block;font:500 23px/1.15 Optima,Candara,"Noto Sans",sans-serif}.nt .two span{font-size:14px;font-weight:500;opacity:.85}
 .nt .code{font:600 62px/1 "Avenir Next","Helvetica Neue",sans-serif;letter-spacing:.14em;color:#ffe9b0}.nt .st{color:#9ff0b8;font-weight:600;min-height:1.4em}.nt .st.no{color:#ff9f8f}.nt .jn{display:flex;gap:28px;align-items:center}.nt .jn>div:first-child{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}.nt .keys{display:grid;grid-template-columns:repeat(3,72px);gap:7px;flex:none}.nt .keys button{padding:0;min-height:46px;font-size:21px}
 #ntnote{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);display:none;align-items:center;gap:16px;background:#05070cf0;border:1px solid #ffffff3a;border-radius:4px;padding:12px 18px;font-weight:600;z-index:30;max-width:80%}#ntnote.on{display:flex}#ntnote button{flex:none}
-#ntyou{position:absolute;display:none;top:calc(var(--t) + 46px);font:600 13px/1 "Avenir Next","Helvetica Neue",sans-serif;background:#f4f1ea;color:#0b0f18;border-radius:2px;padding:4px 8px;pointer-events:none}
-#heroes.nt-on #h1 .hg,#heroes.nt-on #h1 .mvr{visibility:hidden}#heroes.nt-on #h1.wait .hbig{opacity:.25}#h1 .nt-ok{color:#9ff0b8}
-#heroes.nt-on.nt-low{padding-top:var(--t);padding-bottom:var(--b)}#heroes.nt-low .hbig{width:104px!important;height:105px!important}#heroes.nt-low .ht{gap:2px}#heroes.nt-low .ht h2{font-size:18px}#heroes.nt-low .ht b{font-size:14px}#heroes.nt-low .ht p{display:none}#heroes.nt-low .half{gap:6px}#heroes.nt-low .hg{gap:4px}#heroes.nt-low .hc{min-height:0}#heroes.nt-low .mvs{padding:6px 10px;font-size:14px}`;
+#ntyou{position:absolute;display:none;top:calc(var(--t) * var(--m,1) + 46px);font:600 13px/1 "Avenir Next","Helvetica Neue",sans-serif;background:#f4f1ea;color:#0b0f18;border-radius:2px;padding:4px 8px;pointer-events:none}
+#heroes.nt-on #h1 .hg,#heroes.nt-on #h1 .mvr{visibility:hidden}#heroes.nt-on #h1.wait .hbig{opacity:.25}#h1 .nt-ok{color:#9ff0b8}`;
   function build() {
     if ($q('#ntnet')) return; const st = document.createElement('style'); st.textContent = CSS; document.head.append(st);
     const s = document.createElement('section'); s.className = 'scr full nt'; s.id = 'ntnet'; const n = document.createElement('div'); n.id = 'ntnote'; const y = document.createElement('div'); y.id = 'ntyou'; stage.append(s, n, y);
@@ -56,7 +55,7 @@ const DuelNet = (() => {
   // ---------- the room: each picks on their own phone ----------
   const hello = () => L.send({ m: 'me', v: version(), k: me.k, ready: me.ready, fight: inMatch(), done, at: screen === 'result' ? 'result' : 'pick' });
   function room() { if (!on) return title(); G && G.net && (G = null); me.ready = 0; fighters(); hello(); }
-  function before() { const h = $q('#heroes'); build(); h.classList.toggle('nt-on', on); h.classList.toggle('nt-low', on && stage.clientHeight < 430); $q('#h1').classList.remove('wait'); if (on && me.k !== save.vf[0]) { me.k = save.vf[0]; me.ready = 0; hello(); } }
+  function before() { const h = $q('#heroes'); build(); h.classList.toggle('nt-on', on); $q('#h1').classList.remove('wait'); if (on && me.k !== save.vf[0]) { me.k = save.vf[0]; me.ready = 0; hello(); } }
   function foot() { // the fighter screen, when the other phone is linked
     $q('#hp0').textContent = 'Your fighter'; const h1 = $q('#h1'); h1.style.visibility = ''; const ok = peer && KITS[peer.k], tall = $q('#stage').clientHeight > 560; h1.classList.toggle('wait', !ok);
     $q('#hp1').textContent = T('Rival', 'Соперник') + (peer && peer.ready ? T(': ready', ': готов') : ''); $q('#hp1').classList.toggle('nt-ok', !!(peer && peer.ready));
@@ -76,7 +75,7 @@ const DuelNet = (() => {
     match = o.id; me.ready = 0; if (peer) peer.ready = 0; theyPause = false; D = D0 = o.delay; snd = got = ackd = D; mine = []; sums = new Map(); stallAt = 0; late = lateSeen = lateSum = lateF = 0; NET.go(o); G.id = o.id; mark();
   }
   const side = () => NET.me ? T('You are on the right', 'Ты справа') : T('You are on the left', 'Ты слева');
-  function mark() { const y = $q('#ntyou'); y.textContent = T('You', 'Ты'); y.style.left = NET.me ? '' : 'calc(var(--l) + 6px)'; y.style.right = NET.me ? 'calc(var(--r) + 6px)' : ''; toast(side(), 2600); }
+  function mark() { const y = $q('#ntyou'); y.textContent = T('You', 'Ты'); y.style.left = NET.me ? '' : 'calc(var(--l) * var(--m,1) + 6px)'; y.style.right = NET.me ? 'calc(var(--r) * var(--m,1) + 6px)' : ''; toast(side(), 2600); }
 
   // ---------- the fight ----------
   const packIn = i => (i.x + 1) | (i.y + 1) << 2 | (i.p ? 16 : 0) | (i.k ? 32 : 0) | (i.b ? 64 : 0) | (i.z ? 128 : 0) | (i.t ? 256 : 0) | (i.d ? 512 : 0) | (i.art ? 1024 : 0) | ((i.fx || 0) + 1) << 11 | ((i.fy || 0) + 1) << 13 | (i.g ? 32768 : 0);
