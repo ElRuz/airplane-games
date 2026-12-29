@@ -1,5 +1,5 @@
 // CACHE and FILES are filled in by build.mjs. FILES maps each path to a hash of its contents.
-const CACHE = 'plane-games-vcdaccca76f';
+const CACHE = 'plane-games-v2bbd6d8762';
 const FILES = {
  "check/": "44bbae0c8752620d",
  "common.js": "418c2768fd82835d",
@@ -326,6 +326,23 @@ const FILES = {
  "games/shadow-courier/cover.jpg": "371fb769d3e71fca",
  "games/shadow-courier/game.json": "4cb328b7a2b8effc",
  "games/shadow-courier/": "5647eeafbba41b01",
+ "games/shelter-nine/art.js": "9cd632011ae3bb5a",
+ "games/shelter-nine/cards.js": "682a435ec05f37d9",
+ "games/shelter-nine/cover.jpg": "6b938bd9b7ec68f7",
+ "games/shelter-nine/engine.js": "050459217a22ffc4",
+ "games/shelter-nine/fonts/OFL.txt": "335e44d840dc0c59",
+ "games/shelter-nine/fonts/golos-cyrillic.woff2": "5ab534dc635bcc0a",
+ "games/shelter-nine/fonts/golos-latin.woff2": "8ef88b92d4c02eba",
+ "games/shelter-nine/fonts/sofia-cyrillic.woff2": "b08dae79ce856237",
+ "games/shelter-nine/fonts/sofia-latin.woff2": "7fd8bd58c449ae24",
+ "games/shelter-nine/game.json": "8425d4e496e3bdb9",
+ "games/shelter-nine/": "01d4fa69878a328d",
+ "games/shelter-nine/lib/peerjs-LICENSE.txt": "9407807dba7f47a7",
+ "games/shelter-nine/lib/peerjs.min.js": "95f57b9e94e1b96c",
+ "games/shelter-nine/net.js": "121260dbdf3794bc",
+ "games/shelter-nine/qrcode.js": "79ec86f82856005b",
+ "games/shelter-nine/style.css": "f20aa2331f1daeeb",
+ "games/shelter-nine/ui.js": "c39f99f7bfc3dda0",
  "games/spell-draw/art.js": "e1dd85268f89c8ec",
  "games/spell-draw/cover.jpg": "773c0bef98b3fcda",
  "games/spell-draw/engine.js": "d296ed4aa84511ac",
@@ -424,10 +441,10 @@ const FILES = {
  "games/twinlock/story.js": "69eded15b9bdcf7b",
  "games/twinlock/style.css": "3ee8af86f4c5a29b",
  "icon.png": "ed3491eb9d0fac0a",
- "./": "8c826a0fe0e86136",
+ "./": "aed9c617534d7420",
  "manifest.webmanifest": "980ade8d6c0e943b",
  "offline.js": "567890975fa553f1",
- "build.json": "plane-games-vcdaccca76f"
+ "build.json": "plane-games-v2bbd6d8762"
 };
 const sha = async b => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 16);
 const url = f => new URL(f, self.registration.scope).href;
