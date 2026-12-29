@@ -5,9 +5,9 @@
 (function (root) {
 'use strict';
 const SIM = root.SIM, { Game, World, GUNS, MODES, DIFF, RING, clamp, wrap } = SIM, hyp = Math.hypot, P = Game.prototype;
-const VERSION = 4, RATE = 1 / 30;
+const VERSION = 5, RATE = 1 / 30;
 /* sent for the guest's own player with every picture of the world, by position in this list */
-const OWN = ['x', 'y', 'z', 'vx', 'vy', 'vz', 'h', 'crouch', 'prone', 'sprint', 'slideT', 'slideCd', 'sx', 'sz', 'ground', 'coyote', 'mantle', 'dist', 'guns', 'gi', 'last', 'ammo', 'res', 'relT', 'relM', 'swapT', 'meleeT', 'burst', 'bloom', 'cd', 'ads', 'scT', 'qb', 'armed', 'nk', 'cook', 'nadeT', 'frag', 'tac', 'refrag', 'op', 'opOn', 'spin', 'stun', 'blind', 'air', 'fallT', 'plates', 'plT', 'trig', 'fireT', 'hurtT', 'safe', 'hp', 'armor', 'alive', 'deadT', 'deadDir', 'resp', 'back', 'rv', 'boost', 'sweepT', 'droneT', 'droneCd', 'out', 'streak', 'cash', 'forge', 'sc', 'got', 'dryT'];
+const OWN = ['x', 'y', 'z', 'vx', 'vy', 'vz', 'h', 'crouch', 'prone', 'sprint', 'slideT', 'slideCd', 'sx', 'sz', 'ground', 'coyote', 'mantle', 'dist', 'guns', 'gi', 'last', 'ammo', 'res', 'relT', 'relM', 'swapT', 'meleeT', 'burst', 'bloom', 'cd', 'ads', 'scT', 'qb', 'armed', 'nk', 'cook', 'nadeT', 'frag', 'tac', 'refrag', 'op', 'opOn', 'spin', 'stun', 'blind', 'air', 'fallT', 'plates', 'plT', 'trig', 'fireT', 'hurtT', 'safe', 'hp', 'armor', 'alive', 'deadT', 'deadDir', 'resp', 'back', 'rv', 'boost', 'sweepT', 'droneT', 'droneCd', 'out', 'streak', 'cash', 'forge', 'sc', 'got', 'dryT', 'finT', 'gotT'];
 /* rarely change: sent only when they do */
 const CARD = ['name', 'team', 'kind', 'ht', 'role', 'big', 'brute', 'boss', 'human', 'slot', 'guns', 'optic', 'perk', 'skill', 'maxHp', 'speed', 'kills', 'deaths', 'assists', 'pts', 'rungN', 'step', 'squad'], MINE = ['mods', 'camo', 'have', 'np', 'pick0'];
 /* the guest plays these itself, the moment they happen */
