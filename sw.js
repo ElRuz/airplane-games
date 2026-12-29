@@ -1,5 +1,5 @@
 // CACHE and FILES are filled in by build.mjs. FILES maps each path to a hash of its contents.
-const CACHE = 'plane-games-v715a01b406';
+const CACHE = 'plane-games-v97d6ca1f9e';
 const FILES = {
  "check/": "c0ca57c031c159d6",
  "common.js": "418c2768fd82835d",
@@ -7,13 +7,13 @@ const FILES = {
  "games/arena-zero/audio.js": "2cc632aba52cc961",
  "games/arena-zero/cover.png": "db5e0b5b236d8502",
  "games/arena-zero/game.json": "49d4b448e89b36e4",
- "games/arena-zero/": "4fd7c19980b466f5",
+ "games/arena-zero/": "6389a51ca86c59ae",
  "games/arena-zero/lang.js": "bba00da84ee06988",
  "games/arena-zero/lib/peerjs-LICENSE.txt": "9407807dba7f47a7",
  "games/arena-zero/lib/peerjs.min.js": "95f57b9e94e1b96c",
  "games/arena-zero/lib/three-LICENSE.txt": "bfe119ea4fd413f5",
  "games/arena-zero/lib/three.min.js": "7175e388a30c1ad6",
- "games/arena-zero/main.js": "ee3a3cfbdcaaac48",
+ "games/arena-zero/main.js": "a9595a9133769ece",
  "games/arena-zero/maps.js": "a9624be70b729f36",
  "games/arena-zero/modes.js": "7e09853ccd791b86",
  "games/arena-zero/net.js": "94c3adaf64c158ae",
@@ -412,7 +412,7 @@ const FILES = {
  "./": "7a6db2bf8d6eef16",
  "manifest.webmanifest": "980ade8d6c0e943b",
  "offline.js": "3eaa28ea876c2efd",
- "build.json": "plane-games-v715a01b406"
+ "build.json": "plane-games-v97d6ca1f9e"
 };
 const sha = async b => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 16);
 const url = f => new URL(f, self.registration.scope).href;
