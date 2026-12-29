@@ -1,11 +1,11 @@
-/* Arena Zero on two phones: what travels between them. No network code here, so it also runs in Node for tests.
-   One phone (the host) runs the match. The other sends its buttons and gets the world back. It moves its own player at once,
+/* Arena Zero on several phones: what travels between them. No network code here, so it also runs in Node for tests.
+   One phone (the host) runs the match. Each of the others (guests) sends its buttons and gets the world back. It moves its own player at once,
    without waiting for an answer, and corrects itself when the host replies. Everybody else is drawn a moment in the past, so they move evenly.
    When the guest fires, the host puts the others back where the guest saw them. */
 (function (root) {
 'use strict';
 const SIM = root.SIM, { Game, World, GUNS, MODES, DIFF, RING, clamp, wrap } = SIM, hyp = Math.hypot, P = Game.prototype;
-const VERSION = 1, RATE = 1 / 30;
+const VERSION = 2, RATE = 1 / 30;
 /* sent for the guest's own player with every picture of the world, by position in this list */
 const OWN = ['x', 'y', 'z', 'vx', 'vy', 'vz', 'h', 'crouch', 'prone', 'sprint', 'slideT', 'slideCd', 'sx', 'sz', 'ground', 'coyote', 'mantle', 'dist', 'guns', 'gi', 'last', 'ammo', 'res', 'relT', 'relM', 'swapT', 'meleeT', 'burst', 'bloom', 'cd', 'ads', 'scT', 'qb', 'armed', 'nk', 'cook', 'nadeT', 'frag', 'tac', 'refrag', 'op', 'opOn', 'spin', 'stun', 'blind', 'air', 'fallT', 'plates', 'plT', 'trig', 'fireT', 'hurtT', 'safe', 'hp', 'armor', 'alive', 'deadT', 'deadDir', 'resp', 'back', 'rv', 'boost', 'sweepT', 'droneT', 'droneCd', 'out', 'streak', 'cash', 'forge', 'sc', 'got', 'dryT'];
 /* rarely change: sent only when they do */
@@ -25,19 +25,24 @@ const openIn = r => { const f = r[4], i = { mx: r[2], mz: r[3], fire: !!(f & 1),
 const quiet = i => { for (const k of FLAGS) i[k] = false; i.streak = false; i.slot = i.arm = -1; i.fire = i.ads = i.sprint = false; };
 
 /* ---------- host ---------- */
+/* all the guests of one match. The rules ask it who is played from another phone */
+class Hub { constructor() { this.seats = []; } of(a) { return a.ai ? null : this.seats.find(s => s.a === a) || null; } seat(n) { return this.seats.find(s => s.slot === n) || null; } pre() { for (const s of this.seats) s.pre(); } post(dt) { for (const s of this.seats) if (!s.off) s.post(dt); } }
 let KEYN = 1; const keyOf = o => o._k || (o._k = KEYN++);
 const LISTS = { loot: q => pack({ k: q.k, id: q.id, tier: q.tier, x: q.x, y: q.y, z: q.z, h: q.h, t: q.t, n: q.n, spec: q.spec }), supply: q => pack({ x: q.x, y: q.y, z: q.z, h: q.h, t: q.t }), drops: q => pack({ id: q.id, x: q.x, y: q.y, z: q.z, t: q.t }), pools: q => pack({ x: q.x, y: q.y, z: q.z, r: q.r, t: q.t }), rings: q => pack({ x: q.x, y: q.y, z: q.z, r: q.r }) };
 class Host {
   /* send(object) always arrives, in order. fast(bytes) may get lost */
-  constructor(G, send, fast) {
-    this.G = G; this.send = send; this.fast = fast; this.a = G.players[1]; this.q = []; this.ack = 0; this.bud = 0; this.hist = []; this.acc = 1; this.sAcc = 1; this.light = []; this.heavy = []; G.far = this; this.reset();
-    for (const k of ['shot', 'melee']) { const f = G[k]; G[k] = a => a === this.a ? this.rewind(() => f.call(G, a)) : f.call(G, a); }
+  constructor(G, send, fast, slot = 1) {
+    this.G = G; this.send = send; this.fast = fast; this.slot = slot; this.a = G.players[slot]; this.off = false; this.q = []; this.ack = 0; this.bud = 0; this.hist = []; this.acc = 1; this.sAcc = 1; this.light = []; this.heavy = []; if (!G.far) G.far = new Hub(); G.far.seats.push(this); this.reset();
+    for (const k of ['shot', 'melee']) { const f = G[k]; G[k] = a => a === this.a && !a.ai ? this.rewind(() => f.call(G, a)) : f.call(G, a); }
   }
   reset() { this.was = {}; this.cards = new Map(); this.keys = {}; this.mine = {}; this.q = []; this.ack = 0; this.light = []; this.heavy = []; this.acc = this.sAcc = 1; }
-  init() { const G = this.G; return { m: 'init', v: VERSION, map: G.map.id, mode: G.mode, diff: G.diffId, t: r4(G.t), night: G.night, duo: !!G.duo, me: 1, players: G.players.map(a => Object.assign(this.card(a), pack({ id: a.id, x: a.x, y: a.y, z: a.z, yaw: a.yaw }))) }; }
+  init() { const G = this.G; return { m: 'init', v: VERSION, map: G.map.id, mode: G.mode, diff: G.diffId, t: r4(G.t), night: G.night, duo: !!G.duo, me: this.slot, players: G.players.map(a => Object.assign(this.card(a), pack({ id: a.id, x: a.x, y: a.y, z: a.z, yaw: a.yaw }))) }; }
   card(a) { const o = {}; for (const k of CARD) if (a[k] !== undefined) o[k] = a[k]; return o; }
   /* bytes from the guest: its last steps, some of them for the second time */
   input(buf) { let L; try { L = JSON.parse(typeof buf === 'string' ? buf : td.decode(buf)); } catch (e) { return; } let last = this.q.length ? this.q[this.q.length - 1][0] : this.ack; for (const r of L) if (r[0] > last) { r[1] = clamp(+r[1] || 0, 0, .05); this.q.push(r); last = r[0]; } if (this.q.length > 240) this.q.splice(0, this.q.length - 240); }
+  /* the phone went away: a bot plays on until it comes back */
+  away() { const a = this.a; this.off = true; a.gone = true; quiet(a.i); a.i.mx = a.i.mz = 0; a.mag = 0; a.ai = { D: DIFF.veteran, drop: { x: a.x, z: a.z } }; this.q = []; if (this.G.night && !this.G.over && this.G.players.every(p => !p.alive || p.gone)) this.G.finish(null); }
+  home() { const a = this.a; this.off = false; if (!a.ai) return; a.gone = false; a.ai = null; quiet(a.i); a.i.mx = a.i.mz = 0; a.ep = (a.ep || 0) + 1; }
   look(r) { const a = this.a; if (r[13] !== (a.ep || 0)) return false; a.yaw = r[8]; a.pitch = clamp(r[9], -1.5, 1.5); return true; }
   /* called by the rules in place of the guest's own turn: at its own pace, a little faster when it is behind */
   run(dt, live) {
@@ -130,12 +135,12 @@ function mirror(d, world, send) {
   };
   const event = e => { const o = {}; for (const k in e) { const v = e[k]; if (v && v.$) { o[k] = byId.get(v.$); if (!o[k]) return null; } else if (k === 'g') o.g = GUNS[v]; else if (k === 'f') o.f = G.flags[v]; else if (k === 'd' && G.doors && e.t === 'door') o.d = G.doors[v]; else if (k === 'res') o.res = v.map(q => ({ x: q[0], y: q[1], z: q[2], n: q[3] ? { nx: q[3][0], ny: q[3][1], nz: q[3][2], box: q[3][3] === 0 ? 'ground' : [0, 0, 0, 0, 0, 0, q[3][3]] } : null })); else o[k] = v; } return o; };
   const events = (t, L) => { for (const e of L) { const o = event(e); if (!o) continue; if (o.a === me || o.by === me || vt === null || t <= vt) G.ev.push(o); else late.push([t, o]); } };
-  G.events = d => events(d.t, d.L);
+  G.events = d => { events(d.t, d.L); /* a paused phone keeps listening: forget old small things */ if (G.ev.length > 400) G.ev = G.ev.filter(e => !LIGHT.has(e.t)); if (late.length > 400) late.splice(0, 200); };
   /* bytes from the host */
   G.world_ = buf => {
     if (!(buf instanceof ArrayBuffer)) buf = buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength); const v = new DataView(buf), hl = v.getUint16(0), N = v.getUint16(2), h = JSON.parse(td.decode(new Uint8Array(buf, 4, hl))); if (h.l) events(h.t, h.l); if (h.t <= last) return; last = h.t; let o = 4 + hl; const s = { t: h.t, m: new Map(), ids: [], n: h.n, g: h.g };
     for (let k = 0; k < N; k++, o += 28) { const f = v.getUint16(o + 15), id = v.getUint16(o); s.ids.push(id); s.m.set(id, { id, x: v.getInt16(o + 2) / 200, y: v.getInt16(o + 4) / 200, z: v.getInt16(o + 6) / 200, yaw: v.getInt16(o + 8) / 1e4, pitch: v.getInt8(o + 10) / 80, vx: v.getInt8(o + 11) / 6, vz: v.getInt8(o + 12) / 6, h: v.getUint8(o + 13) / 100, ads: v.getUint8(o + 14) / 255, alive: !!(f & 1), ground: !!(f & 2), sprint: !!(f & 4), crouch: !!(f & 8), prone: !!(f & 16), slide: !!(f & 32), armed: !!(f & 64), safe: !!(f & 128), air: AIR[f >> 8 & 3], drone: !!(f & 1024), fireT: v.getUint8(o + 17) / 20, relT: v.getUint8(o + 18) / 255, meleeT: v.getUint8(o + 19) / 250, deadT: v.getUint8(o + 20) / 25, deadDir: v.getInt8(o + 21) / 40, rise: v.getUint8(o + 22) / 200, wind: v.getUint8(o + 23) / 200, fuse: v.getUint8(o + 24) / 200, gi: v.getUint8(o + 25), hp: v.getUint16(o + 26) }); }
-    S.push(s); const smp = h.t - now; if (off === null || smp > off) { if (off !== null) jit += (Math.min(.1, smp - off) - jit) * .1; off = smp; } else { jit += (Math.min(.1, off - smp) - jit) * .05; off += (smp - off) * .02; }
+    if (S.length > 90) S.splice(0, 60); S.push(s); const smp = h.t - now; if (off === null || smp > off) { if (off !== null) jit += (Math.min(.1, smp - off) - jit) * .1; off = smp; } else { jit += (Math.min(.1, off - smp) - jit) * .05; off += (smp - off) * .02; }
     const c = h.c; if (Math.abs(G.clock - c[0]) > .3) G.clock = c[0]; if (Math.abs(G.wait - c[1]) > .15 || c[1] <= 0) G.wait = c[1]; if (night) { G.rest = c[2]; G.dbl = c[3]; G.insta = c[4]; if (G.exfil) G.exfil.t = c[11]; } if (G.raid) { G.raid.rest = c[5]; G.raid.T = c[6]; } if (G.ring) { G.ring.t = c[7]; if (me.air === 'plane' ? Math.abs(G.plane.d - c[10]) > 6 : true) { G.plane.x = c[8]; G.plane.z = c[9]; G.plane.d = c[10]; } }
     /* my own player: take the host's word, then play again what it has not seen yet */
     const x = me.x, y = me.y, z = me.z, was = me.alive; pend = pend.filter(r => r[0] > h.k); OWN.forEach((k, i) => { me[k] = h.o[i]; }); if (h.e !== ep || !had) { ep = h.e; me.yaw = h.y; me.pitch = h.p; me.rp = me.ry = 0; pend = []; G.err = [0, 0, 0]; } else if (me.alive) { replay(); const e = [x - me.x, y - me.y, z - me.z]; if (was && hyp(...e) < 1.5) G.err = G.err.map((q, i) => clamp(q + e[i], -1.5, 1.5)); else G.err = [0, 0, 0]; } else pend = []; had = true;
