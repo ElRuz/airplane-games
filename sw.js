@@ -1,5 +1,5 @@
 // CACHE and FILES are filled in by build.mjs. FILES maps each path to a hash of its contents.
-const CACHE = 'plane-games-vbdea7b1ef5';
+const CACHE = 'plane-games-va0031b380e';
 const FILES = {
  "check/": "c0ca57c031c159d6",
  "common.js": "418c2768fd82835d",
@@ -167,7 +167,11 @@ const FILES = {
  "games/elemental-duel/art/yuna.webp": "8300842975d33598",
  "games/elemental-duel/cover.jpg": "0c9c49e8c03f09c9",
  "games/elemental-duel/game.json": "b36e1e08c93aa4d2",
- "games/elemental-duel/": "fe7a2494db438f0d",
+ "games/elemental-duel/": "7841fbf15015e81d",
+ "games/elemental-duel/lib/peerjs-LICENSE.txt": "9407807dba7f47a7",
+ "games/elemental-duel/lib/peerjs.min.js": "95f57b9e94e1b96c",
+ "games/elemental-duel/line.js": "beb837f54ccbc783",
+ "games/elemental-duel/net.js": "1271e1324a5760b1",
  "games/escape-rooms/cover.jpg": "a3dfdae583bf0388",
  "games/escape-rooms/duo.js": "5a1fce5dd998c08c",
  "games/escape-rooms/fonts/jost-cyrillic-400.woff2": "9e5bf9b5addbb3f3",
@@ -412,7 +416,7 @@ const FILES = {
  "./": "7a6db2bf8d6eef16",
  "manifest.webmanifest": "980ade8d6c0e943b",
  "offline.js": "3eaa28ea876c2efd",
- "build.json": "plane-games-vbdea7b1ef5"
+ "build.json": "plane-games-va0031b380e"
 };
 const sha = async b => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 16);
 const url = f => new URL(f, self.registration.scope).href;
