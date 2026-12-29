@@ -147,13 +147,13 @@ const cvs=$('#c'),X=cvs.getContext('2d'),mon=$('#mon'),M=mon.getContext('2d');le
 function size(){D=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cvs.width=W*D;cvs.height=H*D;monSize();placeHots()}
 addEventListener('resize',size);
 function monSize(){const w=mon.clientWidth*D,h=mon.clientHeight*D;if(mon.width!=w||mon.height!=h){mon.width=w;mon.height=h}}
-function area(){const t=(document.body.classList.contains('nomon')?$('#hud'):mon).getBoundingClientRect().bottom,b=$('#dock').getBoundingClientRect().top;const h=b-t,s=Math.min(h/425,W/250);return{x:W/2,y:t+4+246*s,s}}
+function area(){const t=(document.body.classList.contains('nomon')?$('#hud'):mon).getBoundingClientRect().bottom,b=$('#dock').getBoundingClientRect().top;if(W>H&&H<=520){const w=$('#dock').getBoundingClientRect().left,h=H-t,s=Math.min(h/425,w/250);return{x:w/2,y:t+4+246*s,s}}const h=b-t,s=Math.min(h/425,W/250);return{x:W/2,y:t+4+246*s,s}}
 function placeHots(){if(view!='bay'||!S||S.cur==null)return;const a=area(),L=cs(S.beds[S.cur]).look;document.querySelectorAll('#hots button').forEach(e=>{const[x,y]=hotspot(L,e.dataset.k);e.style.left=a.x+x*a.s+'px';e.style.top=a.y+y*a.s+'px'})}
 function floor(x,y,w,h,lit){X.save();X.beginPath();X.rect(x,y,w,h);X.clip();X.fillStyle='#16202e';X.fillRect(x,y,w,h);X.strokeStyle='#1e2b3c';X.lineWidth=1;for(let i=x-x%44;i<x+w;i+=44){X.beginPath();X.moveTo(i,y);X.lineTo(i,y+h);X.stroke()}for(let i=y-y%44;i<y+h;i+=44){X.beginPath();X.moveTo(x,i);X.lineTo(x+w,i);X.stroke()}
   if(lit){const g=X.createRadialGradient(x+w/2,y+h*.4,10,x+w/2,y+h*.45,Math.max(w,h)*.62);g.addColorStop(0,'rgba(255,205,130,.34)');g.addColorStop(.55,'rgba(120,130,140,.12)');g.addColorStop(1,'rgba(0,0,0,0)');X.fillStyle=g;X.fillRect(x,y,w,h)}X.restore()}
 function patient(b,cx,cy,s,t){const c=cs(b),L=c.look;X.save();X.translate(cx,cy);X.scale(s,s);if(L.desk)desk(X,t);else{const st=stg(b);bed(X,L.age=='infant');person(X,L,t+b.at,{stab:b.stab,done:b.ph!='act'||b.wait>S.t&&b.k>0,k:b.k,rr:st.v[3],o2:st.v[4]<93&&b.ph=='act',iv:b.k>0||b.ph!='act'})}X.restore()}
 const vig=()=>{const g=X.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0b121ccc');g.addColorStop(.2,'#0b121c00');g.addColorStop(.75,'#0b121c00');g.addColorStop(1,'#0b121ccc');X.fillStyle=g;X.fillRect(0,0,W,H)};
-function bays(f){const w=W/2,top=$('#beds').getBoundingClientRect().top,h=$('#beds').getBoundingClientRect().height/2;for(let i=0;i<4;i++)f(i,(i%2)*w,top+(i>>1)*h,w,h)}
+function bays(f){if(W>H&&H<=520){const r=$('#beds').getBoundingClientRect();for(let i=0;i<4;i++)f(i,r.left+i*r.width/4,r.top,r.width/4,r.height);return}const w=W/2,top=$('#beds').getBoundingClientRect().top,h=$('#beds').getBoundingClientRect().height/2;for(let i=0;i<4;i++)f(i,(i%2)*w,top+(i>>1)*h,w,h)}
 function curtain(x,y,w,h){X.fillStyle='#2c6f73';X.fillRect(x-4,y,8,h);X.fillStyle='#3d8f92';for(let i=y;i<y+h;i+=18){X.beginPath();X.arc(x,i+6,7,0,7);X.fill()}}
 let lastBeat=-1,raf=0;
 function rhythm(rh,hr,t){ // returns [mV-like value, beat index, phase]
