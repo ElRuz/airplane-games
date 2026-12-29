@@ -123,9 +123,9 @@
     if (dev && dev.tick) dev.tick(now, dt);
     if (!pd) { orbit.yaw += orbit.vy * dt; orbit.vy *= Math.pow(.994, dt); }
     orbit.yaw = Math.max(-orbit.lim, Math.min(orbit.lim, orbit.yaw)); shift += (wantShift - shift) * Math.min(1, dt / 120);
-    const vis = H - shift, d = orbit.dist * Math.max(1, .47 / (W / vis) * .93), cy = Math.cos(orbit.pitch); let sx = 0; if (shakeT > .01) { shakeT *= Math.pow(.99, dt); sx = Math.sin(now * .06) * shakeT * .12; }
+    const side = W > H && H <= 520, vis = side ? H - 60 : H - shift, d = orbit.dist * Math.max(1, .47 / ((side ? W * .45 : W) / vis) * .93), cy = Math.cos(orbit.pitch); let sx = 0; if (shakeT > .01) { shakeT *= Math.pow(.99, dt); sx = Math.sin(now * .06) * shakeT * .12; }
     cam.position.set(Math.sin(orbit.yaw) * cy * d + sx, orbit.ty + Math.sin(orbit.pitch) * d, Math.cos(orbit.yaw) * cy * d); if (cam.position.y < -.9) cam.position.y = -.9; cam.lookAt(sx, orbit.ty, 0);
-    const full = 2 * Math.atan(Math.tan(20 * Math.PI / 180) * H / vis) * 180 / Math.PI; cam.fov = full; cam.setViewOffset(W, H, 0, shift / 2, W, H);
+    const full = 2 * Math.atan(Math.tan(20 * Math.PI / 180) * H / vis) * 180 / Math.PI; cam.fov = full; cam.setViewOffset(W, H, side ? W * .27 : 0, side ? -22 : shift / 2, W, H);
     // the camera may leave the round room when far away; hide the near wall by clipping
     cam.near = Math.max(.1, d - 6.2); cam.far = 40; cam.updateProjectionMatrix();
     if (motes) { motes.rotation.y = now * .00002; motes.position.y = Math.sin(now * .0002) * .3; }

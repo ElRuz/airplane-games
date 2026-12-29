@@ -1,5 +1,5 @@
 // CACHE and FILES are filled in by build.mjs. FILES maps each path to a hash of its contents.
-const CACHE = 'plane-games-v953e4331d5';
+const CACHE = 'plane-games-v01355104e7';
 const FILES = {
  "check/": "c0ca57c031c159d6",
  "common.js": "418c2768fd82835d",
@@ -73,7 +73,7 @@ const FILES = {
  "games/city-story/lib/three-LICENSE.txt": "bfe119ea4fd413f5",
  "games/city-story/lib/three.min.js": "7175e388a30c1ad6",
  "games/city-story/logic.js": "66a900a88a4048d0",
- "games/city-story/style.css": "11e7a88f0db32197",
+ "games/city-story/style.css": "b5888b24205b5fd0",
  "games/city-story/world.js": "fd6acbce82d9242a",
  "games/elemental-duel/art/brakk-angry.webp": "549363dfa7e5186d",
  "games/elemental-duel/art/brakk-calm.webp": "234e1babf436b4e6",
@@ -195,7 +195,7 @@ const FILES = {
  "games/escape-rooms/rooms5.js": "bd675b3ada534c71",
  "games/escape-rooms/rooms6.js": "e0aba09e2072edd2",
  "games/escape-rooms/sound.js": "b840146b61a54f9b",
- "games/escape-rooms/style.css": "03204d106680216d",
+ "games/escape-rooms/style.css": "d8aa77c8e53b4123",
  "games/escape-rooms/util.js": "dbec15f28d6cbf9a",
  "games/first-spark/body.js": "b90d1c7e8523f2a6",
  "games/first-spark/c3.js": "4b9aeee9e41fa634",
@@ -214,9 +214,9 @@ const FILES = {
  "games/first-spark/r4.js": "f0402c26ab90e3e7",
  "games/first-spark/render.js": "7ddc4a9c65e11721",
  "games/first-spark/ru.js": "7fb03431f25339ad",
- "games/first-spark/style.css": "6713a12724e180a6",
+ "games/first-spark/style.css": "d38f633c85ad6704",
  "games/first-spark/three.min.js": "a7540aa0b0b550e2",
- "games/first-spark/ui.js": "06096f2e62b7a5f4",
+ "games/first-spark/ui.js": "a7182175f70fb64c",
  "games/first-spark/wild.js": "e9acce72fa885959",
  "games/first-spark/world.js": "9d86c3cb66e07eb2",
  "games/island-settlers/ai.js": "1bef29669fdaefa7",
@@ -314,7 +314,7 @@ const FILES = {
  "games/oathbound/tales_ru.js": "deb63985fcb43c11",
  "games/shadow-courier/cover.jpg": "371fb769d3e71fca",
  "games/shadow-courier/game.json": "4cb328b7a2b8effc",
- "games/shadow-courier/": "6a1b33fb87463e71",
+ "games/shadow-courier/": "ca329e3007263db9",
  "games/spell-draw/art.js": "e1dd85268f89c8ec",
  "games/spell-draw/cover.jpg": "773c0bef98b3fcda",
  "games/spell-draw/engine.js": "d296ed4aa84511ac",
@@ -405,14 +405,14 @@ const FILES = {
  "games/twinlock/pad.js": "c09a948ad12f2b46",
  "games/twinlock/puzzles.js": "e2af80a58b75fd31",
  "games/twinlock/scrolls.js": "df9e588ff5c08a75",
- "games/twinlock/stage.js": "5ac82ee1cc3a3978",
+ "games/twinlock/stage.js": "29acf9f0bc731287",
  "games/twinlock/story.js": "69eded15b9bdcf7b",
- "games/twinlock/style.css": "42b0bc8563e32fc4",
+ "games/twinlock/style.css": "3ee8af86f4c5a29b",
  "icon.png": "ed3491eb9d0fac0a",
  "./": "7a6db2bf8d6eef16",
  "manifest.webmanifest": "980ade8d6c0e943b",
  "offline.js": "3eaa28ea876c2efd",
- "build.json": "plane-games-v953e4331d5"
+ "build.json": "plane-games-v01355104e7"
 };
 const sha = async b => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 16);
 const url = f => new URL(f, self.registration.scope).href;
