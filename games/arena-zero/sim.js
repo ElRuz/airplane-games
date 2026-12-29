@@ -330,5 +330,5 @@ class Game {
   }
 }
 root.SIM = { SCOPED, World, Game, GUNS, ATT, build, CRATES, PRIMARY, SECOND, LADDER, PERKS, STREAKS, DIFF, MODES, clamp, wrap, R, TAU };
-if (typeof module !== 'undefined') { module.exports = root.SIM; require('./modes.js'); require('./royale.js'); }
+if (typeof module !== 'undefined') { module.exports = root.SIM; require('./modes.js'); require('./royale.js'); require('./finish.js'); }
 })(typeof window !== 'undefined' ? window : globalThis);
