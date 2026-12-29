@@ -5,7 +5,7 @@
 (function (root) {
 'use strict';
 const SIM = root.SIM, { Game, World, GUNS, MODES, DIFF, RING, clamp, wrap } = SIM, hyp = Math.hypot, P = Game.prototype;
-const VERSION = 3, RATE = 1 / 30;
+const VERSION = 4, RATE = 1 / 30;
 /* sent for the guest's own player with every picture of the world, by position in this list */
 const OWN = ['x', 'y', 'z', 'vx', 'vy', 'vz', 'h', 'crouch', 'prone', 'sprint', 'slideT', 'slideCd', 'sx', 'sz', 'ground', 'coyote', 'mantle', 'dist', 'guns', 'gi', 'last', 'ammo', 'res', 'relT', 'relM', 'swapT', 'meleeT', 'burst', 'bloom', 'cd', 'ads', 'scT', 'qb', 'armed', 'nk', 'cook', 'nadeT', 'frag', 'tac', 'refrag', 'op', 'opOn', 'spin', 'stun', 'blind', 'air', 'fallT', 'plates', 'plT', 'trig', 'fireT', 'hurtT', 'safe', 'hp', 'armor', 'alive', 'deadT', 'deadDir', 'resp', 'back', 'rv', 'boost', 'sweepT', 'droneT', 'droneCd', 'out', 'streak', 'cash', 'forge', 'sc', 'got', 'dryT'];
 /* rarely change: sent only when they do */
