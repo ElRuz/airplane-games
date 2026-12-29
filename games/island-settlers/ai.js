@@ -24,8 +24,8 @@
     }
     if (P.towns.length < LIMIT.town) P.villages.forEach(c => out.push({ k: 'town', c, path: [], cost: COST.town, v: 1.15 + cornerValue(S, c, inc) / 16 }));
     const lead = S.bigGuard < 0 ? 2 : S.players[S.bigGuard].guards, gap = lead + 1 - P.guards - P.cards.filter(c => c.k === 'guard').length;
-    if (S.deck.length) out.push({ k: 'card', path: [], cost: COST.card, v: .75 + (S.bigGuard !== p && gap > 0 && gap <= 2 ? .4 / gap : 0) + (pts >= 8 ? .3 : 0) });
-    if (S.longRoad !== p) { const goal = Math.max(5, ...S.players.map((Q, i) => i === p ? 0 : Q.roadLen + 1)), k = goal - P.roadLen; if (k > 0 && k <= 3 && P.roads.length + k <= LIMIT.road) { const e = longer(S, p); if (e >= 0) out.push({ k: 'line', path: [e], cost: COST.road.map(v => v * k), v: 1.5 + (pts >= 7 ? .8 : 0) - k * .1 }); } }
+    if (S.deck.length) out.push({ k: 'card', path: [], cost: COST.card, v: .75 + (S.bigGuard !== p && gap > 0 && gap <= 2 ? .4 / gap : 0) + (pts >= E.goalOf(S) - 2 ? .3 : 0) });
+    if (S.longRoad !== p) { const goal = Math.max(5, ...S.players.map((Q, i) => i === p ? 0 : Q.roadLen + 1)), k = goal - P.roadLen; if (k > 0 && k <= 3 && P.roads.length + k <= LIMIT.road) { const e = longer(S, p); if (e >= 0) out.push({ k: 'line', path: [e], cost: COST.road.map(v => v * k), v: 1.5 + (pts >= E.goalOf(S) - 3 ? .8 : 0) - k * .1 }); } }
     return out;
   }
   function longer(S, p) { const P = S.players[p]; let best = -1, b = P.roadLen; for (const e of E.roadSpots(S, p)) { P.roads.push(e); const n = E.roadLength(S, p); P.roads.pop(); if (n > b) { b = n; best = e; } } return best; }
@@ -36,10 +36,10 @@
   function setupRoad(S, p) { const c = S.last, inc = income(S, p); let best = -1, b = -1; for (const e of corners[c].e) { if (E.roadOwner(S, e) >= 0) continue; const n = edges[e].a === c ? edges[e].b : edges[e].a; let v = .1; corners[n].n.forEach(m => { if (m !== c && E.farEnough(S, m)) v = Math.max(v, cornerValue(S, m, inc)); }); if (v > b) { b = v; best = e; } } return best; }
   function discard(S, p) { const h = S.players[p].res.slice(), out = zero(), use = useOf(S, p); for (let k = S.owe[p]; k > 0; k--) { let best = -1, b = -1; for (let r = 0; r < 5; r++) if (h[r]) { h[r]--; const u = use(h) + h[r] * .0005; h[r]++; if (u > b) { b = u; best = r; } } h[best]--; out[best]++; } return out; }
   function robberHex(S, p, L) {
-    let best = -1, b = -1e9; hexes.forEach((h, i) => { if (i === S.robber) return; let v = S.land[i] === 'desert' ? 0 : .1, take = 0; h.c.forEach(c => { const o = E.owner(S, c); if (o < 0) return; const m = S.players[o].towns.includes(c) ? 2 : 1, n = pips(S.num[i]) * m; if (o === p) v -= n * 3; else { v += n * (.6 + E.openPoints(S, o) / 8 + (E.openPoints(S, o) >= 8 ? .8 : 0)); if (sum(S.players[o].res)) take = 2; } }); v = (v + take) * (v > 0 ? noise(L) : 1); if (v > b) { b = v; best = i; } }); return best;
+    let best = -1, b = -1e9; hexes.forEach((h, i) => { if (i === S.robber) return; let v = S.land[i] === 'desert' ? 0 : .1, take = 0; h.c.forEach(c => { const o = E.owner(S, c); if (o < 0) return; const m = S.players[o].towns.includes(c) ? 2 : 1, n = pips(S.num[i]) * m; if (o === p) v -= n * 3; else { v += n * (.6 + E.openPoints(S, o) / 8 + (E.openPoints(S, o) >= E.goalOf(S) - 2 ? .8 : 0)); if (sum(S.players[o].res)) take = 2; } }); v = (v + take) * (v > 0 ? noise(L) : 1); if (v > b) { b = v; best = i; } }); return best;
   }
   const victim = S => E.victims(S).map(o => [o, E.openPoints(S, o) + Math.min(4, sum(S.players[o].res)) * .8 + (sum(S.players[o].res) ? 5 : 0)]).sort((a, b) => b[1] - a[1])[0][0];
-  const guardUseful = (S, p) => { const P = S.players[p]; if (!E.playable(S, 'guard')) return false; if (hexes[S.robber].c.some(c => E.owner(S, c) === p)) return true; const lead = S.bigGuard < 0 ? 2 : S.players[S.bigGuard].guards; return S.bigGuard !== p && P.guards + P.cards.filter(c => c.k === 'guard').length > lead || S.players.some((Q, i) => i !== p && E.openPoints(S, i) >= 7); };
+  const guardUseful = (S, p) => { const P = S.players[p]; if (!E.playable(S, 'guard')) return false; if (hexes[S.robber].c.some(c => E.owner(S, c) === p)) return true; const lead = S.bigGuard < 0 ? 2 : S.players[S.bigGuard].guards; return S.bigGuard !== p && P.guards + P.cards.filter(c => c.k === 'guard').length > lead || S.players.some((Q, i) => i !== p && E.openPoints(S, i) >= E.goalOf(S) - 3); };
 
   // The next thing the current computer player does. mem lasts one turn and remembers refused offers. May return { t: 'offer', give, get }: ask the table.
   function decide(S, mem, L = 'normal') {
@@ -69,16 +69,24 @@
     if (risky) for (let give = 0; give < 5; give++) if (P.res[give] - best.cost[give] >= rate[give]) { const get = miss.findIndex((n, r) => n > 0 && S.bank[r] > 0); if (get >= 0) return { t: 'bank', give, get }; }
     return { t: 'end' };
   }
+  // Building between turns: what computer player p would build now with the cards in hand, or null. The state is only looked at, S.cur and S.phase are put back
+  function special(S, p) {
+    const c = S.cur, ph = S.phase, P = S.players[p]; S.cur = p; S.phase = 'special';
+    try {
+      const G = goals(S, p).filter(g => g.k !== 'line' && has(P.res, g.cost)).sort((a, b) => b.v - a.v), g = G.find(x => x.k !== 'card') || (sum(P.res) > 6 ? G[0] : null); if (!g) return null;
+      const a = g.path.length ? { t: 'road', e: g.path[0] } : g.k === 'card' ? { t: 'buy' } : { t: g.k, c: g.c }; return E.blocked(S, a.t === 'buy' ? 'card' : a.t) ? null : a;
+    } finally { S.cur = c; S.phase = ph; }
+  }
   // Would computer player q take this? The player on turn gives `give` and wants `get`.
   function accepts(S, q, give, get, L = 'normal') {
-    const Q = S.players[q]; if (!has(Q.res, get)) return false; const pts = E.openPoints(S, S.cur); if (pts >= 8) return false;
-    const use = useOf(S, q), a = use(Q.res), b = use(add(add(Q.res, get, -1), give)); return b > a * (L === 'easy' ? 1 : pts >= 7 ? 1.25 : 1.04) + (sum(give) < sum(get) ? .01 : 0);
+    const Q = S.players[q]; if (!has(Q.res, get)) return false; const pts = E.openPoints(S, S.cur); if (pts >= E.goalOf(S) - 2) return false;
+    const use = useOf(S, q), a = use(Q.res), b = use(add(add(Q.res, get, -1), give)); return b > a * (L === 'easy' ? 1 : pts >= E.goalOf(S) - 3 ? 1.25 : 1.04) + (sum(give) < sum(get) ? .01 : 0);
   }
   // A better price this player would say yes to, or null
   function counter(S, q, give, get, L) {
     const P = S.players[S.cur]; for (let r = 0; r < 5; r++) { if (get[r] || P.est[r] < give[r] + .8) continue; const g = give.slice(); g[r]++; if (accepts(S, q, g, get, L)) return { give: g, get }; }
     if (sum(give) === 1 && has(S.players[q].res, get)) for (let r = 0; r < 5; r++) { if (get[r] || give[r] || P.est[r] < .8) continue; const g = zero(); g[r] = 1; if (accepts(S, q, g, get, L)) return { give: g, get }; } return null;
   }
-  const AI = { decide, accepts, counter, discard, setupCorner, setupRoad, robberHex, income, cornerValue };
+  const AI = { decide, special, accepts, counter, discard, setupCorner, setupRoad, robberHex, income, cornerValue };
   if (typeof module !== 'undefined') module.exports = AI; else root.AI = AI;
 })(typeof window === 'undefined' ? globalThis : window);

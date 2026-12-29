@@ -1,7 +1,7 @@
 'use strict';
 // The island in 3D. It draws only when something changes or moves, so it doesn't heat the phone or drain the battery.
 const Board = (() => {
-  const T = THREE, TILT = .56, TOP = .24, SEA = 0x1a7f8e; let R, scene, cam, el, W = 0, H = 0, k = 1, land, pieces, robber, glow, seen = new Set(), anims = [], raf = 0, drawn = '', S = null, OY = 0;
+  const T = THREE, TILT = .56, TOP = .24, SEA = 0x1a7f8e; let R, scene, cam, el, W = 0, H = 0, k = 1, land, pieces, robber, glow, seen = new Set(), anims = [], raf = 0, drawn = '', S = null, OY = 0, Z = 1, PX = 0, PY = 0, sun, onview = null;
   const mat = o => new T.MeshLambertMaterial(Object.assign({ flatShading: true }, o)), box = (w, h, d) => new T.BoxGeometry(w, h, d);
   let lit;
   // many small coloured shapes joined into one mesh
@@ -49,28 +49,38 @@ const Board = (() => {
   function init(host) {
     el = document.createElement('canvas'); el.className = 'sea'; host.prepend(el); R = new T.WebGLRenderer({ canvas: el, antialias: true, alpha: true, powerPreference: 'low-power' }); R.setClearColor(0, 0); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.shadowMap.autoUpdate = false;
     scene = new T.Scene(); lit = mat({ vertexColors: true }); cam = new T.OrthographicCamera(-5, 5, 5, -5, .1, 60); cam.position.set(0, Math.cos(TILT) * 25, Math.sin(TILT) * 25); cam.up.set(0, 0, -1); cam.lookAt(0, 0, 0);
-    scene.add(new T.HemisphereLight(0xffffff, 0xb9c7a8, 1.9)); const sun = new T.DirectionalLight(0xfff1d6, 2.3); sun.position.set(-6, 13, -3.5); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -6.500, right: 6.500, top: 6.500, bottom: -6.500, near: 1, far: 30 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .02; sun.shadow.radius = 3; scene.add(sun);
+    scene.add(new T.HemisphereLight(0xffffff, 0xb9c7a8, 1.9)); sun = new T.DirectionalLight(0xfff1d6, 2.3); sun.position.set(-6, 13, -3.5); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -6.500, right: 6.500, top: 6.500, bottom: -6.500, near: 1, far: 30 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .02; sun.shadow.radius = 3; scene.add(sun);
     const p = new T.Mesh(new T.PlaneGeometry(40, 40).rotateX(-Math.PI / 2), new T.ShadowMaterial({ opacity: .16 })); p.position.y = -.015; p.receiveShadow = true; scene.add(p);
     pieces = new T.Group(); scene.add(pieces); robber = soup().add(new T.CylinderGeometry(.17, .2, .05, 20), 0x0d1418, 0, .025, 0).add(new T.CylinderGeometry(.075, .16, .34, 16), 0x232c33, 0, .21, 0).add(new T.SphereGeometry(.115, 18, 14), 0x2d3840, 0, .45, 0).add(box(.19, .05, .06), 0xe2382f, 0, .455, .085).mesh(); robber.visible = false; scene.add(robber);
     glow = new T.Group(); scene.add(glow); el.addEventListener('webglcontextlost', e => e.preventDefault()); el.addEventListener('webglcontextrestored', () => { R.shadowMap.needsUpdate = true; dirty(); }); size(); document.fonts.ready.then(() => { if (S) { buildLand(S); dirty(); } });
   }
   function size() { const b = el.parentNode.getBoundingClientRect(); if (!b.width) return; W = b.width; H = b.height; R.setPixelRatio(Math.min(3, window.devicePixelRatio || 1)); R.setSize(W, H, false); el.style.width = W + 'px'; el.style.height = H + 'px';
-    k = Math.min(W / 10.75, H / (10.5 * Math.cos(TILT) + .5)); const w = W / k / 2, h = H / k / 2; OY = -Math.max(0, Math.min(30, (H - 9.6 * Math.cos(TILT) * k) / 2 - 4)); Object.assign(cam, { left: -w, right: w, top: h + OY / k, bottom: -h + OY / k }); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); dirty(); }
+    frameIt(); }
+  // The whole island fits the screen at zoom 1. Zoomed in, PX and PY move it, never past its own edge
+  function frameIt() {
+    const c = Math.cos(TILT), w = E.now.w, h = E.now.h, k1 = Math.min(W / (w + 2.09), H / ((h + 2.5) * c + .5)); k = k1 * Z; OY = -Math.max(0, Math.min(30, (H - (h + 1.6) * c * k1) / 2 - 4));
+    const mx = Math.max(0, ((w + 2.09) * k - W) / 2), my = Math.max(0, ((h + 2.5) * c * k - H) / 2); PX = Math.max(-mx, Math.min(mx, PX)); PY = Math.max(-my, Math.min(my, PY));
+    Object.assign(cam, { left: (-W / 2 - PX) / k, right: (W / 2 - PX) / k, top: (H / 2 + OY + PY) / k, bottom: (-H / 2 + OY + PY) / k }); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); dirty(); if (onview) onview();
+  }
+  // zoom to z, keeping the point under x, y (inside the board, CSS pixels) where it is; pan moves the island with the finger
+  function zoom(z, x = W / 2, y = H / 2) { z = Math.max(1, Math.min(3, z)); const f = z / Z, cx = W / 2, cy = H / 2 + OY; PX = x - cx - (x - cx - PX) * f; PY = y - cy - (y - cy - PY) * f; Z = z; if (z === 1) PX = PY = 0; frameIt(); }
+  function pan(dx, dy) { PX += dx; PY += dy; frameIt(); }
   const fit = () => { const b = el.parentNode.getBoundingClientRect(); if (Math.abs(b.height - H) > 1 || Math.abs(b.width - W) > 1) size(); };
   // where a place on the island is on the screen, in CSS pixels
-  const at = (x, z, y = TOP) => [W / 2 + x * k, H / 2 + OY + (z * Math.cos(TILT) - y * Math.sin(TILT)) * k];
+  const at = (x, z, y = TOP) => [W / 2 + PX + x * k, H / 2 + OY + PY + (z * Math.cos(TILT) - y * Math.sin(TILT)) * k];
   function dirty() { if (!raf) raf = requestAnimationFrame(frame); }
   function frame(now) { raf = 0; for (const a of anims.slice()) { a.t0 = a.t0 || now; const t = Math.min(1, (now - a.t0) / a.ms); a.f(t); if (t === 1) { anims.splice(anims.indexOf(a), 1); if (a.end) a.end(); } } if (anims.length || drawn === 'shadow') R.shadowMap.needsUpdate = true; drawn = ''; R.render(scene, cam); if (anims.length) dirty(); }
   const anim = (ms, f, end) => { anims.push({ ms, f, end }); dirty(); };
   const robAt = h => [E.hexes[h].x + (S.num[h] ? .5 : 0), E.hexes[h].z + (S.num[h] ? .3 : .1)];
   // show(state): shows the state; pieces that weren't there before drop into place
   function show(st, quiet) {
+    if (E.now.size !== (st.size || 'small') || !sun.fits) { E.use(st.size); sun.fits = true; const m = Math.max(E.now.w, E.now.h) / 2 + 2; Object.assign(sun.shadow.camera, { left: -m, right: m, top: m, bottom: -m }); sun.shadow.camera.updateProjectionMatrix(); Z = 1; PX = PY = 0; if (W) frameIt(); }
     const id = st.land.join() + st.num + st.ports; if (!S || S.id !== id) { S = Object.assign({ id }, { num: st.num, land: st.land, ports: st.ports }); buildLand(st); seen = new Set(); quiet = true; robber.pos = null; } drawn = 'shadow'; pieces.clear(); const now = new Set();
     st.players.forEach(P => { const col = Art.PLAYER[P.color], put = (kind, i, x, z, ry) => { const m = make(kind, col), key = kind + i; now.add(key); m.position.set(x, TOP, z); m.rotation.y = ry; pieces.add(m); if (!quiet && !seen.has(key)) anim(420, t => { const u = 1 - t; m.position.y = TOP + u * u * 1.6; const v = t < 1 ? .6 + .4 * t + Math.sin(t * Math.PI) * .12 : 1; m.scale.set(...m.base.map(x => x * v)); }); };
       P.roads.forEach(e => { const g = E.edges[e], a = E.corners[g.a], b = E.corners[g.b]; put('road', e, g.x, g.z, -Math.atan2(b.z - a.z, b.x - a.x)); }); P.villages.forEach(c => put('village', c, E.corners[c].x, E.corners[c].z, 0)); P.towns.forEach(c => put('town', c, E.corners[c].x, E.corners[c].z, 0)); }); seen = now;
     const [x, z] = robAt(st.robber); robber.visible = true; if (robber.pos && !quiet && (robber.pos[0] !== x || robber.pos[1] !== z)) { const [x0, z0] = robber.pos; anim(620, t => { const s = t * t * (3 - 2 * t); robber.position.set(x0 + (x - x0) * s, TOP + Math.sin(t * Math.PI) * 1.4, z0 + (z - z0) * s); }); } else robber.position.set(x, TOP, z); robber.pos = [x, z]; dirty();
   }
   function light(list, ms = 1500) { glow.clear(); const g = new T.RingGeometry(.8, .985, 6, 1).rotateX(-Math.PI / 2).rotateY(Math.PI / 6), m = new T.MeshBasicMaterial({ color: 0xfff2a8, transparent: true, depthTest: false }); list.forEach(h => { const o = new T.Mesh(g, m); o.position.set(E.hexes[h].x, TOP + .02, E.hexes[h].z); o.renderOrder = 3; glow.add(o); }); if (list.length) anim(ms, t => { m.opacity = Math.min(1, (1 - t) * 1.8) * (.65 + .35 * Math.sin(t * 16)); }, () => { glow.clear(); dirty(); }); else dirty(); }
-  return { init, size, fit, at, show, light, dirty, get k() { return k; }, get idle() { return !anims.length; } };
+  return { init, size, zoom, pan, get z() { return Z; }, set onview(f) { onview = f; }, fit, at, show, light, dirty, get k() { return k; }, get idle() { return !anims.length; } };
 })();
 window.Board = Board;

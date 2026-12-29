@@ -1,7 +1,7 @@
 'use strict';
 // Every picture in the game is drawn from these shapes, on the page (svg) and on the board (canvas).
 const Art = (() => {
-  const RES_COLOR = ['#2f7a4b', '#bf4f2a', '#7fb24a', '#e2a51f', '#6d7a90'], PLAYER = ['#e2382f', '#2563d9', '#8a3fd1', '#f4f1e8'], PLAYER_INK = ['#fff', '#fff', '#fff', '#1c2b33'];
+  const RES_COLOR = ['#2f7a4b', '#bf4f2a', '#7fb24a', '#e2a51f', '#6d7a90'], PLAYER = ['#e2382f', '#2563d9', '#8a3fd1', '#f4f1e8', '#ff8a00', '#ff62b0', '#1d2226', '#35d6f2'], PLAYER_INK = ['#fff', '#fff', '#fff', '#1c2b33', '#2b1600', '#3a0720', '#fff', '#06303a'];
   const I = { // 32 x 32, [path, colour]
     wood: [['M6 18.500h17v8H6z', '#8a5630'], ['M10 9.500h17v8H10z', '#a56a3c'], ['M23 18.500a3 4 0 1 1 0 8a3 4 0 1 1 0-8', '#e8c08d'], ['M27 9.500a3 4 0 1 1 0 8a3 4 0 1 1 0-8', '#e8c08d'], ['M23 21a1 1.500 0 1 1 0 3a1 1.500 0 1 1 0-3M27 12a1 1.500 0 1 1 0 3a1 1.500 0 1 1 0-3', '#a56a3c']],
     brick: [['M3 18h12v8H3zM17 18h12v8H17z', '#f0895f'], ['M10 8h12v8H10z', '#ffa87f'], ['M3 23.500h12V26H3zM17 23.500h12V26H17zM10 13.500h12V16H10z', '#c25a33']],
@@ -22,6 +22,8 @@ const Art = (() => {
     ship: [['M4 21h24l-4 7H8zM15 3h2v17h-2z', 'currentColor'], ['M18 5l9 13h-9zM14 7v11H6z', 'currentColor']],
     diary: [['M7 3h16a3 3 0 0 1 3 3v20a3 3 0 0 1-3 3H7z', 'currentColor'], ['M11 9h11v2.500H11zM11 14h11v2.500H11zM11 19h7v2.500h-7z', 'var(--cut,#fff)']],
     eye: [['M2 16C6 9 11 6.500 16 6.500S26 9 30 16C26 23 21 25.500 16 25.500S6 23 2 16z', 'currentColor'], ['M16 10.500a5.500 5.500 0 1 1 0 11a5.500 5.500 0 1 1 0-11', 'var(--cut,#fff)'], ['M16 13.500a2.500 2.500 0 1 1 0 5a2.500 2.500 0 1 1 0-5', 'currentColor']],
+    people: [['M11 5a5 5 0 1 1 0 10a5 5 0 1 1 0-10M2 27c0-7 4-10 9-10s9 3 9 10zM22 7a4 4 0 1 1 0 8a4 4 0 1 1 0-8M22 17c5 0 8 3 8 9h-7.500c0-4-1-7-3-8.500z', 'currentColor']],
+    plus: [['M13.500 6h5v7.500H26v5h-7.500V26h-5v-7.500H6v-5h7.500z', 'currentColor']], minus: [['M6 13.500h20v5H6z', 'currentColor']],
     menu: [['M5 7h22v3.500H5zM5 14.200h22v3.500H5zM5 21.500h22V25H5z', 'currentColor']],
     back: [['M19 5l3 3l-8 8l8 8l-3 3L8 16z', 'currentColor']],
     robber: [['M16 3a6 6 0 0 1 4 10.500C24 16 25 21 25 28H7c0-7 1-12 5-14.500A6 6 0 0 1 16 3z', 'currentColor']],
