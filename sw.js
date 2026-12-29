@@ -1,5 +1,5 @@
 // CACHE and FILES are filled in by build.mjs. FILES maps each path to a hash of its contents.
-const CACHE = 'plane-games-vde82c6b3ef';
+const CACHE = 'plane-games-v953e4331d5';
 const FILES = {
  "check/": "c0ca57c031c159d6",
  "common.js": "418c2768fd82835d",
@@ -7,25 +7,25 @@ const FILES = {
  "games/arena-zero/audio.js": "2cc632aba52cc961",
  "games/arena-zero/cover.png": "db5e0b5b236d8502",
  "games/arena-zero/game.json": "49d4b448e89b36e4",
- "games/arena-zero/": "6389a51ca86c59ae",
+ "games/arena-zero/": "94bbdc27e7591fff",
  "games/arena-zero/lang.js": "bba00da84ee06988",
  "games/arena-zero/lib/peerjs-LICENSE.txt": "9407807dba7f47a7",
  "games/arena-zero/lib/peerjs.min.js": "95f57b9e94e1b96c",
  "games/arena-zero/lib/three-LICENSE.txt": "bfe119ea4fd413f5",
  "games/arena-zero/lib/three.min.js": "7175e388a30c1ad6",
- "games/arena-zero/main.js": "a9595a9133769ece",
+ "games/arena-zero/main.js": "c6589658e2b76e1f",
  "games/arena-zero/maps.js": "a9624be70b729f36",
- "games/arena-zero/modes.js": "7e09853ccd791b86",
- "games/arena-zero/net.js": "94c3adaf64c158ae",
+ "games/arena-zero/modes.js": "05de24be111412ed",
+ "games/arena-zero/net.js": "d9ee30003aeb1c77",
  "games/arena-zero/padguide.js": "d3cd78fe2a60095e",
- "games/arena-zero/royale.js": "227b562c10c29727",
- "games/arena-zero/sim.js": "222c4e72b06adb14",
- "games/arena-zero/sync.js": "ab8b725cc318c7ce",
+ "games/arena-zero/royale.js": "ab3044d184d80a78",
+ "games/arena-zero/sim.js": "f387340fbf83fcb7",
+ "games/arena-zero/sync.js": "b52a1e81f704bd25",
  "games/arena-zero/topdown/audio.js": "8234d158793f3ab2",
  "games/arena-zero/topdown/game.js": "e73295f499c23f10",
  "games/arena-zero/topdown/": "47e297a7728822ff",
  "games/arena-zero/topdown/sim.js": "a05e0187324481dc",
- "games/arena-zero/words.js": "794fcaa5701ba2a5",
+ "games/arena-zero/words.js": "73e1627a57950dd5",
  "games/bunker/art.js": "0f4970fe579840c8",
  "games/bunker/content.js": "04bade26c15cc1b9",
  "games/bunker/cover.jpg": "8d97901dd896dc6a",
@@ -412,7 +412,7 @@ const FILES = {
  "./": "7a6db2bf8d6eef16",
  "manifest.webmanifest": "980ade8d6c0e943b",
  "offline.js": "3eaa28ea876c2efd",
- "build.json": "plane-games-vde82c6b3ef"
+ "build.json": "plane-games-v953e4331d5"
 };
 const sha = async b => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 16);
 const url = f => new URL(f, self.registration.scope).href;
