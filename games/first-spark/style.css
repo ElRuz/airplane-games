@@ -33,3 +33,6 @@ button[disabled]{opacity:.42}button.sel,.pad button:focus-visible,button:focus-v
 .alb .kid{cursor:default}.alb canvas{width:100%;border-radius:12px}.alb .no b{opacity:.55}.alb .yr{color:#ffc062;font-weight:700;font-size:13px;display:block}.alb .kid b,.alb .kid .sm{display:block}
 :lang(ru) .map button{font-size:10.5px}
 @media(max-height:500px){.title{gap:7px}.title h1{font-size:34px;margin:0}.title p{margin:0;font-size:15px}.title .row{margin:0}.title button{min-height:40px;padding-top:6px;padding-bottom:6px}}
+/* phone sizes: small upright phones, and phones held sideways */
+@media(max-width:374px){.title .row>button,.box .row>button{flex:1 1 118px;padding-left:8px;padding-right:8px;font-size:16px}h1{font-size:38px}#ui{padding-left:14px;padding-right:14px}}
+@media(orientation:landscape) and (max-height:500px){.title{max-width:500px;gap:6px}.title .row{gap:7px}.title .row>button{flex:1 1 118px;font-size:15px;padding-left:8px;padding-right:8px;min-height:44px}.title button{min-height:44px}.box{gap:9px}}
