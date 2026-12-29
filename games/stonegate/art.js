@@ -47,10 +47,11 @@ const Art = (() => {
     draw.sort((a, b) => a[0] - b[0]).forEach(d => d[1]()); if (cr) crest(h, cr[0] * N, cr[1] * N, N * .15); return { ground: c, top: o, mg: mg / N };
   }
   // wooden people. p 0: red with a round head, p 1: blue with a pointed hood, so they differ in shape as well as colour. Farmers lie down
-  const INK = [['#d8452a', '#8c2413', '#ee7a5c'], ['#3b59c4', '#1f2f7a', '#7690ea']];
+  // The other six each have a head of their own. Fifth: the colour of the sign on the chest
+  const INK = [['#d8452a', '#8c2413', '#ee7a5c'], ['#3b59c4', '#1f2f7a', '#7690ea'], ['#1f8f4a', '#0e4f27', '#5cc383'], ['#f2bd2b', '#8f6408', '#ffe08a', '#3a2605'], ['#8d3cc0', '#4d1a70', '#bd82e2'], ['#2c2d33', '#08080a', '#6a6c76'], ['#f4f1ea', '#8b8577', '#cfc8b8', '#2a2622'], ['#f58fc4', '#97366a', '#ffc4e2', '#4a0f30']], HEAD = ['person', 'hood', 'brim', 'crown', 'horns', 'block', 'bun', 'straw'];
   function token(g, p, role, x, y, s, a = 1) {
-    const k = p ? 'hood' : 'person', q = s * 1.3; g.save(); g.globalAlpha *= a; g.translate(x, y); g.fillStyle = 'rgba(20,12,6,.35)'; g.beginPath(); g.ellipse(s * .05, s * .52, s * .62, s * .2, 0, 0, 7); g.fill(); if (role === 'F') g.rotate(-Math.PI / 2);
-    icon(g, k, s * (role === 'F' ? -.09 : .03), s * .09, q, INK[p][1], 'rgba(24,14,8,.75)', s * .1); icon(g, k, 0, 0, q, INK[p][0], '#fff3d6', s * .07); g.save(); g.scale(q / 512, q / 512); g.translate(-256, -256); g.clip(path(k)); g.strokeStyle = INK[p][2]; g.globalAlpha *= .55; g.lineWidth = 12; for (const d of [120, 178, 330, 392]) { g.beginPath(); g.moveTo(d, 60); g.quadraticCurveTo(d + 22, 280, d - 8, 500); g.stroke(); } g.restore(); icon(g, role, 0, s * .27, s * .56, '#fff6e2'); g.restore();
+    const k = HEAD[p], q = s * 1.3; g.save(); g.globalAlpha *= a; g.translate(x, y); g.fillStyle = 'rgba(20,12,6,.35)'; g.beginPath(); g.ellipse(s * .05, s * .52, s * .62, s * .2, 0, 0, 7); g.fill(); if (role === 'F') g.rotate(-Math.PI / 2);
+    icon(g, k, s * (role === 'F' ? -.09 : .03), s * .09, q, INK[p][1], 'rgba(24,14,8,.75)', s * .1); icon(g, k, 0, 0, q, INK[p][0], '#fff3d6', s * .07); g.save(); g.scale(q / 512, q / 512); g.translate(-256, -256); g.clip(path(k)); g.strokeStyle = INK[p][2]; g.globalAlpha *= .55; g.lineWidth = 12; for (const d of [120, 178, 330, 392]) { g.beginPath(); g.moveTo(d, 60); g.quadraticCurveTo(d + 22, 280, d - 8, 500); g.stroke(); } g.restore(); icon(g, role, 0, s * .27, s * .56, INK[p][3] || '#fff6e2'); g.restore();
   }
-  return { init, tile, zones, stand, icon, token, house, tower, abbey, crest, INK, turn, get N() { return N; } };
+  return { init, tile, zones, stand, icon, token, house, tower, abbey, crest, INK, HEAD, turn, get N() { return N; }, set N(v) { N = v; } };
 })();

@@ -2,7 +2,7 @@
 // Rules only, no drawing. A game is plain data, so it can be saved, sent and copied. Every change goes through the functions at the bottom.
 const Engine = (() => {
   const Q = typeof TILES !== 'undefined' ? { TILES, KINDS } : require('./tiles.js'), T = Q.TILES, KN = Q.KINDS;
-  const START = 3, MEN = 7, DX = [0, 1, 0, -1], DY = [-1, 0, 1, 0], key = (x, y) => x + ',' + y;
+  const START = 3, MEN = 7, MAX = 8, DX = [0, 1, 0, -1], DY = [-1, 0, 1, 0], key = (x, y) => x + ',' + y;
   const sideOf = (t, r, d) => T[t][1][(d - r + 4) % 4], kindOf = (t, r, d) => { const s = sideOf(t, r, d); return s.length === 3 ? 'R' : T[t][0][s[0]].k; };
   const copy = s => JSON.parse(JSON.stringify(s)), zone = (s, c) => T[s.board[c / 10 | 0].t][0][c % 10], last = s => s.board.length - 1;
   function shuffle(a, rnd) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
@@ -21,8 +21,8 @@ const Engine = (() => {
     })); s.occ.forEach(o => of[o.c].occ.push(o)); return { all: [...A.values()], of, at };
   }
   const tilesIn = a => new Set(a.zones.map(c => c / 10 | 0)).size;
-  // the players with the most people here; both when they tie
-  function owners(a) { const n = [0, 0]; a.occ.forEach(o => n[o.p]++); const m = Math.max(...n); return m ? n.map((v, i) => v === m ? i : -1).filter(i => i >= 0) : []; }
+  // the players with the most people here; all of them when they tie
+  function owners(a) { const n = new Array(MAX).fill(0); a.occ.forEach(o => n[o.p]++); const m = Math.max(...n); return m ? n.map((v, i) => v === m ? i : -1).filter(i => i >= 0) : []; }
   // what an area is worth as it stands now. Every value comes with its parts, so the game can always show why
   function worth(s, a, A) {
     if (a.k === 'R') { const t = tilesIn(a); return { pts: t, tiles: t }; } if (a.k === 'B') return { pts: a.near, tiles: a.near };
@@ -37,9 +37,17 @@ const Engine = (() => {
   }
   // a tile that fits nowhere leaves the game, and another one is drawn
   function pull(s, ev) { while (s.deck.length) { const t = s.deck.pop(); if (spots(s, t).size) return t; s.out.push(t); if (ev) ev.push({ e: 'out', t }); } return null; }
+  // Tiles in half boxes of 36: one box (72) for up to 4 people, then more, so that everyone gets about 18 turns. A short game has half of that
+  const halves = (n, short) => { const h = n < 5 ? 2 : n < 7 ? 3 : 4; return short ? h / 2 : h; };
+  function box(h) { // every kind keeps its share. Kinds with an odd count give their spare tile to the two halves in turn
+    let odd = 0; const deck = []; KN.forEach((k, i) => { let n = k[0] * Math.floor(h / 2); if (h % 2) n += Math.floor(k[0] / 2) + (k[0] % 2 ? odd++ % 2 : 0); if (h % 1) n = Math.round(k[0] * h / 2); for (let j = 0; j < n; j++) deck.push(i); }); if (!deck.includes(START)) deck.push(START); return deck;
+  }
+  const size = (n, short) => box(halves(n, short)).length;
+  const next = s => { const n = s.players.length; for (let i = 1; i <= n; i++) { const p = (s.cur + i) % n; if (!s.players[p].gone) return p; } return (s.cur + 1) % n; }; // people who left are passed over
+  function skip(s) { if (s.phase !== 'tile') throw Error('not now'); s.cur = next(s); s.turn++; }
   function create(o = {}) {
-    const rnd = o.rnd || Math.random, deck = []; KN.forEach((k, i) => { for (let n = 0; n < k[0]; n++) deck.push(i); }); deck.splice(deck.indexOf(START), 1);
-    const s = { v: 1, players: [0, 1].map(() => ({ m: MEN, score: 0, by: { C: 0, R: 0, B: 0, F: 0 } })), cur: o.first || 0, board: [{ t: START, r: 0, x: 0, y: 0, p: -1 }], occ: [], deck: shuffle(deck, rnd), out: [], phase: 'tile', turn: 1 }; s.tile = pull(s); return s;
+    const rnd = o.rnd || Math.random, N = Math.max(2, Math.min(MAX, o.n || 2)), deck = box(halves(N, o.short)); deck.splice(deck.indexOf(START), 1);
+    const s = { v: 1, players: Array.from({ length: N }, () => ({ m: MEN, score: 0, by: { C: 0, R: 0, B: 0, F: 0 } })), cur: o.first || 0, board: [{ t: START, r: 0, x: 0, y: 0, p: -1 }], occ: [], deck: shuffle(deck, rnd), out: [], phase: 'tile', turn: 1 }; s.tile = pull(s); return s;
   }
   const add = (s, p, n, why) => { s.players[p].score += n; s.players[p].by[why] += n; };
   function put(s, x, y, r) { const ok = s.phase === 'tile' && spots(s, s.tile).get(key(x, y)); if (!ok || !ok.includes(r)) throw Error('illegal tile'); s.board.push({ t: s.tile, r, x, y, p: s.cur }); s.tile = null; s.phase = 'piece'; } // step 1
@@ -51,11 +59,11 @@ const Engine = (() => {
     const A = areas(s), i = last(s), b = s.board[i], ev = [], done = new Set(); T[b.t][0].forEach((z, j) => { if (z.k !== 'F') done.add(A.of[i * 10 + j]); });
     for (let y = -1; y < 2; y++) for (let x = -1; x < 2; x++) { const k = A.at.get(key(b.x + x, b.y + y)); if (k !== undefined) T[s.board[k].t][0].forEach((z, j) => { if (z.k === 'B') done.add(A.of[k * 10 + j]); }); }
     for (const a of done) { if (a.open || !a.occ.length) continue; const who = owners(a), w = worth(s, a, A); who.forEach(p => add(s, p, w.pts, a.k)); a.occ.forEach(o => { s.occ.splice(s.occ.findIndex(q => q.c === o.c), 1); s.players[o.p].m++; }); ev.push(Object.assign({ e: a.k, zones: a.zones, who, back: a.occ.map(o => ({ c: o.c, p: o.p })) }, w)); }
-    s.cur = 1 - s.cur; s.turn++; s.tile = pull(s, ev); s.phase = s.tile === null ? 'end' : 'tile'; if (s.phase === 'end') ev.push({ e: 'end' }); return ev;
+    s.cur = next(s); s.turn++; s.tile = pull(s, ev); s.phase = s.tile === null ? 'end' : 'tile'; if (s.phase === 'end') ev.push({ e: 'end' }); return ev;
   }
   // the last count, one by one: open roads, open cities, abbeys, then the fields
   function finalSteps(s) { const A = areas(s), O = 'RCBF'; return A.all.filter(a => a.occ.length).map(a => Object.assign({ e: a.k, zones: a.zones, who: owners(a), occ: a.occ }, worth(s, a, A))).sort((a, b) => O.indexOf(a.e) - O.indexOf(b.e) || a.pts - b.pts); }
   function finish(s) { if (s.phase !== 'end') throw Error('not over'); const F = finalSteps(s); F.forEach(f => f.who.forEach(p => add(s, p, f.pts, f.e))); s.phase = 'over'; s.final = F.length; return F; }
-  return { T, KN, START, MEN, DX, DY, copy, create, areas, owners, worth, spots, put, choices, piece, finalSteps, finish, sideOf, kindOf, zone, last };
+  return { T, KN, START, MEN, MAX, size, skip, next, DX, DY, copy, create, areas, owners, worth, spots, put, choices, piece, finalSteps, finish, sideOf, kindOf, zone, last };
 })();
 if (typeof module !== 'undefined') module.exports = Engine;
