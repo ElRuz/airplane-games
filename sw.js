@@ -1,5 +1,5 @@
 // CACHE and FILES are filled in by build.mjs. FILES maps each path to a hash of its contents.
-const CACHE = 'plane-games-v01355104e7';
+const CACHE = 'plane-games-vbdea7b1ef5';
 const FILES = {
  "check/": "c0ca57c031c159d6",
  "common.js": "418c2768fd82835d",
@@ -167,7 +167,7 @@ const FILES = {
  "games/elemental-duel/art/yuna.webp": "8300842975d33598",
  "games/elemental-duel/cover.jpg": "0c9c49e8c03f09c9",
  "games/elemental-duel/game.json": "b36e1e08c93aa4d2",
- "games/elemental-duel/": "d8767d7088f5971f",
+ "games/elemental-duel/": "fe7a2494db438f0d",
  "games/escape-rooms/cover.jpg": "a3dfdae583bf0388",
  "games/escape-rooms/duo.js": "5a1fce5dd998c08c",
  "games/escape-rooms/fonts/jost-cyrillic-400.woff2": "9e5bf9b5addbb3f3",
@@ -208,7 +208,7 @@ const FILES = {
  "games/first-spark/life.js": "e12f37ca73dcb1ec",
  "games/first-spark/mini.js": "56b7b5c8adb3822b",
  "games/first-spark/padguide-ru.js": "9468f59e884980a4",
- "games/first-spark/padguide.js": "098cacf63bb83105",
+ "games/first-spark/padguide.js": "4cfe0e83725c6ea9",
  "games/first-spark/padpages.js": "c9c5aee17267ebfd",
  "games/first-spark/r3.js": "ee3f0d692e5702d8",
  "games/first-spark/r4.js": "f0402c26ab90e3e7",
@@ -314,7 +314,7 @@ const FILES = {
  "games/oathbound/tales_ru.js": "deb63985fcb43c11",
  "games/shadow-courier/cover.jpg": "371fb769d3e71fca",
  "games/shadow-courier/game.json": "4cb328b7a2b8effc",
- "games/shadow-courier/": "ca329e3007263db9",
+ "games/shadow-courier/": "5647eeafbba41b01",
  "games/spell-draw/art.js": "e1dd85268f89c8ec",
  "games/spell-draw/cover.jpg": "773c0bef98b3fcda",
  "games/spell-draw/engine.js": "d296ed4aa84511ac",
@@ -384,7 +384,7 @@ const FILES = {
  "games/stonegate/zxing_reader.wasm": "98354cd653ca45dd",
  "games/titan-towers/cover.jpg": "34c95a0bf8017ce1",
  "games/titan-towers/game.json": "b6a8385e49f07cc3",
- "games/titan-towers/": "ee5fc271070718f2",
+ "games/titan-towers/": "debd9757a6d65cb9",
  "games/twinlock/core.js": "d16d1d6562f08dd6",
  "games/twinlock/cover.jpg": "f4a5864a449f5bf7",
  "games/twinlock/devices.js": "0f51eaf6bca6876b",
@@ -412,7 +412,7 @@ const FILES = {
  "./": "7a6db2bf8d6eef16",
  "manifest.webmanifest": "980ade8d6c0e943b",
  "offline.js": "3eaa28ea876c2efd",
- "build.json": "plane-games-v01355104e7"
+ "build.json": "plane-games-vbdea7b1ef5"
 };
 const sha = async b => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 16);
 const url = f => new URL(f, self.registration.scope).href;
