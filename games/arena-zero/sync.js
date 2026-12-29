@@ -5,7 +5,7 @@
 (function (root) {
 'use strict';
 const SIM = root.SIM, { Game, World, GUNS, MODES, DIFF, RING, clamp, wrap } = SIM, hyp = Math.hypot, P = Game.prototype;
-const VERSION = 2, RATE = 1 / 30;
+const VERSION = 3, RATE = 1 / 30;
 /* sent for the guest's own player with every picture of the world, by position in this list */
 const OWN = ['x', 'y', 'z', 'vx', 'vy', 'vz', 'h', 'crouch', 'prone', 'sprint', 'slideT', 'slideCd', 'sx', 'sz', 'ground', 'coyote', 'mantle', 'dist', 'guns', 'gi', 'last', 'ammo', 'res', 'relT', 'relM', 'swapT', 'meleeT', 'burst', 'bloom', 'cd', 'ads', 'scT', 'qb', 'armed', 'nk', 'cook', 'nadeT', 'frag', 'tac', 'refrag', 'op', 'opOn', 'spin', 'stun', 'blind', 'air', 'fallT', 'plates', 'plT', 'trig', 'fireT', 'hurtT', 'safe', 'hp', 'armor', 'alive', 'deadT', 'deadDir', 'resp', 'back', 'rv', 'boost', 'sweepT', 'droneT', 'droneCd', 'out', 'streak', 'cash', 'forge', 'sc', 'got', 'dryT'];
 /* rarely change: sent only when they do */
@@ -36,6 +36,7 @@ class Host {
     for (const k of ['shot', 'melee']) { const f = G[k]; G[k] = a => a === this.a && !a.ai ? this.rewind(() => f.call(G, a)) : f.call(G, a); }
   }
   reset() { this.was = {}; this.cards = new Map(); this.keys = {}; this.mine = {}; this.q = []; this.ack = 0; this.light = []; this.heavy = []; this.acc = this.sAcc = 1; }
+  watch(id) { this.eye = this.G.actors.find(b => b.id === id) || null; }
   init() { const G = this.G; return { m: 'init', v: VERSION, map: G.map.id, mode: G.mode, diff: G.diffId, t: r4(G.t), night: G.night, duo: !!G.duo, me: this.slot, players: G.players.map(a => Object.assign(this.card(a), pack({ id: a.id, x: a.x, y: a.y, z: a.z, yaw: a.yaw }))) }; }
   card(a) { const o = {}; for (const k of CARD) if (a[k] !== undefined) o[k] = a[k]; return o; }
   /* bytes from the guest: its last steps, some of them for the second time */
@@ -59,8 +60,8 @@ class Host {
   }
   /* after the steps of a frame, before the events are shown here */
   post(dt) {
-    const G = this.G, a = this.a, m = new Map(); for (const b of G.actors) if (b !== a) m.set(b.id, [b.x, b.y, b.z, b.h]); this.hist.push({ t: G.t, m }); while (this.hist.length > 2 && this.hist[0].t < G.t - .6) this.hist.shift();
-    for (const e of G.ev) { if (e.a === a && PRED.has(e.t)) continue; if (LIGHT.has(e.t)) { const o = e.a || e; if (e.t === 'step' && hyp(o.x - a.x, o.z - a.z) > 18 || hyp((o.x || 0) - a.x, (o.z || 0) - a.z) > 110) continue; this.light.push(this.event(e)); } else this.heavy.push(this.event(e)); }
+    /* eye: who this phone looks at, itself or the player it watches */ if (this.a.alive || this.eye && !this.eye.alive && this.eye.deadT > 4) this.eye = null; const G = this.G, a = this.a, y = this.eye || a, m = new Map(); for (const b of G.actors) if (b !== a) m.set(b.id, [b.x, b.y, b.z, b.h]); this.hist.push({ t: G.t, m }); while (this.hist.length > 2 && this.hist[0].t < G.t - .6) this.hist.shift();
+    for (const e of G.ev) { if (e.a === a && PRED.has(e.t)) continue; if (LIGHT.has(e.t)) { const o = e.a || e; if (e.t === 'step' && hyp(o.x - y.x, o.z - y.z) > 18 || hyp((o.x || 0) - y.x, (o.z || 0) - y.z) > 110) continue; this.light.push(this.event(e)); } else this.heavy.push(this.event(e)); }
     this.acc += dt; this.sAcc += dt; if (this.sAcc >= .05 || this.heavy.length) { this.sAcc = 0; const d = this.state(); if (d) this.send({ m: 'st', d }); if (this.heavy.length) { this.send({ m: 'ev', t: r4(G.t), L: this.heavy }); this.heavy = []; } }
     if (this.acc >= RATE - .004) { this.acc = this.acc > .1 ? 0 : Math.max(0, this.acc - RATE); this.fast(this.world()); }
   }
@@ -70,7 +71,7 @@ class Host {
   /* what changed since the last time, or null */
   state() {
     const G = this.G, a = this.a, d = {}; let any = false; const put = (k, v) => { const s = JSON.stringify(v); if (s === undefined || this.was[k] === s) return; this.was[k] = s; d[k] = v; any = true; };
-    put('g', { score: G.score, over: G.over, winner: G.winner, out: !!G.out, why: G.why, wave: G.wave, left: G.left, sides: G.sides, rank: G.rank, boss: G.boss ? G.boss.id : 0, by: a.by && a.by.id || 0 });
+    put('g', { score: G.score, over: G.over, winner: G.winner, out: !!G.out, allOut: !!G.allOut, why: G.why, wave: G.wave, left: G.left, sides: G.sides, rank: G.rank, boss: G.boss ? G.boss.id : 0, by: a.by && a.by.id || 0 });
     if (G.flags) put('flags', G.flags.map(f => [f.own, r2(Math.round(f.cap * 25) / 25)])); if (G.doors) put('doors', G.doors.map(q => q.open ? 1 : 0)); if (G.chests) put('chests', G.chests.reduce((L, c, i) => { if (c.open) L.push(i); return L; }, []));
     if (G.raid) { const r = G.raid; put('raid', { i: r.i, k: r.k, jobs: r.jobs, lives: r.lives, need: r.need, got: r.got, boss: r.boss ? r.boss.id : 0, spots: r.spots.map(s => ({ _k: keyOf(s), x: r4(s.x), y: r4(s.y), z: r4(s.z), p: r2(s.p), done: !!s.done, busy: !!s.busy, fuse: s.fuse > 0 ? r2(Math.ceil(s.fuse * 4) / 4) : 0 })) }); }
     if (G.ring) { const R = G.ring; put('ring', pack({ i: R.i, go: R.go, x0: R.go ? R.x0 : R.x, z0: R.go ? R.z0 : R.z, r0: R.go ? R.r0 : R.r, nx: R.nx, nz: R.nz, nr: R.nr })); put('plane', pack({ dx: G.plane.dx, dz: G.plane.dz, y: G.plane.y })); }
