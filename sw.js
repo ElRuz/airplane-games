@@ -1,7 +1,7 @@
 // CACHE and FILES are filled in by build.mjs. FILES maps each path to a hash of its contents.
-const CACHE = 'plane-games-v3518662feb';
+const CACHE = 'plane-games-ve534ed130e';
 const FILES = {
- "check/": "c0ca57c031c159d6",
+ "check/": "44bbae0c8752620d",
  "common.js": "418c2768fd82835d",
  "games/arena-zero/art.js": "e441c2ff00fc9711",
  "games/arena-zero/audio.js": "2cc632aba52cc961",
@@ -415,49 +415,68 @@ const FILES = {
  "games/twinlock/story.js": "69eded15b9bdcf7b",
  "games/twinlock/style.css": "3ee8af86f4c5a29b",
  "icon.png": "ed3491eb9d0fac0a",
- "./": "7a6db2bf8d6eef16",
+ "./": "52d3b79c826b2e70",
  "manifest.webmanifest": "980ade8d6c0e943b",
- "offline.js": "3eaa28ea876c2efd",
- "build.json": "plane-games-v3518662feb"
+ "offline.js": "567890975fa553f1",
+ "build.json": "plane-games-ve534ed130e"
 };
 const sha = async b => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 16);
 const url = f => new URL(f, self.registration.scope).href;
 
+const wait = ms => new Promise(r => setTimeout(r, ms));
+// One file, tried several times: phones drop connections, and for a few minutes after a new version is
+// published the web host can still hand out an older copy of some files.
+async function download(file, hash) {
+  for (let n = 0; ; n++) {
+    const stop = new AbortController(), slow = setTimeout(() => stop.abort(), 45000);
+    try {
+      // ?v= skips older copies held by the web host. The hash check stops two versions being mixed.
+      const net = await fetch(url(file) + '?v=' + hash + (n ? '&try=' + n + '-' + Date.now() : ''), { cache: 'reload', signal: stop.signal });
+      if (!net.ok) throw new Error(file + ' ' + net.status);
+      const body = await net.arrayBuffer();
+      if (file !== 'build.json' && await sha(body) !== hash) throw new Error(file + ' changed during the download');
+      if (file === 'build.json' && JSON.parse(new TextDecoder().decode(body)).cache !== CACHE) throw new Error('another version is on the web host');
+      const headers = new Headers({ 'x-hash': hash });
+      if (net.headers.get('content-type')) headers.set('content-type', net.headers.get('content-type'));
+      return new Response(body, { headers });
+    } catch (e) { if (n >= 5) throw e; await wait(Math.min(8000, 500 * 2 ** n)); } finally { clearTimeout(slow); }
+  }
+}
+// Is a game open? Then the new version waits. The menu and the check page can change at any time.
+const pages = () => self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+const inGame = c => new URL(c.url).pathname.includes('/games/');
+let moved = false;
+const swapIfSafe = async () => { if (!(await pages()).some(inGame)) { moved = true; await self.skipWaiting(); } };
+
 self.addEventListener('install', e => e.waitUntil((async () => {
-  const store = await caches.open(CACHE);
-  const old = (await caches.keys()).filter(k => k.startsWith('plane-games-v') && k !== CACHE);
-  const queue = Object.entries(FILES);
-  const worker = async () => {
-    for (let item; (item = queue.shift());) {
-      const [file, hash] = item;
-      if (await store.match(url(file))) continue;
-      // Reuse an unchanged file from the previous version instead of downloading it again.
-      let res;
-      for (const k of old) {
-        const hit = await (await caches.open(k)).match(url(file));
-        if (hit && hit.headers.get('x-hash') === hash) { res = hit; break; }
-      }
-      if (!res) {
-        // ?v= skips older copies held by the web host. The hash check stops two versions being mixed
-        // when a new one is published during the download; the phone then retries on the next open.
-        const net = await fetch(url(file) + '?v=' + hash, { cache: 'reload' });
-        if (!net.ok) throw new Error(file + ' ' + net.status);
-        const body = await net.arrayBuffer();
-        if (file !== 'build.json' && await sha(body) !== hash) throw new Error(file + ' changed during the download');
-        if (file === 'build.json' && JSON.parse(new TextDecoder().decode(body)).cache !== CACHE) throw new Error('newer version published');
-        const headers = new Headers({ 'x-hash': hash });
-        if (net.headers.get('content-type')) headers.set('content-type', net.headers.get('content-type'));
-        res = new Response(body, { headers });
-      }
-      await store.put(url(file), res);
-    }
+  const update = !!self.registration.active, store = await caches.open(CACHE), old = [];
+  for (const k of await caches.keys()) {
+    if (!k.startsWith('plane-games-v') || k === CACHE) continue;
+    // A download that never finished is not in use by any version. Take its files, then free the space.
+    const c = await caches.open(k), have = new Set((await c.keys()).map(r => r.url)), list = await c.match(url('build.json'));
+    const whole = list && (await list.json()).files.every(f => have.has(url(f)));
+    old.push({ k, c, whole });
+  }
+  const queue = Object.entries(FILES).filter(([f]) => f !== 'build.json');
+  const save = async ([file, hash]) => {
+    if (await store.match(url(file))) return;
+    // Reuse an unchanged file from an earlier version instead of downloading it again.
+    let res;
+    for (const o of old) { const hit = await o.c.match(url(file)); if (hit && hit.headers.get('x-hash') === hash) { res = hit; break; } }
+    await store.put(url(file), res || await download(file, hash));
   };
+  const worker = async () => { for (let item; (item = queue.shift());) await save(item); };
   await Promise.all(Array.from({ length: 6 }, worker));
+  await save(['build.json', FILES['build.json']]); // last, so a copy with build.json is a whole copy
+  for (const o of old) if (!o.whole) await caches.delete(o.k);
+  if (update) await swapIfSafe();
 })()));
 
 self.addEventListener('activate', e => e.waitUntil((async () => {
   for (const k of await caches.keys()) if (k.startsWith('plane-games-') && k !== CACHE) await caches.delete(k);
   await self.clients.claim();
+  // Show the new menu. Pages from before this change do not reload themselves.
+  if (moved) for (const c of await pages()) if (!inGame(c) && c.navigate) c.navigate(c.url).catch(() => {});
 })()));
 
 // The menu sends this when the player taps Update, so a game is never swapped mid-play.

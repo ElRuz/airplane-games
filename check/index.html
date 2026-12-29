@@ -76,7 +76,7 @@ function rows() {
   set('opens', opens ? String(opens) : t.noSave, opens > 1);
   set('most', most >= 4 ? t.passed : t.of4(most), most >= 4);
 }
-offlineStatus((state, a, b) => { if (state !== 'update') { offline = [state, a, b]; rows(); } });
+offlineStatus((state, a, b) => { if (!['update', 'getting', 'retry'].includes(state)) { offline = [state, a, b]; rows(); } });
 
 // Four fingers at once
 const held = new Map();
