@@ -31,9 +31,9 @@
   while (G.goals.length < 3) G.goals.push(Progress.newGoal(G, known(), S.taught));
 
   /* ---------- screen size ---------- */
-  let W = 440, H = 956, u = 1, dpr = 2, st = 0, sb = 0, sky = null, skyKey = '';
+  let W = 440, H = 956, u = 1, side = false, dpr = 2, st = 0, sb = 0, sky = null, skyKey = '';
   function size() {
-    W = innerWidth; H = innerHeight; dpr = Math.min(2, devicePixelRatio || 1); u = Math.min(W / 440, H / 900);
+    W = innerWidth; H = innerHeight; dpr = Math.min(2, devicePixelRatio || 1); side = W > H && H <= 520; u = side ? Math.min(W / 760, H / 580) : Math.min(W / 440, H / 900);
     const q = getComputedStyle($('probe')); st = parseFloat(q.paddingTop) || 0; sb = parseFloat(q.paddingBottom) || 0;
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); skyKey = '';
   }
@@ -275,14 +275,14 @@
   function title() {
     const key = [W, H, dpr, 'title'].join(); if (key !== skyKey) { sky = backdrop(W, H, dpr, 0, 'title', u); skyKey = key; }
     c.setTransform(dpr, 0, 0, dpr, 0, 0); c.drawImage(sky, 0, 0, W, H); if (!$('home').classList.contains('on')) return;
-    c.fillStyle = INK; c.beginPath(); c.roundRect(-6, H * 0.592, W + 12, H, 30 * u); c.fill(); c.fillStyle = '#fff6e0'; c.beginPath(); c.roundRect(0, H * 0.592 + 5 * u, W, H, 28 * u); c.fill();
-    const hs = HOMES.title(H).map(p => [p[0] * W, p[1] * H]), ids = ['ember', 'frost', 'star', 'boulder', 'mirror'], n = Math.floor(T / 2.2), k = (T / 2.2) % 1;
+    const L = side ? W * .48 : W, sp = $('home').querySelector('.split'), P = sp ? sp.getBoundingClientRect().top - 14 : H * .592; c.fillStyle = INK; c.beginPath(); if (side) c.roundRect(L - 5, -40, W, H + 80, 24); else c.roundRect(-6, P, W + 12, H, 30 * u); c.fill(); c.fillStyle = '#fff6e0'; c.beginPath(); if (side) c.roundRect(L, -40, W, H + 80, 20); else c.roundRect(0, P + 5 * u, W, H, 28 * u); c.fill();
+    const hs = HOMES.title(H).map(p => [(side ? .12 + p[0] * .86 : p[0]) * L, side ? (p[1] + .36) * H : p[1] * P / .592]), ids = ['ember', 'frost', 'star', 'boulder', 'mirror'], n = Math.floor(T / 2.2), k = (T / 2.2) % 1;
     for (const i of [1, 0]) { c.save(); c.translate(hs[i][0], hs[i][1]); c.scale((i ? -1 : 1) * 1.1 * u, 1.1 * u); wizard(c, i ? RIVALS[n % RIVALS.length].id : 'p1', { t: T + i, cast: i ? 0 : clamp(1 - Math.abs(k - 0.62) * 4, 0, 1), glow: i ? null : SPELLS[ids[n % 5]].color }); c.restore(); }
-    c.globalAlpha = clamp((1 - k) * 5, 0, 1); const id = ids[n % 5], x = W * 0.5, y = H * 0.355; glyph(c, id, x, y, 84 * u, INK, 17 * u, clamp(k * 1.8, 0.02, 1)); glyph(c, id, x, y, 84 * u, SPELLS[id].color, 9 * u, clamp(k * 1.8, 0.02, 1)); c.globalAlpha = 1;
+    c.globalAlpha = clamp((1 - k) * 5, 0, 1); const id = ids[n % 5], x = L * (side ? .56 : .5), y = H * (side ? .66 : .355); glyph(c, id, x, y, 84 * u, INK, 17 * u, clamp(k * 1.8, 0.02, 1)); glyph(c, id, x, y, 84 * u, SPELLS[id].color, 9 * u, clamp(k * 1.8, 0.02, 1)); c.globalAlpha = 1;
   }
 
   /* ---------- menus ---------- */
-  function show(id) { for (const s of ['home', 'page']) $(s).classList.toggle('on', s === id); $('pop').classList.remove('on'); const pb = $('pause'); pb.classList.toggle('on', !id && !!M); if (flat()) { pb.style.left = '12px'; pb.style.top = H / 2 - 22 + 'px'; } else { pb.style.left = '16px'; pb.style.top = st + 14 * u + 'px'; } }
+  function show(id) { for (const s of ['home', 'page']) $(s).classList.toggle('on', s === id); $('pop').classList.remove('on'); const pb = $('pause'); pb.classList.toggle('on', !id && !!M); if (flat()) { pb.style.left = 'max(12px,env(safe-area-inset-left))'; pb.style.top = H / 2 - 22 + 'px'; } else { pb.style.left = 'max(16px,env(safe-area-inset-left))'; pb.style.top = st + 14 * u + 'px'; } }
   function on(root, map) { for (const k in map) root.querySelectorAll('[data-do="' + k + '"]').forEach(b => b.onclick = () => { Sound.wake(); Sound.play('tap'); map[k](b.dataset.v); }); }
   const card = (html, map) => { put($('card'), html); $('pop').classList.add('on'); on($('card'), map); };
   function face(el, look, bg, dark) { const d = 3; el.width = el.height = 66 * d; const x = el.getContext('2d'); x.scale(d, d); x.fillStyle = bg; x.fillRect(0, 0, 66, 66); const big = BOSSES.some(b => b.id === look); x.translate(31, big ? 62 : 82); x.scale(big ? 0.4 : 0.64, big ? 0.4 : 0.64); if (big) boss(x, look, { t: 1 }); else wizard(x, look, { t: 1 }); if (dark) { x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = 'rgba(29,42,77,.72)'; x.fillRect(0, 0, el.width, el.height); } }

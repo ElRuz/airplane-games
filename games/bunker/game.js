@@ -212,9 +212,9 @@
   function padOff() { if (!padOn) return; padOn = false; document.querySelectorAll('.focus').forEach(x => x.classList.remove('focus')); document.querySelectorAll('kbd').forEach(x => x.remove()); }
 
   let cw = 0, ch = 0; const g = stage.getContext('2d');
-  function size() { stage.hidden = !scene; if (!scene) return; const w = app.clientWidth, d = Math.min(2, devicePixelRatio || 1); let h = Math.round(innerHeight * scene.h);
+  function size() { stage.hidden = !scene; if (!scene) return; const side = innerWidth > innerHeight && innerHeight <= 520, w = side ? stage.clientWidth : app.clientWidth, d = Math.min(2, devicePixelRatio || 1); let h = side ? innerHeight : Math.round(innerHeight * scene.h);
     // Short screens give their spare room to the picture.
-    stage.style.height = h + 'px'; const last = main.lastElementChild; if (last) { const spare = main.getBoundingClientRect().bottom - last.getBoundingClientRect().bottom - 24; if (spare > 20) h = Math.round(Math.min(innerHeight * .6, h + spare)); }
+    stage.style.height = h + 'px'; const last = main.lastElementChild; if (last && !side) { const spare = main.getBoundingClientRect().bottom - last.getBoundingClientRect().bottom - 24; if (spare > 20) h = Math.round(Math.min(innerHeight * .6, h + spare)); }
     if (w === cw && h === ch) { stage.style.height = h + 'px'; return; } cw = w; ch = h; stage.width = w * d; stage.height = h * d; stage.style.height = h + 'px'; g.setTransform(d, 0, 0, d, 0, 0); }
   addEventListener('resize', () => { size(); draw(performance.now(), true); });
   let lastT = 0;

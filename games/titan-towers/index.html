@@ -57,6 +57,9 @@ p{margin:0;color:var(--mute)}
 #goal{position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--st) + 50px);z-index:2;display:none;pointer-events:none;background:#fffffff2;border-radius:12px;padding:3px 14px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
 .padsel{outline:4px solid #e0a21b!important;outline-offset:2px}
 @media (max-height:760px){h1{font-size:38px}#home .art{height:170px}}
+@media (max-width:360px){.top{gap:8px}.back{flex:none}.tile{padding:10px 11px}.screen{padding-left:14px;padding-right:14px}.titans button{min-height:44px;padding:2px}}
+@media (orientation:landscape) and (max-height:520px){.screen{padding-left:max(20px,env(safe-area-inset-left),calc(50vw - 340px));padding-right:max(20px,env(safe-area-inset-right),calc(50vw - 340px))}#home .art{height:110px}h1{font-size:32px}.sheet>div{max-height:96%;padding-top:16px;gap:10px}.node{aspect-ratio:1.5}.slot{min-height:70px}.hud{padding-left:max(14px,env(safe-area-inset-left))!important;padding-right:max(14px,env(safe-area-inset-right))!important}
+.side #top{right:calc(50% + 140px);padding-right:0!important}.side #bot{left:calc(50% + 140px);padding-left:0!important;height:auto;bottom:0}.side #bot .ctl{flex-wrap:wrap;justify-content:flex-end}.side #bot .ctl .seg{flex:1 0 100%}.side #tip{left:max(14px,env(safe-area-inset-left));right:calc(50% + 140px);top:calc(var(--st) + 60px)}.side #tip.low{top:auto;bottom:calc(var(--sb) + 14px)}.side #goal{left:max(14px,env(safe-area-inset-left));transform:none;top:calc(var(--st) + 54px)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <div id="stage"><canvas id="bgc"></canvas><canvas id="cv"></canvas></div>
@@ -1894,7 +1897,7 @@ const probe = document.createElement('div'); probe.style.cssText = 'position:fix
 function layout() {
   const w = innerWidth, h = innerHeight; dpr = Math.min(3, devicePixelRatio || 1);
   for (const k of [cv, bgc]) { k.width = w * dpr; k.height = h * dpr; k.style.width = w + 'px'; k.style.height = h + 'px'; } if (!B) return;
-  const cs = getComputedStyle(probe), st = parseFloat(cs.paddingTop) || 0, sb = parseFloat(cs.paddingBottom) || 0, vs = cfg.kind === 'versus', t = st + (vs ? 84 : 52), b = sb + 88;
+  const cs = getComputedStyle(probe), st = parseFloat(cs.paddingTop) || 0, sb = parseFloat(cs.paddingBottom) || 0, vs = cfg.kind === 'versus', side = w > h && h <= 520 && !vs && !isCo(), t = st + (side ? 26 : vs ? 84 : 52), b = sb + (side ? 6 : 88); document.body.classList.toggle('side', side);
   K = Math.min(w / W, (h - t - b) / (H + 6)); ox = (w - W * K) / 2; oy = t + (h - t - b - H * K) / 2 + 3; ground();
 }
 addEventListener('resize', layout);
