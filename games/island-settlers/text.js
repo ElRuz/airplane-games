@@ -13,6 +13,6 @@ const TX = {
     market: [L('Buyout', 'Скупка'), L('Name one resource. Everyone gives you all of theirs.', 'Назови один ресурс. Все отдают тебе весь этот ресурс.')],
     landmark: [L('Landmark', 'Чудо острова'), L('Worth 1 point. It stays secret and counts by itself, you never have to play it.', 'Даёт 1 очко. Остаётся в тайне и считается само, играть её не нужно.')]
   },
-  longRoad: L('Longest Road', 'Самая длинная дорога'), bigGuard: L('Largest Guard', 'Самая большая стража'), bots: RU ? ['Финн', 'Рута', 'Бо'] : ['Finn', 'Ruta', 'Bo'],
+  longRoad: L('Longest Road', 'Самая длинная дорога'), bigGuard: L('Largest Guard', 'Самая большая стража'), bots: RU ? ['Финн', 'Рута', 'Бо', 'Ида', 'Отто', 'Мила', 'Нильс'] : ['Finn', 'Ruta', 'Bo', 'Ida', 'Otto', 'Mila', 'Nils'],
   land: { forest: L('Forest', 'Лес'), hills: L('Clay hills', 'Глиняные холмы'), pasture: L('Pasture', 'Пастбище'), fields: L('Fields', 'Поля'), mountains: L('Mountains', 'Горы'), desert: L('Desert', 'Пустыня') }
 };
