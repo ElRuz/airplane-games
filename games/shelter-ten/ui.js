@@ -192,11 +192,22 @@ let newsT; function news(old, v) {
 
 /* ---------- moves */
 function show(v) { const old = A.V && A.mode === 'game' ? A.V : null; A.V = v; A.mode = 'game'; A.t0 = Date.now() - v.ago; if (A.sheet && ['spec', 'whose', 'ans'].includes(A.sheet.k) && old && old.phase !== v.phase && !local()) A.sheet = null; news(old, v); draw(); awake(); }
+/* cards this phone has met in its last games, so that a new game starts with others. Whoever played before this list existed has met the first edition */
+const FIRST = { prof: 50, bio: 30, health: 30, hobby: 30, bag: 30, fact: 50, phobia: 20, nature: 20, bunker: 30, threat: 12, wild: 12, supply: 20, cat: 20, spec: 30 };
+if (!Array.isArray(store.get('met'))) store.set('met', ['opts', 'names', 'name', 'table', 'join'].some(k => store.get(k)) ? [{ b: 0, k: Object.fromEntries(Object.entries(FIRST).map(([k, n]) => [k, Array.from({ length: n }, (_, i) => i)])) }] : []);
+function meet(s) {
+  const l = store.get('met') || [], b = s.born || 0; let g = l.find(x => x.b === b), ch = false; if (!g) l.push(g = { b, k: {} });
+  const add = (k, id) => { if (!Number.isInteger(id)) return; const a = g.k[k] = g.k[k] || []; if (!a.includes(id)) { a.push(id); ch = true; } };
+  s.chars.forEach(c => { for (const k in c.cards) add(k, c.cards[k]); add('spec', c.spec); c.extra.forEach(x => add('bag', x)); }); s.bunker.forEach(x => { if (x.open) add('bunker', x.id); }); add('cat', s.cat);
+  if (s.camp) s.camp.finds.forEach(x => add('supply', x)); if (s.teams) s.teams.forEach(t => t.spread.forEach(x => { if (x.by >= 0) add(t.in ? 'threat' : 'wild', x.id); })); if (ch) store.set('met', l.slice(-16));
+}
+const past = () => { const m = {}; (store.get('met') || []).forEach((g, i) => { for (const k in g.k) for (const id of g.k[k]) (m[k] = m[k] || {})[id] = i + 1; }); return m; };
+
 /* the phone that holds the game: save, tell everybody, draw */
-function publish() { store.set('table', A.S.phase === 'end' ? null : { at: now(), link: A.link, S: A.S, tok: A.tok, code: A.link === 'host' ? NET.code : '' }); if (A.link === 'host') A.S.players.forEach((_, p) => { if (p && A.tok[p] && NET.has(A.tok[p])) NET.send({ m: 'view', v: viewFor(p) }, A.tok[p]); }); show(viewFor(local() ? (A.hold === null ? -1 : A.hold) : 0)); }
+function publish() { meet(A.S); store.set('table', A.S.phase === 'end' ? null : { at: now(), link: A.link, S: A.S, tok: A.tok, code: A.link === 'host' ? NET.code : '' }); if (A.link === 'host') A.S.players.forEach((_, p) => { if (p && A.tok[p] && NET.has(A.tok[p])) NET.send({ m: 'view', v: viewFor(p) }, A.tok[p]); }); show(viewFor(local() ? (A.hold === null ? -1 : A.hold) : 0)); }
 function viewFor(p) { const v = E.view(A.S, p, now()); if (A.link === 'host') v.on = A.S.players.map((_, q) => q === 0 || NET.has(A.tok[q])); return v; }
 function send(a) { if (A.link === 'guest') { if (!NET.live) return toast(T('No connection. Wait a moment.', 'Нет связи. Подождите немного.')); NET.send({ m: 'act', a }); return ''; } const e = E.act(A.S, local() ? (A.hold === null ? -1 : A.hold) : 0, a, now(), true); if (!e) publish(); return e; }
-function deal() { const n = local() ? A.names.map((s, i) => s.trim() || T('Player', 'Игрок') + ' ' + (i + 1)) : A.lobby.map(p => p.name), seed = crypto.getRandomValues(new Uint32Array(1))[0]; if (!local()) A.tok = A.lobby.map(p => p.id); A.S = E.create(n, A.opts, seed, now()); A.V = null; A.seen = 0; A.hold = A.cover = null; A.room = -1; A.sheet = null; A.mode = 'game'; NET.keep(); publish(); }
+function deal() { const n = local() ? A.names.map((s, i) => s.trim() || T('Player', 'Игрок') + ' ' + (i + 1)) : A.lobby.map(p => p.name), seed = crypto.getRandomValues(new Uint32Array(1))[0]; if (!local()) A.tok = A.lobby.map(p => p.id); A.S = E.create(n, A.opts, seed, now(), past()); A.V = null; A.seen = 0; A.hold = A.cover = null; A.room = -1; A.sheet = null; A.mode = 'game'; NET.keep(); publish(); }
 const back = () => { A.hold = null; A.room = -1; A.cover = null; A.sheet = null; };
 
 /* the phone that holds the game watches the clock and who is connected. A short break is not leaving */
@@ -211,21 +222,21 @@ const tellLobby = () => A.lobby.forEach((p, i) => { if (i) NET.send({ m: 'lobby'
 const freeSeats = () => A.S.players.map((p, i) => ({ p: i, name: p.name })).filter(f => f.p && !NET.has(A.tok[f.p])), playing = () => A.link === 'host' && A.S && A.mode === 'game';
 NET.on.state = s => { A.net = s; if (A.mode !== 'game') draw(); };
 NET.on.live = (up, id) => {
-  if (A.link === 'guest') { A.net = up ? '' : 'opening'; if (up) NET.send({ m: 'hi', name: A.name, v: 1 }); return draw(); }
+  if (A.link === 'guest') { A.net = up ? '' : 'opening'; if (up) NET.send({ m: 'hi', name: A.name, v: 2 }); return draw(); }
   if (playing()) return publish(); if (!up && A.mode === 'lobby') { /* a short break does not cost the place */ setTimeout(() => { if (!NET.has(id) && A.mode === 'lobby') { A.lobby = A.lobby.filter(p => p.id !== id); tellLobby(); draw(); } }, 20000); }
 };
 NET.on.msg = (o, id) => {
   if (A.link === 'host') {
-    if (o.m === 'hi') { if (playing()) { if (A.tok.indexOf(id) > 0) publish(); else NET.send({ m: 'seats', l: freeSeats() }, id); return; } const p = A.lobby.find(q => q.id === id); if (!p) { if (A.lobby.length >= 10) return NET.send({ m: 'no', why: 'full' }, id); A.lobby.push({ id, name: uniq(clean(o.name), A.lobby) }); sound('turn'); } tellLobby(); draw(); }
+    if (o.m === 'hi') { /* a phone with the first edition cannot show the new cards */ if (o.v !== 2 && !(playing() && !A.S.born)) { NET.send({ m: 'no', why: 'old' }, id); return toast(clean(o.name) + T(': tap Update on Plane Games, then join again', ': нажмите «Обновить» в Plane Games и войдите снова')); } if (playing()) { if (A.tok.indexOf(id) > 0) publish(); else NET.send({ m: 'seats', l: freeSeats() }, id); return; } const p = A.lobby.find(q => q.id === id); if (!p) { if (A.lobby.length >= 10) return NET.send({ m: 'no', why: 'full' }, id); A.lobby.push({ id, name: uniq(clean(o.name), A.lobby) }); sound('turn'); } tellLobby(); draw(); }
     else if (o.m === 'claim' && playing() && freeSeats().some(f => f.p === o.p) && A.tok.indexOf(id) < 0) { A.tok[o.p] = id; publish(); }
     else if (o.m === 'act' && playing()) { const p = A.tok.indexOf(id); if (p > 0 && o.a && o.a.m !== 'force') { if (!E.act(A.S, p, o.a, now(), false)) publish(); else NET.send({ m: 'view', v: viewFor(p) }, id); } }
     else if (o.m === 'bye' && A.mode === 'lobby') { A.lobby = A.lobby.filter(p => p.id !== id); NET.drop(id); tellLobby(); draw(); }
     return;
   }
   if (A.link !== 'guest') return;
-  if (o.m === 'view') { if (A.mode !== 'game') { A.V = null; A.seen = 0; } if (A.V && o.v.logN < A.V.logN) { A.V = null; A.seen = 0; A.sheet = null; } store.set('join', o.v.phase === 'end' ? null : { at: now(), code: NET.code }); show(o.v); }
+  if (o.m === 'view') { if (A.mode !== 'game') { A.V = null; A.seen = 0; } if (A.V && o.v.logN < A.V.logN) { A.V = null; A.seen = 0; A.sheet = null; } store.set('join', o.v.phase === 'end' ? null : { at: now(), code: NET.code }); meet(o.v); show(o.v); }
   else if (o.m === 'lobby') { A.lobby = o.l; A.me = o.me; A.mode = 'lobby'; store.set('join', { at: now(), code: NET.code }); draw(); } else if (o.m === 'seats') { A.free = o.l; A.mode = 'seats'; draw(); }
-  else if (o.m === 'no') { const w = o.why; quit(); toast(w === 'full' ? T('This table is full.', 'За этим столом нет мест.') : w === 'kick' ? T('The host removed you from the table.', 'Хозяин стола убрал вас из-за стола.') : T('The host closed the table.', 'Хозяин закрыл стол.')); }
+  else if (o.m === 'no') { const w = o.why; quit(); toast(w === 'full' ? T('This table is full.', 'За этим столом нет мест.') : w === 'kick' ? T('The host removed you from the table.', 'Хозяин стола убрал вас из-за стола.') : w === 'old' ? T('Tap Update on Plane Games, then join again.', 'Нажмите «Обновить» в Plane Games и войдите снова.') : T('The host closed the table.', 'Хозяин закрыл стол.')); }
 };
 function quit() { if (A.link === 'guest') { if (NET.live) NET.send({ m: 'bye' }); store.set('join', null); } if (A.link === 'host') NET.send({ m: 'no', why: 'closed' }); store.set('table', null); NET.close(); Object.assign(A, { mode: 'home', link: null, S: null, V: null, sheet: null, hold: null, cover: null, lobby: [], tok: [], net: '', me: 0, sure: false }); draw(); }
 function join(code) { const n = clean(A.name); if (!n) { A.mode = 'online'; A.codeIn = code; draw(); toast(T('Type your name first.', 'Сначала введите имя.')); const e = $('#name'); if (e) e.focus(); return; } A.link = 'guest'; A.mode = 'lobby'; A.lobby = []; A.me = -1; A.net = 'opening'; NET.join(code); draw(); }

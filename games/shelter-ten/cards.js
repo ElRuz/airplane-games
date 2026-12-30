@@ -53,7 +53,77 @@ Fortune teller: did not see this coming|Гадалка: этого в карта
 Forester: sleeps better under trees|Лесник: лучше спит под деревьями
 Diplomat: can insult you politely|Дипломат: умеет вежливо оскорбить
 Taxi driver: has an opinion on everything|Таксист: есть мнение обо всём
-Professional gamer: never sleeps, never loses|Киберспортсмен: не спит и не проигрывает`),
+Professional gamer: never sleeps, never loses|Киберспортсмен: не спит и не проигрывает
+Paramedic: calm at ninety kilometres an hour|Фельдшер скорой: спокойствие на скорости девяносто
+Welder: joins what others throw away|Сварщик: соединит то, что другие выбросят
+Botanist: talks to plants, gets answers|Ботаник: говорит с растениями, и те отвечают
+Lighthouse keeper: loneliness is part of the job|Смотритель маяка: одиночество входит в обязанности
+Stage magician: the coin was never there|Фокусник: монеты там никогда не было
+Shepherd: counts sheep and stays awake|Пастух: считает овец и не засыпает
+Geologist: licks rocks to name them|Геолог: определяет камни на вкус
+Roofer: has never looked down|Кровельщик: вниз не смотрит никогда
+Hairdresser: knows everybody's secrets|Парикмахер: знает все чужие секреты
+Anaesthetist: can end any argument|Анестезиолог: закончит любой спор
+Glassblower: makes a jar out of sand|Стеклодув: сделает банку из песка
+Sailor: ties forty kinds of knots|Моряк: вяжет сорок видов узлов
+Customs officer: opens every bag|Таможенник: открывает каждую сумку
+Lion tamer: raises one eyebrow, gets silence|Укротитель львов: поднимет бровь, и все молчат
+History teacher: has seen this before, in books|Учитель истории: в книгах всё это уже было
+Cheesemaker: patience and good mould|Сыровар: терпение и правильная плесень
+Diver: works where phones do not|Водолаз: работает там, где телефоны не ловят
+Blacksmith: any door hinge by dinner|Кузнец: любая петля к обеду
+Watchmaker: hands that never shake|Часовщик: руки никогда не дрожат
+Lift engineer: knows how to get people out|Лифтёр: умеет вызволять застрявших
+Food critic: has never finished a plate|Ресторанный критик: ещё ни разу не доел до конца
+Stuntman: falls down stairs for money|Каскадёр: падает с лестниц за деньги
+Forensic expert: reads a room like a book|Криминалист: читает комнату как книгу
+Translator: gets both sides to stop shouting|Переводчик: помирит тех, кто кричит на разных языках
+Brewer: turns grain into friends|Пивовар: превращает зерно в друзей
+Mountain rescuer: goes up when others come down|Горный спасатель: идёт вверх, когда все спускаются
+Hydrologist: finds water under a car park|Гидролог: найдёт воду под парковкой
+Sculptor: concrete is also a material|Скульптор: бетон тоже материал
+Pest controller: knows how rats think|Дезинсектор: знает, как думают крысы
+Notary: will want that in two copies|Нотариус: попросит в двух экземплярах
+Clown: sad the rest of the day|Клоун: всё остальное время грустит
+Physiotherapist: finds the spot that hurts|Массажист: находит именно то место, где болит
+Croupier: sees every card you hide|Крупье: видит каждую спрятанную карту
+Bricklayer: one more wall is one more day|Каменщик: ещё одна стена, ещё один день
+Train driver: always on time, until today|Машинист поезда: всегда по расписанию, до сегодняшнего дня
+Wedding planner: has handled bigger disasters|Свадебный распорядитель: бывали катастрофы и похуже
+Mathematician: has already calculated the odds|Математик: шансы уже подсчитаны
+Robotics engineer: the vacuum cleaner has a name|Робототехник: у пылесоса есть имя
+Bodyguard: stands between you and the door|Телохранитель: стоит между вами и дверью
+Fisherman: silence, a net and breakfast|Рыбак: тишина, сеть и завтрак
+Radio host: fills any silence|Радиоведущий: заполнит любую тишину
+Nutritionist: will hide the sugar|Диетолог: спрячет сахар
+Cartographer: draws the way back|Картограф: нарисует дорогу обратно
+Private detective: already followed one of you|Частный детектив: за одним из вас уже была слежка
+Puppeteer: the doll disagrees with you|Кукольник: кукла с вами не согласна
+Paediatrician: always has a sweet in a pocket|Педиатр: в кармане всегда конфета
+Bomb disposal expert: ten fingers, a good sign|Сапёр: десять пальцев, хороший знак
+Shoemaker: a new sole from an old tyre|Сапожник: новая подошва из старой шины
+Hotel manager: apologises for the inconvenience|Управляющий отелем: просит прощения за неудобства
+Astronomer: knows which star is falling|Астроном: знает, какая звезда падает
+Philosopher: asks whether the door exists|Философ: спрашивает, существует ли дверь
+Crane operator: lifts nine tons with two fingers|Крановщик: поднимает девять тонн двумя пальцами
+Speech therapist: understands every mumble|Логопед: разберёт любое бормотание
+Film director: wants to shoot that again|Кинорежиссёр: хочет переснять этот дубль
+Game warden: can tell a wolf by its step|Егерь: узнаёт волка по следу
+Barista: draws a heart on your last coffee|Бариста: нарисует сердце на вашем последнем кофе
+Paratrooper: leaves by the window|Десантник: выходит через окно
+Recycler: calls rubbish a resource|Переработчик мусора: называет хлам ресурсом
+Traffic warden: will fine the tank|Парковочный инспектор: оштрафует и танк
+Optician: grinds a lens from a bottle|Оптик: выточит линзу из бутылки
+Sound engineer: hears the fan before it breaks|Звукорежиссёр: слышит вентилятор до поломки
+Gravedigger's accountant: a very steady business|Бухгалтер похоронного бюро: дело всегда идёт
+Ballet dancer: works through any pain|Артист балета: работает через любую боль
+Potato breeder: seventeen new kinds so far|Селекционер картофеля: уже семнадцать новых сортов
+Postman: delivers in any weather|Почтальон: доставит в любую погоду
+Museum guard: please do not touch|Смотритель музея: просьба не трогать руками
+Trauma nurse: sleeps standing up|Медбрат или медсестра травматологии: спит стоя
+Chimney sweep: said to bring luck|Трубочист: говорят, приносит удачу
+Dog trainer: people are easier|Кинолог: с людьми даже проще
+Oil rig worker: two weeks of storm, then bingo|Нефтяник с платформы: две недели шторма, потом лото`),
 health: D(`
 Perfectly healthy: not even a cold this year|Полностью здоров: за год ни одной простуды
 Asthma: needs an inhaler in dusty rooms|Астма: в пыльных комнатах нужен ингалятор
@@ -84,7 +154,52 @@ Pacemaker: battery good for six years|Кардиостимулятор: бата
 Gluten intolerance: most of the stores are pasta|Непереносимость глютена: а на складе в основном макароны
 Memory loss: remembers nothing before March|Потеря памяти: до марта ничего не помнит
 Radiation dose: the counter clicks nearby|Доза облучения: счётчик рядом потрескивает
-Fast healing: cuts close in a day|Быстрое заживление: порезы проходят за день`),
+Fast healing: cuts close in a day|Быстрое заживление: порезы проходят за день
+Iron stomach: digests anything that stops moving|Железный желудок: переварит всё, что не убежало
+Perfect eyesight: reads labels across the hall|Идеальное зрение: читает этикетки через весь зал
+Arthritis: predicts the weather with a knee|Артрит: колено предсказывает погоду
+Anaemia: pale, tired and always cold|Анемия: бледность, усталость и вечный холод
+Bee sting allergy: carries one injection|Аллергия на укусы пчёл: с собой один укол
+Hay fever: sneezes from March to October|Сенная лихорадка: чихает с марта по октябрь
+Narcolepsy: falls asleep in mid-sent|Нарколепсия: засыпает на полусло
+Hearing aid: switched off during arguments|Слуховой аппарат: выключен во время споров
+Rare blood group: hard to help, great to have|Редкая группа крови: помочь трудно, иметь почётно
+Universal donor: everybody's best friend|Универсальный донор: лучший друг для всех
+Missing finger: do not ask about the saw|Нет одного пальца: про пилу лучше не спрашивать
+Slipped disc: stuck in this pose since Monday|Грыжа позвоночника: с понедельника в этой позе
+Bronchitis: coughs at three in the morning|Бронхит: кашель в три часа ночи
+Vertigo: the floor moves, you just don't see it|Головокружения: пол качается, просто вы не видите
+Gastritis: no spicy food, no jokes about it|Гастрит: ничего острого, и не шутите об этом
+Slow heartbeat: doctors check twice|Медленный пульс: врачи проверяют дважды
+Lactose intolerance: the milk powder is safe|Непереносимость лактозы: сухому молоку ничто не грозит
+Eczema: scratches when nervous|Экзема: чешется от волнения
+Never feels cold: shorts in January|Не чувствует холода: шорты в январе
+Feels no pain: which is not as good as it sounds|Не чувствует боли: это хуже, чем кажется
+Glass eye: comes in handy at parties|Стеклянный глаз: пригодится на вечеринке
+Hiccups: day twenty-six|Икота: двадцать шестой день
+Hepatitis: needs a diet and no alcohol|Гепатит: нужна диета и ни капли спиртного
+Malaria: comes back every spring|Малярия: возвращается каждую весну
+Haemophilia: one cut is a real problem|Гемофилия: один порез уже беда
+Bad teeth: four of them, all at once|Больные зубы: четыре, и все сразу
+Whooping cough: can be heard two floors away|Коклюш: слышно за два этажа
+Flat feet: long walks are a punishment|Плоскостопие: долгая дорога как наказание
+Caffeine addiction: dangerous before nine|Кофеиновая зависимость: до девяти утра опасно
+Tremor: do not hand over the soup|Тремор: суп лучше не передавать
+Wheelchair: faster than you on flat ground|Инвалидная коляска: по ровному быстрее вас
+Recovering from surgery: stitches out next week|После операции: швы снимут через неделю
+Metal plate in the skull: picks up the radio|Пластина в черепе: ловит радио
+Night vision: needs no torch|Видит в темноте: фонарик не нужен
+Overactive thyroid: eats for three|Больная щитовидка: ест за троих
+Scurvy: hates fruit, regrets it now|Цинга: фрукты не нравились, а зря
+Head lice: discovered this morning|Вши: обнаружены сегодня утром
+Concussion: asks the same question again|Сотрясение мозга: задаёт один вопрос по кругу
+Lung of a diver: seven litres, both sides|Лёгкие ныряльщика: семь литров
+Sunlight allergy: finally in the right place|Аллергия на солнце: наконец-то подходящее место
+Gambling addiction: bets on who leaves next|Игровая зависимость: ставит на то, кто выйдет следующим
+Tapeworm: technically, there are two of you|Ленточный червь: строго говоря, вас двое
+Phantom limb: the missing hand is itching|Фантомная боль: чешется рука, которой нет
+Vaccinated against everything: twice|Привито всё, что можно: по два раза
+Frostbite: two toes still under discussion|Обморожение: судьба двух пальцев ещё решается`),
 hobby: D(`
 Growing mushrooms|Выращивание грибов
 Amateur radio|Радиолюбительство
@@ -115,7 +230,57 @@ Bird watching|Наблюдение за птицами
 Pottery|Гончарное дело
 Reenacting medieval battles|Реконструкция средневековых битв
 Pickling everything|Засолка всего подряд
-Pranks|Розыгрыши`),
+Pranks|Розыгрыши
+Beekeeping on the balcony|Пчёлы на балконе
+Brewing cider|Домашний сидр
+Mountain biking|Горный велосипед
+Origami|Оригами
+Metal detecting|Поиск с металлоискателем
+Fencing|Фехтование
+Baking sourdough|Хлеб на закваске
+Marathon running|Марафонский бег
+Stamp collecting|Коллекционирование марок
+Soap making|Мыловарение
+Parkour|Паркур
+Crosswords in pen|Кроссворды сразу ручкой
+Woodcarving|Резьба по дереву
+Taxidermy|Изготовление чучел
+Singing in the shower|Пение в душе
+Throwing axes|Метание топоров
+Reading tea leaves|Гадание на чайных листьях
+Restoring old motorbikes|Восстановление старых мотоциклов
+Sudoku|Судоку
+Foraging for wild herbs|Сбор диких трав
+Playing the drums|Игра на барабанах
+Cave exploring|Спелеология
+Arguing online|Споры в интернете
+Keeping reptiles|Разведение рептилий
+Weather balloons|Запуск метеозондов
+Ice swimming|Моржевание
+Leatherwork|Работа с кожей
+Karate|Карате
+Astrology|Астрология
+Urban exploring|Прогулки по заброшенным зданиям
+Smoking meat and fish|Копчение мяса и рыбы
+Building model ships|Модели кораблей
+Sleeping until noon|Сон до полудня
+Learning dead languages|Изучение мёртвых языков
+Juggling|Жонглирование
+Diving for wrecks|Погружения к затонувшим кораблям
+Embroidery with rude words|Вышивка неприличных слов
+Telescope nights|Ночи у телескопа
+Growing giant pumpkins|Выращивание гигантских тыкв
+Role-playing games|Ролевые игры
+Making candles|Свечеварение
+Horse riding|Верховая езда
+Graffiti|Граффити
+Playing one song on the guitar|Гитара, одна песня
+Dumpster diving|Поиск сокровищ на помойке
+Building treehouses|Домики на деревьях
+Competitive eating|Соревнования по поеданию еды
+Solving unsolved crimes|Расследование нераскрытых дел
+Sailing|Парусный спорт
+Meditating loudly|Громкая медитация`),
 bag: D(`
 Field surgery kit|Полевой хирургический набор
 Crate of tinned stew, 48 cans|Ящик тушёнки, 48 банок
@@ -146,7 +311,67 @@ Inflatable boat|Надувная лодка
 Urn with a grandfather's ashes|Урна с прахом дедушки
 Board games, a whole shelf|Целая полка настольных игр
 Beehive, occupied|Улей с жильцами
-Geiger counter|Счётчик Гейгера`),
+Geiger counter|Счётчик Гейгера
+Tent for two|Палатка на двоих
+Box of 500 matches, waterproof|500 водостойких спичек
+Sack of rice, 25 kg|Мешок риса, 25 кг
+Accordion|Аккордеон
+Pregnant goat|Беременная коза
+Crossbow, no arrows|Арбалет без стрел
+Dentist's drill|Бормашина
+Three metres of sausage|Три метра колбасы
+Walkie-talkies, one pair|Пара раций
+Fishing net|Рыболовная сеть
+Beginner's guide to surgery|Самоучитель по хирургии
+Sleeping bag rated for -40 °C|Спальник до −40 °C
+Parrot that repeats secrets|Попугай, который выдаёт секреты
+Box of 200 candles|Коробка из 200 свечей
+Bolt cutters|Болторез
+Wedding dress|Свадебное платье
+Barrel of pickled cabbage|Бочка квашеной капусты
+Laptop with every film ever made|Ноутбук со всеми фильмами мира
+Fire extinguisher|Огнетушитель
+Ten kilos of salt|Десять килограммов соли
+Handcuffs without a key|Наручники без ключа
+Metal detector|Металлоискатель
+Box of baby clothes|Коробка детской одежды
+Hundred metres of climbing rope|Сто метров альпинистской верёвки
+Telescope|Телескоп
+Pressure cooker|Скороварка
+Two rabbits, soon more|Два кролика, скоро больше
+Bulletproof vest|Бронежилет
+Bag of cement|Мешок цемента
+Stolen painting, very famous|Краденая картина, очень известная
+Vitamins for three years|Витамины на три года
+Smoke grenades, a box|Ящик дымовых шашек
+Old typewriter|Старая печатная машинка
+Beard trimmer and scissors|Машинка для стрижки и ножницы
+Kettlebell, 32 kg|Гиря, 32 кг
+Inflatable mattress with a small hole|Надувной матрас с маленькой дыркой
+Bottle of unknown pills|Банка неизвестных таблеток
+Cast-iron stove|Чугунная печка
+Drone with a camera|Дрон с камерой
+Forty rolls of toilet paper|Сорок рулонов туалетной бумаги
+Microscope|Микроскоп
+Cat that hates everyone|Кошка, которая ненавидит всех
+Set of kitchen knives|Набор кухонных ножей
+Portable toilet|Переносной туалет
+Safe nobody can open|Сейф, который никто не может открыть
+Sack of seed potatoes|Мешок семенной картошки
+Welding torch|Сварочная горелка
+Box of 1,000 balloons|Коробка из 1000 воздушных шариков
+Stretcher|Носилки
+Jar of leeches|Банка пиявок
+Snow shovel|Лопата для снега
+Hammock|Гамак
+Megaphone|Мегафон
+Two hundred tea bags|Двести пакетиков чая
+Gold bar|Слиток золота
+School chemistry set|Школьный набор юного химика
+Mousetraps, thirty|Тридцать мышеловок
+Hand-drawn map of the sewers|Нарисованная от руки карта канализации
+Bucket of paint and a brush|Ведро краски и кисть
+Teddy bear with something sewn inside|Плюшевый мишка, внутри что-то зашито`),
 fact: D(`
 Knows how this shelter's locks work|Знает, как устроены замки этого убежища
 Has eaten human flesh once, out of need|Один раз пришлось съесть человечину
@@ -197,7 +422,77 @@ Cheats at every game, including this one|Жульничает во всех иг
 Has a pilot's emergency beacon sewn in a coat|Носит в подкладке аварийный маяк лётчика
 Read minds on stage for ten years|Десять лет чтения мыслей на сцене
 Volunteered in three war zones|Волонтёр трёх горячих точек
-Has the only key to the storeroom|Держит единственный ключ от склада`),
+Has the only key to the storeroom|Держит единственный ключ от склада
+Can whistle louder than an alarm|Свистит громче любой сирены
+Has the shelter builder's phone number|Имеет номер телефона строителя этого убежища
+Never sleeps more than four hours|Никогда не спит дольше четырёх часов
+Inherited a castle and lost it at cards|Имеет в прошлом замок, проигранный в карты
+Can read lips|Читает по губам
+Keeps a diary about everyone here|Ведёт дневник обо всех присутствующих
+Escaped from prison through a laundry|За плечами побег из тюрьмы через прачечную
+Knows morse code|Знает азбуку Морзе
+Has a famous relative nobody likes|Имеет знаменитого родственника, которого никто не любит
+Eats for two and admits it|Ест за двоих и не скрывает этого
+Crossed a desert on foot|За плечами переход через пустыню пешком
+Can forge any signature|Подделает любую подпись
+Works badly in a team, by own admission|По собственному признанию, плохо работает в команде
+Lived a year without speaking|За плечами год молчания
+Has a black belt and a short fuse|Имеет чёрный пояс и слабые нервы
+Knows how to butcher a deer|Умеет разделывать оленя
+Is secretly recording this conversation|Тайно записывает этот разговор
+Won the lottery and told nobody|Скрывает выигрыш в лотерею
+Has a chip under the skin, origin unknown|Имеет под кожей чип неизвестного происхождения
+Can drive a tank|Умеет водить танк
+Is married to someone else at this door|Состоит в тайном браке с кем-то у этой двери
+Predicted the date of the disaster|Есть старая запись, где названа дата катастрофы
+Failed the medical exam eleven times|Одиннадцать проваленных экзаменов на врача
+Can purify water with sand and charcoal|Очистит воду песком и углём
+Faints when shouted at|Падает в обморок от крика
+Has survived three shipwrecks|За плечами три кораблекрушения
+Always carries a spoon|Всегда носит с собой ложку
+Was a child star on television|В детстве был свой сериал на телевидении
+Has a spare set of forged passports|Имеет запасной набор поддельных паспортов
+Sews wounds with fishing line|Зашивает раны рыболовной леской
+Knows the names of all the stars|Знает названия всех звёзд
+Is on a diet of raw food only|Ест только сырую пищу
+Took a bribe once, a large one|На совести одна взятка, крупная
+Can talk to dogs, and they listen|Говорит с собаками, и те слушаются
+Was in a coma for two years|Два года жизни прошли в коме
+Can build a stove from bricks|Сложит печь из кирпичей
+Does not believe in germs|Не верит в микробов
+Has a vault full of vaccines somewhere|Имеет где-то хранилище с вакцинами
+Taught survival to soldiers|Десять лет обучения солдат выживанию
+Left a sibling behind to get here|Ради места у двери пришлось бросить родного брата
+Counts everything aloud|Считает всё вслух
+Holds a world record in standing still|Держит мировой рекорд по стоянию на месте
+Can hack a simple lock with a phone|Взломает простой замок телефоном
+Has eaten the group's last chocolate|На совести последняя шоколадка группы
+Gives excellent haircuts in the dark|Отлично стрижёт в темноте
+Lived with wolves for a summer|За плечами одно лето среди волков
+Is the heir to a small kingdom|Имеет права на престол маленького королевства
+Can make cheese from any milk|Сделает сыр из любого молока
+Snores in two languages|Храпит на двух языках
+Has a tattoo of the shelter's plan|Носит татуировку с планом этого убежища
+Never apologises|Никогда не извиняется
+Knows which mushrooms glow|Знает, какие грибы светятся
+Was declared dead by mistake|По документам числится среди умерших
+Can walk on hands for an hour|Час ходит на руках
+Burned the shelter's guest list|На совести сожжённый список гостей убежища
+Gets seasick on dry land|Страдает морской болезнью на суше
+Donated a fortune to this project|На счету огромное пожертвование на это убежище
+Remembers every phone number|Помнит все телефонные номера
+Can set a broken bone|Умеет вправлять кости
+Has never told a joke correctly|Ни одного правильно рассказанного анекдота
+Is followed by bad luck, and proves it|Приносит неудачу и может это доказать
+Learned farming from a computer game|Знает сельское хозяйство по компьютерной игре
+Has saved a drowning child|На счету спасённый тонущий ребёнок
+Knows a song that calms any baby|Знает песню, от которой засыпает любой младенец
+Hides food under the pillow|Прячет еду под подушкой
+Was a judge at dog shows|За плечами судейство на выставках собак
+Can find north without a compass|Находит север без компаса
+Has a loud enemy in this room|Имеет врага в этой комнате
+Has already chosen the best bed|Знает, какая кровать лучшая, и уже её занимает
+Lived in a submarine as a stowaway|За плечами месяц на подводной лодке без билета`),
 phobia: D(`
 Closed spaces|Замкнутые пространства
 The dark|Темнота
@@ -218,7 +513,37 @@ Doctors|Врачи
 Silence|Тишина
 Holes in a pattern|Скопления отверстий
 Being touched|Прикосновения
-Missing something important|Пропустить что-то важное`),
+Missing something important|Пропустить что-то важное
+Snakes|Змеи
+Thunder|Гром
+Birds|Птицы
+Lifts|Лифты
+Dolls|Куклы
+Moths|Мотыльки
+Cold food|Холодная еда
+Dirt under the nails|Грязь под ногтями
+Children|Дети
+Dogs|Собаки
+Being watched|Чужой взгляд
+Falling asleep|Засыпание
+Robots|Роботы
+Tunnels|Туннели
+Phone calls|Телефонные звонки
+Fog|Туман
+Number 13|Число 13
+Buttons|Пуговицы
+Getting old|Старение
+Responsibility|Ответственность
+Whispering|Шёпот
+Mould|Плесень
+Tinned food|Консервы
+Speaking in public|Публичные выступления
+Locked doors|Запертые двери
+Masks|Маски
+Ghosts|Призраки
+Ants|Муравьи
+Hunger|Голод
+Other people's cooking|Чужая готовка`),
 nature: D(`
 Peacemaker: ends quarrels before they start|Миротворец: гасит ссоры до начала
 Hot temper: shouts first, thinks later|Вспыльчивость: сначала крик, потом мысль
@@ -239,7 +564,37 @@ Honesty: tells you exactly what your soup is like|Честность: скаже
 Greed: has labelled every tin|Жадность: подписана каждая банка
 Dark humour: jokes at the worst moments|Чёрный юмор: шутит в худшие моменты
 Discipline: bed made with sharp corners|Дисциплина: кровать заправлена по линейке
-Panic: breathes into a paper bag|Паникёрство: дышит в бумажный пакет`),
+Panic: breathes into a paper bag|Паникёрство: дышит в бумажный пакет
+Sarcasm: nobody knows when it stops|Сарказм: никто не знает, где он кончается
+Kindness: apologises to furniture|Доброта: извиняется перед мебелью
+Perfectionism: has re-stacked your tins|Перфекционизм: ваши банки уже переставлены
+Forgetfulness: went to fetch, hmm, something|Забывчивость: надо было принести, эм, что-то
+Courage: volunteers before the question ends|Храбрость: вызывается раньше, чем дослушает
+Gossip: the whole shelter knows by lunch|Болтливость: к обеду знает всё убежище
+Shyness: spoke once, in April|Застенчивость: одна фраза, и та в апреле
+Drama: every spoon dropped is a tragedy|Драматизм: упавшая ложка это трагедия
+Thrift: washes and reuses tea bags|Бережливость: пакетик чая на пять раз
+Revenge: keeps a neat list|Мстительность: ведёт аккуратный список
+Trust: believes every one of you|Доверчивость: верит каждому из вас
+Pedantry: corrects the evacuation sign|Педантичность: исправит ошибку на плане эвакуации
+Recklessness: what does this lever do|Безрассудство: а что делает этот рычаг
+Calm: yawned during the explosion|Невозмутимость: зевает во время взрыва
+Bossiness: has made a cleaning rota|Командирский тон: график уборки уже висит
+Humility: gives others all the credit|Скромность: все заслуги отдаёт другим
+Pessimism: we are doomed, pass the bread|Пессимизм: мы обречены, передайте хлеб
+Romance: falls in love every second week|Влюбчивость: новая любовь каждые две недели
+Cunning: you agreed to it, somehow|Хитрость: вы почему-то уже согласились
+Fairness: weighs the soup|Справедливость: взвешивает суп
+Noise: hums, taps and slams doors|Шумность: напевает, стучит и хлопает дверями
+Secrecy: answers questions with questions|Скрытность: отвечает вопросом на вопрос
+Competitiveness: brushes teeth to win|Азарт: чистит зубы наперегонки
+Tenderness: tucks everybody in|Заботливость: поправит одеяло каждому
+Rebellion: breaks rules that help|Бунтарство: нарушает даже полезные правила
+Dreaminess: listens, but not to you|Мечтательность: слушает, но не вас
+Bluntness: says the number of calories aloud|Прямота: вслух назовёт, кто сколько съел
+Superstition: will not sit on the thirteenth step|Суеверность: обходит тринадцатую ступеньку
+Selflessness: last to eat, first to dig|Самоотверженность: ест после всех, копает раньше всех
+Moodiness: check the weather before talking|Переменчивость: перед разговором проверьте погоду`),
 bunker: D(`
 Greenhouse with working lamps|Теплица с рабочими лампами
 Operating room, clean and locked|Операционная, чистая и запертая
@@ -270,7 +625,52 @@ Computer that answers to no password|Компьютер, пароль от ко�
 Seed vault|Хранилище семян
 Sauna|Сауна
 Heating works in one room only|Отопление только в одной комнате
-Medical isolation ward|Медицинский изолятор`),
+Medical isolation ward|Медицинский изолятор
+Hydroponic tomatoes, first crop ready|Помидоры на гидропонике, первый урожай готов
+Swimming pool, half full|Бассейн, наполовину полный
+Hot water for ten minutes a day|Горячая вода десять минут в день
+Bakery oven|Хлебная печь
+Wall of tinned beans, two years' worth|Стена консервированной фасоли, запас на два года
+Security cameras that show the surface|Камеры, которые показывают поверхность
+Dental chair with all the tools|Стоматологическое кресло со всеми инструментами
+Red button without a label|Красная кнопка без подписи
+Chapel with a real bell|Часовня с настоящим колоколом
+Bunk beds, two too few|Двухъярусные кровати, двух не хватает
+3D printer with plastic for a month|3D-принтер, пластика на месяц
+Map room with every other shelter marked|Комната с картой всех остальных убежищ
+Smell nobody can explain|Запах, который никто не может объяснить
+Water recycling unit|Установка для очистки воды
+Fish tank with edible carp|Аквариум со съедобным карпом
+Prison cell with a solid lock|Камера с надёжным замком
+Lights that switch off at nine|Свет, который гаснет в девять
+Pharmacy, sorted by a perfectionist|Аптека, разложенная перфекционистом
+Laundry with one working machine|Прачечная с одной рабочей машиной
+Walls so thin that you hear breathing|Стены такие тонкие, что слышно дыхание
+Tunnel that leads to the metro|Туннель, ведущий в метро
+Solar panels hidden on the surface|Солнечные панели, спрятанные на поверхности
+Piano, badly out of tune|Расстроенное пианино
+Cellar of potatoes and onions|Погреб с картошкой и луком
+Lift that stops between floors|Лифт, который застревает между этажами
+School classroom with textbooks|Школьный класс с учебниками
+Gas masks, all in children's sizes|Противогазы, все детских размеров
+Goat pen, three goats|Загон, три козы
+Voice on the speakers that gives orders|Голос из динамиков, который отдаёт приказы
+Decontamination shower|Душ для обеззараживания
+Coffee machine that still works|Кофемашина, которая ещё работает
+Archive of secret documents|Архив секретных документов
+Garage with parts for three cars|Гараж с запчастями для трёх машин
+Leaking ceiling in the kitchen|Протекающий потолок на кухне
+Nursery with six cradles|Ясли с шестью колыбелями
+Beehives with a tunnel to the surface|Ульи с выходом на поверхность
+Printing press|Печатный станок
+Telescope tube through nine floors of rock|Труба телескопа сквозь девять этажей скалы
+Cold store with twelve frozen strangers|Холодильная камера с двенадцатью замороженными людьми
+Forge with an anvil|Кузница с наковальней
+Table tennis hall|Зал для настольного тенниса
+Alarm that rings for no reason|Сирена, которая включается без причины
+Warm floor thanks to a hot spring|Тёплый пол благодаря горячему источнику
+Wind turbine on the surface, slightly bent|Ветряк на поверхности, слегка погнутый
+Door behind a door behind a door|Дверь за дверью за дверью`),
 threat: D(`
 Fire in the generator room|Пожар в генераторной
 A stranger hidden in the vents|Чужой в вентиляции
@@ -283,7 +683,27 @@ A wall is cracking under pressure|Стена трескается под дав�
 Nobody has slept for a week, and a fight is close|Никто не спит неделю, вот-вот будет драка
 Total darkness: the wiring burned out|Полная темнота: сгорела проводка
 Swarm of insects in the food store|Нашествие насекомых на складе еды
-The outer door will not open from inside|Внешняя дверь не открывается изнутри`),
+The outer door will not open from inside|Внешняя дверь не открывается изнутри
+The sewage has started to rise|Канализация поднимается
+Something is knocking from below|Кто-то стучит снизу
+The heating failed, frost on the walls|Отопление отказало, на стенах иней
+The food store is locked and the code is lost|Склад еды закрыт, а код потерян
+A gas leak in the kitchen|Утечка газа на кухне
+Someone is pregnant, and it is time|Кто-то вот-вот родит
+The computer has locked all the doors|Компьютер запер все двери
+Half the group wants to leave now|Половина группы хочет уйти прямо сейчас
+A radio voice orders you to open the door|Голос по радио приказывает открыть дверь
+The water tank is empty in three days|Воды в баке на три дня
+Mould is eating the food supplies|Плесень съедает запасы еды
+Rats have chewed through the cables|Крысы перегрызли кабели
+Somebody is losing their mind|Кто-то теряет рассудок
+The ceiling of the main hall has collapsed|В главном зале обрушился потолок
+Two people are trapped in the lift|Двое застряли в лифте
+A thief is emptying the medicine cabinet|Кто-то опустошает аптечку
+The reactor alarm will not stop|Сирена реактора не умолкает
+Everybody has toothache at the same time|У всех одновременно болят зубы
+Neighbours from another shelter want your water|Соседи из другого убежища хотят вашу воду
+Nobody remembers how to restart the filters|Никто не помнит, как снова запустить фильтры`),
 wild: D(`
 Wolves circle the camp every night|Каждую ночь вокруг лагеря ходят волки
 The nearest well is poisoned|Ближайший колодец отравлен
@@ -296,7 +716,27 @@ Hungry strangers ask to join you|Голодные незнакомцы прос�
 The food is gone, and winter is near|Еда закончилась, а зима близко
 A river has flooded the camp|Река затопила лагерь
 Someone in the group steals at night|Кто-то из своих ворует по ночам
-A wildfire is moving towards you|На вас идёт лесной пожар`),
+A wildfire is moving towards you|На вас идёт лесной пожар
+A bear has moved into your cave|В вашей пещере поселился медведь
+Acid rain begins in one hour|Через час начнётся кислотный дождь
+The bridge is down and the river is wild|Мост рухнул, а река бурная
+A sniper is watching the only road|Единственную дорогу держит снайпер
+You are lost, and the compass spins|Вы заблудились, а компас крутится
+Two of you ate the wrong berries|Двое из вас съели не те ягоды
+A snake has bitten someone in the tent|В палатке кого-то укусила змея
+A soldier patrol demands your documents|Солдатский патруль требует документы
+Your shoes have fallen apart|Ваша обувь развалилась
+A landslide has blocked the valley|Оползень перекрыл долину
+Wild dogs have found your food|Дикие псы нашли вашу еду
+A child is crying in the ruins|В руинах плачет ребёнок
+The last matches are wet|Последние спички намокли
+The ground is sinking into a swamp|Земля уходит в болото
+A strange tribe invites you to dinner|Незнакомое племя зовёт вас на ужин
+Heat of 50 °C and no shade|Жара 50 °C и никакой тени
+A broken leg, two days from camp|Сломана нога, а до лагеря два дня пути
+Your camp is on somebody's land|Ваш лагерь стоит на чужой земле
+Thick smoke, and nobody can breathe|Густой дым, дышать нечем
+A cult wants one of you to stay|Секта хочет оставить одного из вас себе`),
 supply: D(`
 Abandoned bus, still runs|Брошенный автобус, ещё на ходу
 Army tent for eight|Армейская палатка на восьмерых
@@ -317,7 +757,42 @@ Potato field nobody has dug|Картофельное поле, которое н
 Police radio|Полицейская рация
 Barbed wire, two hundred metres|Колючая проволока, двести метров
 Box of fireworks|Ящик фейерверков
-Flour mill by a stream|Мельница у ручья`),
+Flour mill by a stream|Мельница у ручья
+Greenhouse with a broken roof|Теплица с разбитой крышей
+Motorbike with a sidecar|Мотоцикл с коляской
+Beehives behind an old church|Ульи за старой церковью
+Cow that still gives milk|Корова, которая ещё даёт молоко
+School bus full of jackets|Школьный автобус, полный курток
+Sack of flour|Мешок муки
+Hot spring|Горячий источник
+Water tower with a ladder|Водонапорная башня с лестницей
+First aid kit from a train|Аптечка из поезда
+Raft made of barrels|Плот из бочек
+Orchard full of apples|Яблоневый сад с урожаем
+Radio mast on a hill|Радиомачта на холме
+Hunting traps|Охотничьи капканы
+Railway carriage with a stove|Вагон с печкой
+Goats on a mountain meadow|Козы на горном лугу
+Farmhouse with a cellar|Фермерский дом с погребом
+Crate of army rations|Ящик армейских пайков
+Boxes of warm boots|Коробки тёплых ботинок
+Rowing boat|Вёсельная лодка
+Chapel with thick walls|Часовня с толстыми стенами
+Bag of tools from a garage|Сумка инструментов из автосервиса
+Map of old army stores|Карта старых армейских складов
+Four bicycles|Четыре велосипеда
+Vet's surgery with a full cupboard|Ветклиника с полным шкафом
+Hens in an empty supermarket|Куры в пустом супермаркете
+Solar lamps from a garden shop|Солнечные фонари из садового магазина
+Sheepdog looking for sheep|Овчарка, которая ищет овец
+Barn full of dry hay|Сарай, полный сухого сена
+Rain barrels and a hose|Бочки для дождя и шланг
+Hot air balloon, slightly burnt|Воздушный шар, слегка подгоревший
+Treehouse that three can sleep in|Домик на дереве для троих
+Binoculars and a flare gun|Бинокль и ракетница
+Salt mine with dry rooms|Соляная шахта с сухими залами
+Smokehouse with six hams|Коптильня с шестью окороками
+Mobile library with a full tank|Библиотека на колёсах с полным баком`),
 cat: [
 ['Endless Winter','Вечная зима','A dust cloud from one enormous volcano has covered the sun. It is -50 °C outside and the snow reaches the third floor. Crops are gone. Those who come out will need heat, food and a way to grow things without sunlight.','Пыль от одного огромного вулкана закрыла солнце. Снаружи −50 °C, снег по третий этаж. Урожая больше нет. Тем, кто выйдет, понадобятся тепло, еда и способ растить её без солнца.','ice'],
 ['The Coughing Sickness','Кашель','A lab-made virus spreads through the air and kills in four days. Nine people in ten are gone. It may still live in animals when the door opens. Survivors must find a cure and avoid each other until they do.','Вирус из лаборатории передаётся по воздуху и убивает за четыре дня. Девять из десяти погибли. Когда дверь откроется, его ещё могут носить животные. Выжившим нужно найти лекарство, а до того держаться подальше друг от друга.','virus'],
@@ -338,14 +813,26 @@ cat: [
 ['Last Drop','Последняя капля','A microbe that eats fresh water has reached every river and lake. Oceans are untouched. Wars over wells ended because the wells ended. Those who come out must make their own water.','Микроб, который поедает пресную воду, добрался до всех рек и озёр. Океаны целы. Войны за колодцы закончились вместе с колодцами. Вышедшим придётся делать воду самим.','drought'],
 ['The Long Night','Долгая ночь','Earth has stopped turning. This side has no sun, the other side has no shade. A thin band of evening lies 2,000 kilometres away. Those who come out have a very long walk ahead.','Земля перестала вращаться. На этой стороне нет солнца, на другой нет тени. Узкая полоса вечера в двух тысячах километров отсюда. Вышедшим предстоит очень долгая дорога.','night'],
 ['Paper Money','Бумажные деньги','Every bank, shop and government collapsed in one week. There is no monster outside, only seven billion hungry people with nothing to lose. Those who come out need trade, law and very good locks.','Все банки, магазины и правительства рухнули за неделю. Снаружи нет чудовищ, только семь миллиардов голодных людей, которым нечего терять. Вышедшим понадобятся торговля, закон и очень хорошие замки.','riot'],
-['The Giants Wake','Пробуждение гигантов','Something very old climbed out of the ocean trench, and then four more followed. Each is as tall as a tower. They do not notice people, which does not help. Those who come out must live small and quiet.','Из океанской впадины вылезло что-то очень древнее, а следом ещё четверо. Каждый ростом с башню. Людей они не замечают, но от этого не легче. Вышедшим придётся жить тихо и незаметно.','giant']]
+['The Giants Wake','Пробуждение гигантов','Something very old climbed out of the ocean trench, and then four more followed. Each is as tall as a tower. They do not notice people, which does not help. Those who come out must live small and quiet.','Из океанской впадины вылезло что-то очень древнее, а следом ещё четверо. Каждый ростом с башню. Людей они не замечают, но от этого не легче. Вышедшим придётся жить тихо и незаметно.','giant'],
+['The Grey Fog','Серый туман','A fog rolled in from the sea and never left. You cannot see your own hands, and something in it moves without a sound. Those who come out must find their way by touch and never walk alone.','С моря пришёл туман и больше не ушёл. Не видно собственных рук, и кто-то бесшумно в нём ходит. Вышедшим придётся искать дорогу на ощупь и никогда не ходить поодиночке.','fog'],
+['Sand Everywhere','Повсюду песок','The deserts started to walk. Dunes have swallowed forests, farms and every city south of the snow. Those who come out will need shade, deep wells and something that still grows in sand.','Пустыни сдвинулись с места. Дюны поглотили леса, фермы и все города южнее снегов. Вышедшим понадобятся тень, глубокие колодцы и то, что ещё растёт в песке.','sand'],
+['Broken Moon','Расколотая луна','The moon has cracked in three. Pieces fall every night and the tides have gone mad. Those who come out must read the sky, stay away from the coast and be ready to run.','Луна раскололась на три части. Обломки падают каждую ночь, приливы сошли с ума. Вышедшим придётся следить за небом, держаться подальше от берега и быть готовыми бежать.','moon'],
+['The Big Sleep','Большой сон','People go to bed and do not wake up. They breathe, smile and slowly starve. Nobody knows what they are dreaming about. Those who come out must sleep in turns and find the cause.','Люди ложатся спать и не просыпаются. Они дышат, улыбаются и медленно слабеют от голода. Никто не знает, что им снится. Вышедшим придётся спать по очереди и искать причину.','sleep'],
+['Mushroom Kingdom','Грибное царство','A fungus from melted ice spreads on every warm surface, and people are warm. Whole towns now stand still and point towards the light. Those who come out need masks, fire and dry air.','Грибок из растаявшего льда растёт на всём тёплом, а люди тёплые. Целые города замерли и тянутся к свету. Вышедшим понадобятся маски, огонь и сухой воздух.','spore'],
+['Year of the Locust','Год саранчи','The swarm is as wide as a country. It ate the wheat, then the trees, then the curtains. Those who come out will find bare ground and must grow food where wings cannot reach.','Рой шириной с целую страну. Он съел пшеницу, потом деревья, потом шторы. Вышедшие увидят голую землю, и им придётся растить еду там, куда не достанут крылья.','locust'],
+['The Copies','Двойники','Every person on the surface met their exact double, and only one of the two came home. Copies look right but never blink. Those who come out must find a way to tell who is who.','Каждый человек на поверхности встретил своего точного двойника, и домой вернулся только один. Двойники похожи во всём, но не моргают. Вышедшим придётся научиться отличать своих.','twin'],
+['Weightless Hour','Час невесомости','Once a day gravity switches off for an hour, and nobody knows when. Cars, lakes and cows come down again very hard. Those who come out must tie down everything they love.','Раз в день притяжение исчезает на час, и никто не знает когда. Машины, озёра и коровы потом очень больно падают. Вышедшим придётся привязывать всё, что им дорого.','float'],
+['Wrong Century','Не тот век','An experiment tore a hole in time. The forests are full of animals that died out long ago, and they are hungry. Those who come out will need strong fences, hunters and very fast legs.','Эксперимент прорвал дыру во времени. Леса полны давно вымерших животных, и они голодны. Вышедшим понадобятся крепкие ограды, охотники и очень быстрые ноги.','dino'],
+['Empty Cradles','Пустые колыбели','No child has been born anywhere for nineteen years, and the last towns are fighting over the reason. Those who come out carry the last hope, and everyone outside will want to have it.','Уже девятнадцать лет нигде не рождаются дети, и последние города воюют из-за причины. Вышедшие несут последнюю надежду, и все снаружи захотят её заполучить.','cradle'],
+['Rust','Ржавчина','A new microbe eats metal. Bridges fell in a week, then cars, then the tools to repair them. Those who come out will rebuild the world with wood, stone, glass and rope.','Новый микроб ест металл. За неделю рухнули мосты, потом машины, потом инструменты для ремонта. Вышедшим придётся строить мир заново из дерева, камня, стекла и верёвок.','rust'],
+['The Endless Storm','Бесконечная буря','One hurricane has joined with all the others and now circles the planet without a break. Nothing taller than a man is still standing. Those who come out must live low, heavy and close to the ground.','Один ураган слился со всеми остальными и теперь без остановки кружит вокруг планеты. Не устояло ничего выше человека. Вышедшим придётся жить низко, прочно и у самой земли.','storm']]
 };
 /* sex, age, able to have children */
-DECKS.bio = 'f19y f23y f26y f28y f31y f34y f37y f41y f29n f35n f46n f52n f63n f71n f88n m18y m22y m25y m30y m33y m39y m44y m51y m58y m27n m36n m49n m66n m74n m90n'.split(' ').map(s => ({ sex: s[0], age: +s.slice(1, -1), kids: s.slice(-1) === 'y' }));
+DECKS.bio = 'f19y f23y f26y f28y f31y f34y f37y f41y f29n f35n f46n f52n f63n f71n f88n m18y m22y m25y m30y m33y m39y m44y m51y m58y m27n m36n m49n m66n m74n m90n f18y f21y f24y f27y f30y f33y f36y f39y f43y f33n f41n f49n f57n f67n f79n m19y m20y m24y m28y m32y m36y m42y m47y m55y m62y m24n m41n m54n m61n m82n'.split(' ').map(s => ({ sex: s[0], age: +s.slice(1, -1), kids: s.slice(-1) === 'y' }));
 
 /* Special conditions. k: what it does; t: whom it needs (o other active, a any other card owner, x expelled, b open shelter card); c: which card kind.
    when: 'vote' can wait for a vote, 'tally' right after votes are shown, 'auto' works by itself. */
-const H = [['health', 'health', 'здоровье'], ['hobby', 'hobby', 'хобби'], ['bag', 'baggage', 'багаж'], ['fact', 'fact', 'факт'], ['bio', 'biology', 'биологию']];
+const H = [['health', 'health', 'здоровье'], ['hobby', 'hobby', 'хобби'], ['bag', 'baggage', 'багаж'], ['fact', 'fact', 'факт'], ['bio', 'biology', 'биологию'], ['prof', 'profession', 'профессию']];
 const kind = k => H.find(h => h[0] === k), SPEC = [];
 const add = (k, o, en, ru, enT, ruT) => SPEC.push(Object.assign({ k, name: [en, ru], text: [enT, ruT] }, o));
 for (const [k, en, ru] of [['health', 'Donor list', 'Список доноров'], ['hobby', 'New interests', 'Новые интересы'], ['bag', 'Wrong suitcase', 'Чужой чемодан'], ['fact', 'Mixed-up files', 'Перепутанные дела'], ['bio', 'Someone else\'s passport', 'Чужой паспорт']])
@@ -370,6 +857,21 @@ add('news', {}, 'Breaking news', 'Экстренные новости', 'The rep
 add('loot', { t: 'x' }, 'Left behind', 'Забытые вещи', 'Take the baggage of any expelled player and open it as your second baggage card.', 'Возьми багаж любого изгнанного и открой его как свой второй багаж.');
 add('extra', {}, 'Double bottom', 'Двойное дно', 'Draw one more baggage card and open it.', 'Возьми ещё одну карту багажа и открой её.');
 add('bond', { when: 'auto' }, 'Blood ties', 'Кровные узы', 'Protect {n}. If they are expelled, this card opens and you lose your vote for the rest of the game.', 'Береги: {n}. Если этого игрока изгонят, карта откроется, и ты потеряешь право голоса до конца игры.');
+
+/* later additions stand at the end, so that saved games keep their cards */
+const nom = k => kind(k)[2].replace(/ию$/, 'ия');
+add('swap', { c: 'prof', t: 'o' }, 'Job exchange', 'Обмен рабочими местами', 'Swap your profession card with any player still in the game.', 'Обменяйся картой «профессия» с любым неизгнанным игроком.');
+for (const [k, en, ru] of [['bio', 'New documents', 'Новые документы'], ['prof', 'Night school', 'Вечерние курсы']])
+  add('redraw', { c: k }, en, ru, `Discard your ${kind(k)[1]} card and draw a new one.`, `Сбрось свою карту «${nom(k)}» и возьми новую.`);
+for (const [k, en, ru] of [['prof', 'Fake diploma', 'Поддельный диплом'], ['fact', 'Rewritten past', 'Переписанное прошлое'], ['bio', 'Registry error', 'Ошибка в паспорте']])
+  add('curse', { c: k, t: 'o' }, en, ru, `Choose a player. They discard their ${kind(k)[1]} card and draw a new one.`, `Выбери игрока. Он сбрасывает карту «${nom(k)}» и берёт новую.`);
+for (const [k, en, ru] of [['prof', 'Staff rotation', 'Кадровая перестановка'], ['bio', 'Costume party', 'Маскарад']])
+  add('mix', { c: k }, en, ru, `Gather all open ${kind(k)[1]} cards of players still in the game, shuffle them and deal them back.`, `Собери все открытые карты «${nom(k)}» неизгнанных игроков, перемешай и раздай заново.`);
+for (const [k, en, ru] of [['health', 'Medical check', 'Медосмотр'], ['bag', 'Baggage check', 'Досмотр багажа'], ['hobby', 'Tell us about yourself', 'Расскажите о себе'], ['fact', 'Old acquaintance', 'Старые знакомые']])
+  add('expose', { t: 'o', c: k }, en, ru, `Choose a player. They open their ${kind(k)[1]} card now.`, `Выбери игрока. Он сразу открывает карту «${nom(k)}».`);
+const twin = (n, en, ru) => { const s = SPEC.find(s => s.name[0] === n); SPEC.push(Object.assign({}, s, { name: [en, ru] })); };
+twin('Keyhole', 'Binoculars', 'Бинокль'); twin('Loud voice', 'Megaphone', 'Мегафон'); twin('Lost ballot', 'Dried-up pen', 'Ручка не пишет'); twin('Untouchable', 'Perfect alibi', 'Железное алиби'); twin('Recount', 'Jammed ballot box', 'Сломанная урна');
+twin('Renovation', 'Building permit', 'Перепланировка'); twin('Secret room', 'Behind the wallpaper', 'За обоями'); twin('Breaking news', 'The other channel', 'Другой канал'); twin('Left behind', 'Finders keepers', 'Кто нашёл, того и вещь'); twin('Double bottom', 'Unclaimed parcel', 'Ничья посылка');
 
 const KINDS = ['prof', 'bio', 'health', 'hobby', 'bag', 'fact'], MORE = ['phobia', 'nature'];
 const LABEL = { prof: ['Profession', 'Профессия'], bio: ['Biology', 'Биология'], health: ['Health', 'Здоровье'], hobby: ['Hobby', 'Хобби'], bag: ['Baggage', 'Багаж'], fact: ['Fact', 'Факт'], phobia: ['Phobia', 'Фобия'], nature: ['Character', 'Характер'], spec: ['Special condition', 'Особое условие'], bunker: ['Shelter', 'Убежище'], threat: ['Threat', 'Угроза'], wild: ['Threat', 'Угроза'], supply: ['Supply', 'Припас'], cat: ['Disaster', 'Катастрофа'] };
