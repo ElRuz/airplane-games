@@ -1,5 +1,5 @@
 // CACHE and FILES are filled in by build.mjs. FILES maps each path to a hash of its contents.
-const CACHE = 'plane-games-vfbbab8f951';
+const CACHE = 'plane-games-vda82c4b916';
 const FILES = {
  "check/": "44bbae0c8752620d",
  "common.js": "418c2768fd82835d",
@@ -170,7 +170,7 @@ const FILES = {
  "games/elemental-duel/art/yuna.webp": "8300842975d33598",
  "games/elemental-duel/cover.jpg": "0c9c49e8c03f09c9",
  "games/elemental-duel/game.json": "b36e1e08c93aa4d2",
- "games/elemental-duel/": "7841fbf15015e81d",
+ "games/elemental-duel/": "c639b13f6fe9c3a6",
  "games/elemental-duel/lib/peerjs-LICENSE.txt": "9407807dba7f47a7",
  "games/elemental-duel/lib/peerjs.min.js": "95f57b9e94e1b96c",
  "games/elemental-duel/line.js": "beb837f54ccbc783",
@@ -461,7 +461,7 @@ const FILES = {
  "./": "ec7089ab876055c9",
  "manifest.webmanifest": "980ade8d6c0e943b",
  "offline.js": "567890975fa553f1",
- "build.json": "plane-games-vfbbab8f951"
+ "build.json": "plane-games-vda82c4b916"
 };
 const sha = async b => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 16);
 const url = f => new URL(f, self.registration.scope).href;
