@@ -8,14 +8,17 @@ const SPREAD = 5, ROOM = 300000;
 const seats = n => n - VOTES[n].reduce((a, b) => a + b, 0);
 function rand(S) { S.rng = (S.rng + 0x6D2B79F5) >>> 0; let t = S.rng; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
 function mix(S, a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rand(S) * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+/* like mix, but cards this phone has seen in earlier games go to the bottom, the latest of them deepest. Cards are drawn from the end */
+function fresh(S, k, a) { const m = (S.past && S.past[k]) || {}; return mix(S, a).map((id, i) => [id, i]).sort((x, y) => (m[y[0]] || 0) - (m[x[0]] || 0) || x[1] - y[1]).map(x => x[0]); }
 const kinds = S => C.KINDS.concat(S.opts.more ? C.MORE : []);
 const live = S => S.chars.map((c, i) => i).filter(i => !S.chars[i].out);
 
 const draw = (S, k, n) => { const d = S.decks[k]; return d.splice(d.length - 1 - (Number.isInteger(n) && n >= 0 && n < SPREAD && n < d.length ? n : 0), 1)[0]; };
-function create(names, opts, seed, now) {
-  const S = { v: 2, rng: seed >>> 0, opts: { teams: opts.teams !== false, more: !!opts.more, timer: opts.timer !== false }, players: names.map(n => ({ name: String(n).slice(0, 14) })), chars: [], decks: {}, bunker: [], round: 0, starter: -1, phase: 'fate', since: now || 0, ready: {}, fx: { double: {}, mute: {}, shield: {} }, silent: {}, votes: {}, peeks: [], log: [], outs: 0, camp: { finds: [], spread: null, round: 0 }, here: names.map(() => true) };
+/* past: { kind: { card: number of the last game it was seen in, from 1 } } */
+function create(names, opts, seed, now, past) {
+  const S = { v: 3, born: now || 0, past: past || {}, rng: seed >>> 0, opts: { teams: opts.teams !== false, more: !!opts.more, timer: opts.timer !== false }, players: names.map(n => ({ name: String(n).slice(0, 14) })), chars: [], decks: {}, bunker: [], round: 0, starter: -1, phase: 'fate', since: now || 0, ready: {}, fx: { double: {}, mute: {}, shield: {} }, silent: {}, votes: {}, peeks: [], log: [], outs: 0, camp: { finds: [], spread: null, round: 0 }, here: names.map(() => true) };
   const each = names.length < 4 ? 2 : 1; S.duo = each > 1;
-  for (const k of C.KINDS.concat(C.MORE, ['bunker', 'threat', 'wild', 'supply', 'cat', 'spec'])) S.decks[k] = mix(S, (k === 'spec' ? C.SPEC : C.DECKS[k]).map((_, i) => i));
+  for (const k of C.KINDS.concat(C.MORE, ['bunker', 'threat', 'wild', 'supply', 'cat', 'spec'])) S.decks[k] = fresh(S, k, (k === 'spec' ? C.SPEC : C.DECKS[k]).map((_, i) => i));
   for (let e = 0; e < each; e++) names.forEach((_, p) => S.chars.push({ p, n: each > 1 ? e + 1 : 0, cards: {}, open: {}, extra: [], spec: null, used: false, out: 0 }));
   /* everything lies face down: a spread for the disaster, one for every kind of card, five shelter cards */
   S.fate = S.decks.cat.splice(-7); S.picker = Math.floor(rand(S) * S.chars.length); S.cat = null; S.pools = {};
@@ -27,10 +30,10 @@ function create(names, opts, seed, now) {
 const dealt = S => kinds(S).concat('spec'), missing = (S, i) => dealt(S).filter(k => !S.pools[k].some(x => x.by === i));
 function take(S, i, k, n) { const x = S.pools[k][n]; x.by = i; const c = S.chars[i]; if (k !== 'spec') { c.cards[k] = x.id; return; } c.spec = x.id; if (C.SPEC[x.id].k === 'bond') for (let j = 1; j < S.chars.length; j++) { const t = (i + j) % S.chars.length; if (S.chars[t].p !== c.p) { c.bond = t; break; } } }
 function dealRest(S, i) { for (const k of missing(S, i)) { const l = S.pools[k].map((x, n) => x.by < 0 ? n : -1).filter(n => n >= 0); take(S, i, k, l[Math.floor(rand(S) * l.length)]); } }
-function dealtAll(S, now) { for (const k of dealt(S)) S.decks[k] = mix(S, S.decks[k].concat(S.pools[k].filter(x => x.by < 0).map(x => x.id))); S.pools = null; round(S, now); }
+function dealtAll(S, now) { for (const k of dealt(S)) S.decks[k] = fresh(S, k, S.decks[k].concat(S.pools[k].filter(x => x.by < 0).map(x => x.id))); S.pools = null; round(S, now); }
 /* people outside collect one supply card in every round, because they have no shelter */
 function campDraw(S) { if (!S.opts.teams || S.duo || !S.outs || S.camp.round === S.round) return; campAuto(S); S.camp.round = S.round; S.camp.spread = S.decks.supply.splice(-5); }
-function campPick(S, n) { S.camp.finds.push(S.camp.spread[n]); S.camp.spread.splice(n, 1); S.decks.supply = mix(S, S.decks.supply.concat(S.camp.spread)); S.camp.spread = null; }
+function campPick(S, n) { S.camp.finds.push(S.camp.spread[n]); S.camp.spread.splice(n, 1); S.decks.supply = fresh(S, 'supply', S.decks.supply.concat(S.camp.spread)); S.camp.spread = null; }
 function campAuto(S) { if (S.camp.spread) campPick(S, Math.floor(rand(S) * S.camp.spread.length)); }
 const go = (S, phase, now) => { S.phase = phase; S.since = now; S.ready = {}; };
 const log = (S, k, o) => { S.log.push(Object.assign({ k, r: S.round, n: S.logN = (S.logN || 0) + 1 }, o)); if (S.log.length > 150) S.log.shift(); };
@@ -66,7 +69,7 @@ const pair = (S, l) => { const f = s => l.some(i => { const b = C.DECKS.bio[S.ch
 
 /* ---------- two teams: both rooms answer their threats at the same time, then judge each other */
 function rooms(S, now) {
-  const t = (ins, l) => ({ in: ins, chars: l, spread: S.decks[ins ? 'threat' : 'wild'].map(id => ({ id, by: -1 })), answer: {}, sealed: false });
+  const t = (ins, l) => ({ in: ins, chars: l, spread: S.decks[ins ? 'threat' : 'wild'].splice(-12).map(id => ({ id, by: -1 })), answer: {}, sealed: false });
   S.teams = [t(true, live(S))]; if (!S.duo) S.teams.push(t(false, S.chars.map((_, i) => i).filter(i => S.chars[i].out))); go(S, 'rooms', now);
 }
 const team = (S, p) => p === -1 || !S.teams ? -1 : S.duo ? 0 : S.teams.findIndex(t => t.chars.some(i => S.chars[i].p === p));
@@ -156,7 +159,7 @@ function play(S, i, a, now) {
 function act(S, p, a, now, host) {
   if (!a || typeof a !== 'object') return 'bad'; const mine = i => Number.isInteger(i) && i >= 0 && i < S.chars.length && (p === -1 || S.chars[i].p === p);
   switch (a.m) {
-    case 'fate': { if (S.phase !== 'fate') return 'late'; if (!mine(S.picker) && !host) return 'turn'; const n = Number.isInteger(a.n) && a.n >= 0 && a.n < S.fate.length ? a.n : 0; S.cat = S.fate.splice(n, 1)[0]; S.decks.cat = mix(S, S.decks.cat.concat(S.fate)); S.fate = null; go(S, 'intro', now); return ''; }
+    case 'fate': { if (S.phase !== 'fate') return 'late'; if (!mine(S.picker) && !host) return 'turn'; const n = Number.isInteger(a.n) && a.n >= 0 && a.n < S.fate.length ? a.n : 0; S.cat = S.fate.splice(n, 1)[0]; S.decks.cat = fresh(S, 'cat', S.decks.cat.concat(S.fate)); S.fate = null; go(S, 'intro', now); return ''; }
     case 'draw': { if (S.phase !== 'draw') return 'late'; if (!mine(a.i)) return 'turn'; if (!missing(S, a.i).includes(a.k)) return 'used'; const x = Number.isInteger(a.n) && S.pools[a.k][a.n]; if (!x) return 'bad'; if (x.by >= 0) return 'taken'; take(S, a.i, a.k, a.n); return ''; }
     case 'deal': { if (S.phase !== 'draw') return 'late'; if (!mine(a.i)) return 'turn'; dealRest(S, a.i); return ''; }
     case 'ready': { if (!READY.includes(S.phase) || (a.at !== undefined && a.at !== S.phase) || (a.k !== undefined && a.k !== S.at)) return 'late';
@@ -187,7 +190,7 @@ function act(S, p, a, now, host) {
 }
 /* what player p may know. p = -1: only what lies open on the table */
 function view(S, p, now) {
-  const V = JSON.parse(JSON.stringify(S)), end = S.phase === 'end'; delete V.rng; delete V.decks; delete V.here; V.me = p; V.ago = Math.max(0, (now || 0) - S.since); delete V.since;
+  const V = JSON.parse(JSON.stringify(S)), end = S.phase === 'end'; delete V.rng; delete V.decks; delete V.past; delete V.here; V.me = p; V.ago = Math.max(0, (now || 0) - S.since); delete V.since;
   V.kinds = kinds(S); V.dealt = dealt(S); V.table = VOTES[S.chars.length]; V.inside = live(S).length; V.gone = p >= 0 && !S.chars.some(c => c.p === p && !c.out); V.team = team(S, p); V.wait = inGame(S);
   if (S.fate) V.fate = S.fate.length;
   if (S.pools) { V.pools = {}; for (const k in S.pools) V.pools[k] = S.pools[k].map(x => x.by); V.missing = S.chars.map((_, i) => missing(S, i).length); }
