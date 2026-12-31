@@ -2,13 +2,7 @@
 const L = s => Lang.t(s), ico = (k, c = '') => `<svg class="i" viewBox="0 0 512 512" aria-hidden="true"${c ? ` style="fill:${c}"` : ''}><path fill-rule="evenodd" d="${ICON[k]}"/></svg>`;
 const Help = (() => {
   // a small picture made from real tiles. board: [tile, turns, x, y], occ: [board place, zone, player], glow: [board place, zone] to light up
-  function pic(c, board, occ = [], glow = []) {
-    const xs = board.map(b => b[2]), ys = board.map(b => b[3]), x0 = Math.min(...xs), y0 = Math.min(...ys), w = Math.max(...xs) - x0 + 1, h = Math.max(...ys) - y0 + 1, z = 1000 / w; c.width = 1000; c.height = z * h | 0; const g = c.getContext('2d'), Q = board.map(b => Art.tile(b[0], b[1], b[2], b[3]));
-    board.forEach((b, i) => { g.drawImage(Q[i].ground, (b[2] - x0) * z, (b[3] - y0) * z, z, z); g.strokeStyle = 'rgba(40,50,30,.35)'; g.lineWidth = 2; g.strokeRect((b[2] - x0) * z, (b[3] - y0) * z, z, z); });
-    board.map((b, i) => [b, i]).sort((a, b) => a[0][3] - b[0][3]).forEach(([b, i]) => g.drawImage(Q[i].top, (b[2] - x0) * z, (b[3] - y0 - Q[i].mg) * z, z, z * (1 + Q[i].mg)));
-    for (const [i, zn] of glow) { const b = board[i], M = Art.zones(b[0], b[1]), n = 64, s = document.createElement('canvas'); s.width = s.height = n; const q = s.getContext('2d'); q.fillStyle = '#ffe26e'; for (let k = 0; k < n * n; k++) if (M[k] === zn) q.fillRect(k % n, k / n | 0, 1, 1); g.globalAlpha = .38; g.drawImage(s, (b[2] - x0) * z, (b[3] - y0) * z, z, z); g.globalAlpha = 1; }
-    for (const [i, zn, p] of occ) { const b = board[i], q = Art.stand(b[0], b[1], zn); Art.token(g, p, TILES[b[0]][0][zn].k, (b[2] - x0 + q[0]) * z, (b[3] - y0 + q[1]) * z, z * .2); }
-  }
+  const pic = (c, board, occ, glow) => View.snap(c, board, occ, glow);
   const CITY = [[4, 1, 0, 0], [6, 0, 1, 0], [4, 3, 2, 0]], nine = [[4, 2, 0, 0], [21, 0, 1, 0], [4, 1, 2, 0], [20, 0, 0, 1], [1, 0, 1, 1], [20, 0, 2, 1], [21, 2, 0, 2], [20, 1, 1, 2], [21, 1, 2, 2]];
   const PAGES = [
     { h: 'Your turn', p: ['You get one tile. Put it on a glowing square. City must meet city, road must meet road, field must meet field. The game shows only places that fit.', 'Then you may put one of your people on that tile. Or nobody.', 'You have 7 people. When the tiles run out, most points win.'], d: c => pic(c, [[3, 0, 0, 0], [9, 0, 1, 0], [21, 3, -1, 0]].map((b, i) => i === 1 ? [21, 0, 1, 0] : b), [[1, 1, 0]]) },
