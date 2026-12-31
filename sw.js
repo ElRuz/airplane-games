@@ -1,5 +1,5 @@
 // CACHE and FILES are filled in by build.mjs. FILES maps each path to a hash of its contents.
-const CACHE = 'plane-games-v515bcf1172';
+const CACHE = 'plane-games-v7c653b9391';
 const FILES = {
  "check/": "44bbae0c8752620d",
  "common.js": "418c2768fd82835d",
@@ -351,22 +351,22 @@ const FILES = {
  "games/shelter-nine/style.css": "f20aa2331f1daeeb",
  "games/shelter-nine/ui.js": "c39f99f7bfc3dda0",
  "games/shelter-ten/art.js": "3f7dc2177334e6ab",
- "games/shelter-ten/cards.js": "48e0b716d14a8468",
+ "games/shelter-ten/cards.js": "7a9d4a9be464f8a6",
  "games/shelter-ten/cover.jpg": "476cec6b92e7c3a5",
- "games/shelter-ten/engine.js": "2726194625151557",
+ "games/shelter-ten/engine.js": "812b5e0124c7f316",
  "games/shelter-ten/fonts/OFL.txt": "335e44d840dc0c59",
  "games/shelter-ten/fonts/golos-cyrillic.woff2": "5ab534dc635bcc0a",
  "games/shelter-ten/fonts/golos-latin.woff2": "8ef88b92d4c02eba",
  "games/shelter-ten/fonts/sofia-cyrillic.woff2": "b08dae79ce856237",
  "games/shelter-ten/fonts/sofia-latin.woff2": "7fd8bd58c449ae24",
- "games/shelter-ten/game.json": "b18e72bc1bab6852",
+ "games/shelter-ten/game.json": "9685ce8cf87b5bec",
  "games/shelter-ten/": "ad47dc4c563022b5",
  "games/shelter-ten/lib/peerjs-LICENSE.txt": "9407807dba7f47a7",
  "games/shelter-ten/lib/peerjs.min.js": "95f57b9e94e1b96c",
- "games/shelter-ten/net.js": "c594ba8dda1e6564",
+ "games/shelter-ten/net.js": "1aa4dd4cd462e26d",
  "games/shelter-ten/qrcode.js": "79ec86f82856005b",
- "games/shelter-ten/style.css": "23059e058b2636a5",
- "games/shelter-ten/ui.js": "74261d35f36b8b1f",
+ "games/shelter-ten/style.css": "81aa00da26b1fcd0",
+ "games/shelter-ten/ui.js": "9eaa2d42e52b5910",
  "games/spell-draw/art.js": "e1dd85268f89c8ec",
  "games/spell-draw/cover.jpg": "773c0bef98b3fcda",
  "games/spell-draw/engine.js": "d296ed4aa84511ac",
@@ -482,10 +482,10 @@ const FILES = {
  "games/twinlock/story.js": "69eded15b9bdcf7b",
  "games/twinlock/style.css": "3ee8af86f4c5a29b",
  "icon.png": "ed3491eb9d0fac0a",
- "./": "3664f980c67869cc",
+ "./": "72287df4d3ae5825",
  "manifest.webmanifest": "980ade8d6c0e943b",
  "offline.js": "567890975fa553f1",
- "build.json": "plane-games-v515bcf1172"
+ "build.json": "plane-games-v7c653b9391"
 };
 const sha = async b => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 16);
 const url = f => new URL(f, self.registration.scope).href;

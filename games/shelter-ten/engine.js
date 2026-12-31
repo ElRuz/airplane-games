@@ -3,7 +3,8 @@
 'use strict';
 const C = root.Cards, own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 /* votes in rounds 1 to 5, by number of characters. What is left is the number of places. */
-const VOTES = { 4: [0, 0, 0, 1, 1], 5: [0, 0, 1, 1, 1], 6: [0, 0, 1, 1, 1], 7: [0, 1, 1, 1, 1], 8: [0, 1, 1, 1, 1], 9: [0, 1, 1, 1, 2], 10: [0, 1, 1, 1, 2] };
+const VOTES = { 4: [0, 0, 0, 1, 1], 5: [0, 0, 1, 1, 1], 6: [0, 0, 1, 1, 1], 7: [0, 1, 1, 1, 1], 8: [0, 1, 1, 1, 1], 9: [0, 1, 1, 1, 2], 10: [0, 1, 1, 1, 2], 11: [0, 1, 1, 2, 2], 12: [0, 1, 1, 2, 2], 13: [0, 1, 2, 2, 2], 14: [0, 1, 2, 2, 2], 15: [0, 2, 2, 2, 2], 16: [0, 2, 2, 2, 2], 17: [1, 2, 2, 2, 2], 18: [1, 2, 2, 2, 2], 19: [1, 2, 2, 2, 3], 20: [1, 2, 2, 2, 3] };
+const MAX = 20;
 const SPREAD = 5, ROOM = 300000;
 const seats = n => n - VOTES[n].reduce((a, b) => a + b, 0);
 function rand(S) { S.rng = (S.rng + 0x6D2B79F5) >>> 0; let t = S.rng; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
@@ -16,7 +17,7 @@ const live = S => S.chars.map((c, i) => i).filter(i => !S.chars[i].out);
 const draw = (S, k, n) => { const d = S.decks[k]; return d.splice(d.length - 1 - (Number.isInteger(n) && n >= 0 && n < SPREAD && n < d.length ? n : 0), 1)[0]; };
 /* past: { kind: { card: number of the last game it was seen in, from 1 } } */
 function create(names, opts, seed, now, past) {
-  const S = { v: 3, born: now || 0, past: past || {}, rng: seed >>> 0, opts: { teams: opts.teams !== false, more: !!opts.more, timer: opts.timer !== false }, players: names.map(n => ({ name: String(n).slice(0, 14) })), chars: [], decks: {}, bunker: [], round: 0, starter: -1, phase: 'fate', since: now || 0, ready: {}, fx: { double: {}, mute: {}, shield: {} }, silent: {}, votes: {}, peeks: [], log: [], outs: 0, camp: { finds: [], spread: null, round: 0 }, here: names.map(() => true) };
+  const S = { v: 4, born: now || 0, past: past || {}, rng: seed >>> 0, opts: { teams: opts.teams !== false, more: !!opts.more, timer: opts.timer !== false }, players: names.map(n => ({ name: String(n).slice(0, 14) })), chars: [], decks: {}, bunker: [], round: 0, starter: -1, phase: 'fate', since: now || 0, ready: {}, fx: { double: {}, mute: {}, shield: {} }, silent: {}, votes: {}, peeks: [], log: [], outs: 0, camp: { finds: [], spread: null, round: 0 }, here: names.map(() => true) };
   const each = names.length < 4 ? 2 : 1; S.duo = each > 1;
   for (const k of C.KINDS.concat(C.MORE, ['bunker', 'threat', 'wild', 'supply', 'cat', 'spec'])) S.decks[k] = fresh(S, k, (k === 'spec' ? C.SPEC : C.DECKS[k]).map((_, i) => i));
   for (let e = 0; e < each; e++) names.forEach((_, p) => S.chars.push({ p, n: each > 1 ? e + 1 : 0, cards: {}, open: {}, extra: [], spec: null, used: false, out: 0 }));
@@ -47,6 +48,8 @@ const closed = (S, i) => kinds(S).filter(k => !S.chars[i].open[k]);
 function turnTo(S, now) { go(S, 'reveal', now); S.talk = false; if (S.round > 1 || S.chars[S.queue[S.turn]].open.prof) if (!closed(S, S.queue[S.turn]).length) S.talk = true; }
 /* whoever is voted out has left the game: no votes, no moves, nobody waits for them */
 const inGame = S => S.players.map((_, p) => p).filter(p => S.chars.some(c => c.p === p && !c.out));
+/* at a big table seven in ten are enough to go on. Everybody still picks their own cards */
+const quorum = S => { const n = inGame(S).length; return n > 10 && S.phase !== 'draw' ? Math.ceil(n * .7) : n; };
 const voters = S => live(S).filter(i => !S.fx.mute[i] && !S.silent[i] && targets(S, i).length);
 const cands = S => (S.tied || live(S)).filter(i => !S.fx.shield[i]);
 const targets = (S, i) => cands(S).filter(t => t !== i);
@@ -165,7 +168,7 @@ function act(S, p, a, now, host) {
     case 'ready': { if (!READY.includes(S.phase) || (a.at !== undefined && a.at !== S.phase) || (a.k !== undefined && a.k !== S.at)) return 'late';
       if (S.phase === 'draw' && S.chars.some((c, i) => (p === -1 || c.p === p) && missing(S, i).length)) return 'cards'; if (p === -1) { advance(S, now); return ''; }
       if (S.phase !== 'verdict' && !inGame(S).includes(p)) return 'turn'; if (ANYONE.includes(S.phase)) { advance(S, now); return ''; }
-      S.ready[p] = 1; if (inGame(S).every(q => S.ready[q])) advance(S, now); return ''; }
+      S.ready[p] = 1; if (inGame(S).filter(q => S.ready[q]).length >= quorum(S)) advance(S, now); return ''; }
     case 'explore': { if (S.phase !== 'explore') return 'late'; if (!mine(S.starter) && !host) return 'turn'; const shut = S.bunker.map((b, j) => b.open ? -1 : j).filter(j => j >= 0), b = shut.includes(a.n) ? a.n : shut[0]; S.bunker[b].open = true; S.lastB = b; log(S, 'bunker', { b, id: S.bunker[b].id }); S.queue = []; let i = S.starter; do { S.queue.push(i); i = next(S, i); } while (i !== S.starter); S.turn = 0; turnTo(S, now); return ''; }
     case 'find': { if (!S.camp.spread || a.r !== S.camp.round) return 'late'; if (p !== -1 && !S.chars.some(c => c.p === p && c.out)) return 'turn'; if (!Number.isInteger(a.n) || a.n < 0 || a.n >= S.camp.spread.length) return 'bad'; campPick(S, a.n); return ''; }
     case 'reveal': { if (S.phase !== 'reveal' || S.talk) return 'late'; const i = S.queue[S.turn]; if (!mine(i)) return 'turn'; const c = S.chars[i], first = S.round === 1 && !c.open.prof; if (!closed(S, i).includes(a.k)) return 'bad'; if (first && a.k !== 'prof') return 'prof'; c.open[a.k] = true; S.talk = true; S.shown = a.k; S.since = now; log(S, 'open', { i, c: a.k, id: c.cards[a.k] }); return ''; }
@@ -191,7 +194,7 @@ function act(S, p, a, now, host) {
 /* what player p may know. p = -1: only what lies open on the table */
 function view(S, p, now) {
   const V = JSON.parse(JSON.stringify(S)), end = S.phase === 'end'; delete V.rng; delete V.decks; delete V.past; delete V.here; V.me = p; V.ago = Math.max(0, (now || 0) - S.since); delete V.since;
-  V.kinds = kinds(S); V.dealt = dealt(S); V.table = VOTES[S.chars.length]; V.inside = live(S).length; V.gone = p >= 0 && !S.chars.some(c => c.p === p && !c.out); V.team = team(S, p); V.wait = inGame(S);
+  V.kinds = kinds(S); V.dealt = dealt(S); V.table = VOTES[S.chars.length]; V.inside = live(S).length; V.gone = p >= 0 && !S.chars.some(c => c.p === p && !c.out); V.team = team(S, p); V.wait = inGame(S); V.need = quorum(S); V.speech = S.chars.length > 12 ? 20 : 30;
   if (S.fate) V.fate = S.fate.length;
   if (S.pools) { V.pools = {}; for (const k in S.pools) V.pools[k] = S.pools[k].map(x => x.by); V.missing = S.chars.map((_, i) => missing(S, i).length); }
   V.chars.forEach((c, i) => { const me = c.p === p; if (me && !c.used && c.spec !== null) { c.why = blocked(S, i); c.opts = C.SPEC[c.spec].t && !c.why ? options(S, i) : null; if (c.opts && C.SPEC[c.spec].c === '?') c.aims = Object.fromEntries(c.opts.map(j => [j, aims(S, C.SPEC[c.spec], j)])); } if (!me) { for (const k of V.kinds) if (!c.open[k]) c.cards[k] = null; if (!c.used && !end) c.spec = null; if (!c.used) delete c.bond; } });
@@ -201,5 +204,5 @@ function view(S, p, now) {
   if (S.phase === 'court') { V.jurors = jurors(S); const c = V.cases[S.at]; c.voted = Object.keys(c.votes).map(Number); c.votes = {}; } if (V.cases) { V.cases = V.cases.slice(0, end ? undefined : S.at + 1); V.total = S.cases.length; }
   return V;
 }
-root.Engine = { VOTES, seats, create, act, view, cands, voters, targets, closed, blocked, options, missing, jurors, helpers, ROOM, SPREAD };
+root.Engine = { MAX, VOTES, seats, create, act, view, cands, voters, targets, closed, blocked, options, missing, jurors, helpers, ROOM, SPREAD };
 })(typeof window === 'undefined' ? globalThis : window);

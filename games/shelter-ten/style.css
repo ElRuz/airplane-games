@@ -94,5 +94,5 @@ label.f{display:block;font-weight:700;font-size:15px}label.f input{margin-top:6p
 .score{border-top:2px solid var(--ink);padding-top:10px;display:flex;flex-direction:column;gap:9px}.score .clock{white-space:nowrap}.meter{height:12px;border:2px solid var(--ink);border-radius:7px;overflow:hidden;background:#dddbca}.meter i{display:block;height:100%;background:#7c8b83}.score.win .meter i{background:#27794a}
 .choice{align-items:flex-start;text-align:left;padding:9px 11px;font-size:16px;font-weight:500}.choice span{display:block;line-height:1.25}.choice[aria-checked=true]{background:var(--deep);color:#fff;border-color:var(--ink)}.choice[aria-checked=true] .dim{color:#dbe6df}.chk:disabled{opacity:.5}
 .sheet .bd>*{flex:none}.fresh .bk{animation:lay .28s both}
-.card .tx b{overflow-wrap:break-word;hyphens:auto}
+.card .tx b{overflow-wrap:break-word;hyphens:auto;hyphenate-limit-chars:12 5 5}
 .shel .card .tx b{font-size:22px}
