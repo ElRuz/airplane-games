@@ -1,5 +1,5 @@
 // CACHE and FILES are filled in by build.mjs. FILES maps each path to a hash of its contents.
-const CACHE = 'plane-games-v816cbe7c28';
+const CACHE = 'plane-games-vb50528d78e';
 const FILES = {
  "check/": "44bbae0c8752620d",
  "common.js": "418c2768fd82835d",
@@ -400,6 +400,23 @@ const FILES = {
  "games/spell-draw/runes.js": "23540f58ffa3dd01",
  "games/spell-draw/sound.js": "250a33268e0d3274",
  "games/spell-draw/story.js": "724762b282ddab73",
+ "games/spys-ticket/art.js": "40de87063176335b",
+ "games/spys-ticket/cover.jpg": "bdd19ae2dc00fa5b",
+ "games/spys-ticket/data.js": "8325b97579fb9e7a",
+ "games/spys-ticket/engine.js": "944f1c01f22cf79a",
+ "games/spys-ticket/fonts/OFL.txt": "4fa103ca3d8dd124",
+ "games/spys-ticket/fonts/commissioner-cyrillic.woff2": "3895995a96a685c6",
+ "games/spys-ticket/fonts/commissioner-latin.woff2": "b208b53313de9956",
+ "games/spys-ticket/fonts/condensed-cyrillic.woff2": "89e7ada9eacb1663",
+ "games/spys-ticket/fonts/condensed-latin.woff2": "fc3a0ed13e16be1a",
+ "games/spys-ticket/game.json": "e67636b9b91f29cd",
+ "games/spys-ticket/": "f0b94d4363491e12",
+ "games/spys-ticket/lib/peerjs-LICENSE.txt": "9407807dba7f47a7",
+ "games/spys-ticket/lib/peerjs.min.js": "95f57b9e94e1b96c",
+ "games/spys-ticket/net.js": "dd21139f626e8be9",
+ "games/spys-ticket/qrcode.js": "79ec86f82856005b",
+ "games/spys-ticket/style.css": "dc92749b52e9e934",
+ "games/spys-ticket/ui.js": "ed862360c13c7070",
  "games/stone-age-tiles/ai.js": "98bacebd78bb1191",
  "games/stone-age-tiles/art.js": "8faa6c75af0b6a11",
  "games/stone-age-tiles/cover.jpg": "de4207769e844f70",
@@ -492,10 +509,10 @@ const FILES = {
  "games/twinlock/story.js": "69eded15b9bdcf7b",
  "games/twinlock/style.css": "3ee8af86f4c5a29b",
  "icon.png": "ed3491eb9d0fac0a",
- "./": "33716c859256b8ef",
+ "./": "019b288904149e90",
  "manifest.webmanifest": "980ade8d6c0e943b",
  "offline.js": "567890975fa553f1",
- "build.json": "plane-games-v816cbe7c28"
+ "build.json": "plane-games-vb50528d78e"
 };
 const sha = async b => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 16);
 const url = f => new URL(f, self.registration.scope).href;
