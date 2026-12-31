@@ -1,7 +1,7 @@
 /* All pictures are drawn in code. */
 (function () {
   'use strict';
-  const INK = '#1d2a4d', TAU = Math.PI * 2, { RUNES, resample } = Runes, { SPELLS } = Engine;
+  const INK = '#1a2148', TAU = Math.PI * 2, { RUNES, resample } = Runes, { SPELLS } = Engine;
   // dense outline of each rune, smoothed where it should be curvy
   const PATHS = {};
   for (const id in RUNES) {
@@ -32,7 +32,7 @@
     orrery: { robe: '#22366f', hat: '#16244f', trim: '#ffd23f', skin: '#c98f63', hair: '#ffffff', style: 'bigbeard', hatType: 'star', orbit: true },
     dummy:  { dummy: true }
   };
-  function shape(c, fill, f, lw = 4) { c.beginPath(); f(); c.fillStyle = fill; c.fill(); if (lw) { c.lineWidth = lw; c.strokeStyle = INK; c.lineJoin = c.lineCap = 'round'; c.stroke(); } }
+  function shape(c, fill, f, lw = 4) { c.beginPath(); f(); c.fillStyle = fill; c.fill(); if (lw >= 4) { c.save(); c.clip(); for (const [x, y, q] of [[-4.5, -5.5, 'rgba(18,20,84,.2)'], [3.2, 3.6, 'rgba(255,255,255,.3)']]) { c.save(); c.translate(x, y); c.beginPath(); c.rect(-600, -600, 1200, 1200); f(); c.fillStyle = q; c.fill('evenodd'); c.restore(); } c.restore(); c.beginPath(); f(); } if (lw) { c.lineWidth = lw; c.strokeStyle = INK; c.lineJoin = c.lineCap = 'round'; c.stroke(); } }
   const oval = (c, x, y, rx, ry = rx, a = 0) => c.ellipse(x, y, rx, ry, a, 0, TAU);
 
   /* origin at the feet, about 120 tall, faces right */
