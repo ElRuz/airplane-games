@@ -17,7 +17,7 @@ const DuelNet = (() => {
 .nt .code{font:600 62px/1 "Avenir Next","Helvetica Neue",sans-serif;letter-spacing:.14em;color:#ffe9b0}.nt .st{color:#9ff0b8;font-weight:600;min-height:1.4em}.nt .st.no{color:#ff9f8f}.nt .jn{display:flex;gap:28px;align-items:center}.nt .jn>div:first-child{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}.nt .keys{display:grid;grid-template-columns:repeat(3,72px);gap:7px;flex:none}.nt .keys button{padding:0;min-height:46px;font-size:21px}
 #ntnote{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);display:none;align-items:center;gap:16px;background:#05070cf0;border:1px solid #ffffff3a;border-radius:4px;padding:12px 18px;font-weight:600;z-index:30;max-width:80%}#ntnote.on{display:flex}#ntnote button{flex:none}
 #ntyou{position:absolute;display:none;top:calc(var(--t) * var(--m,1) + 46px);font:600 13px/1 "Avenir Next","Helvetica Neue",sans-serif;background:#f4f1ea;color:#0b0f18;border-radius:2px;padding:4px 8px;pointer-events:none}
-#heroes.nt-on #h1 .hg,#heroes.nt-on #h1 .mvr{visibility:hidden}#heroes.nt-on #h1.wait .hbig{opacity:.25}#h1 .nt-ok{color:#9ff0b8}`;
+#vs.nt-on .half+.half{pointer-events:none}#vs.nt-on .half+.half .row button{border-color:#ffffff1c}#vs.nt-on .half+.half.wait>*:not(h2){visibility:hidden}#vs .nt-ok{color:#9ff0b8}`;
   function build() {
     if ($q('#ntnet')) return; const st = document.createElement('style'); st.textContent = CSS; document.head.append(st);
     const s = document.createElement('section'); s.className = 'scr full nt'; s.id = 'ntnet'; const n = document.createElement('div'); n.id = 'ntnote'; const y = document.createElement('div'); y.id = 'ntyou'; stage.append(s, n, y);
@@ -29,14 +29,14 @@ const DuelNet = (() => {
   }
   const big = (a, h, p, go) => `<button data-a="${a}"${go ? ' class="go"' : ''}><b>${h}</b><span>${p}</span></button>`;
   function choose() { // Two players: which way?
-    draw(`<h2>${T('Two players', 'Два игрока')}</h2><div class="two">${big('net', T('Two phones', 'Два телефона'), T('Each of you on your own phone. Both need internet.', 'Каждый на своём телефоне. Обоим нужен интернет.'), 1)}${big('one', T('This device', 'Одно устройство'), T('You share one screen. No internet needed.', 'Один экран на двоих. Интернет не нужен.'))}</div>`, { net: home, one: () => { save.vo = 1; store(); save.vk ? fighters() : vsPick(); } }, title);
+    draw(`<h2>${T('Two players', 'Два игрока')}</h2><div class="two">${big('net', T('Two phones', 'Два телефона'), T('Each of you on your own phone. Both need internet.', 'Каждый на своём телефоне. Обоим нужен интернет.'), 1)}${big('one', T('This device', 'Одно устройство'), T('You share one screen. No internet needed.', 'Один экран на двоих. Интернет не нужен.'))}</div>`, { net: home, one: vsPick }, title);
   }
   function home() {
     end(); draw(`<h2>${T('Two phones', 'Два телефона')}</h2><p>${T('One of you creates a fight. The other joins it.', 'Один создаёт бой, другой присоединяется.')}</p><div class="two">${big('new', T('Create a fight', 'Создать бой'), T('You get a code and a link to send.', 'Ты получишь код и ссылку.'), 1)}${big('join', T('Join a fight', 'Присоединиться'), T('Type the code from the other phone.', 'Введи код с другого телефона.'))}</div>`, { new: create, join: () => { code = ''; keypad(); } }, choose);
   }
   const SAY = () => ({ opening: T('Connecting…', 'Подключаюсь…'), waiting: T('Waiting for the other phone…', 'Жду второй телефон…'), nobody: T('No fight with this code yet. Still looking…', 'Боя с таким кодом пока нет. Ищу дальше…'), offline: T('No connection. Check the internet on this phone.', 'Нет связи. Проверь интернет на этом телефоне.'), old: T('This browser is too old for two phones.', 'Этот браузер слишком старый для игры на двух телефонах.'), busy: T('Two players are already in this fight.', 'В этом бою уже два игрока.') }[state] || T('Connecting…', 'Подключаюсь…'));
   const status = () => { const e = $q('#ntnet .st'); if (e) { e.textContent = SAY(); e.classList.toggle('no', ['offline', 'old', 'busy', 'nobody'].includes(state)); } const c = $q('#ntnet .code.host'); if (c && L.code) c.textContent = L.code; };
-  function open(role) { on = true; state = 'opening'; peer = null; bad = false; theyPause = false; match = done = 0; vsWins = [0, 0]; me = { k: save.vf[0], ready: 0 }; save.vk = 1; NET.me = role; NET.pick2 = 0; awake(); }
+  function open(role) { on = true; state = 'opening'; peer = null; bad = false; theyPause = false; match = done = 0; vsWins = [0, 0]; me = { c: NET.pick(), ready: 0 }; NET.me = role; NET.pick2 = 0; awake(); }
   function create() {
     open(0); L.host(); draw(`<h2>${T('Your fight', 'Твой бой')}</h2><div class="code host">${L.code}</div><p class="st"></p><p>${T('On the other phone: open Elemental Duel, Two players, Two phones, Join a fight. Or send the link.', 'На другом телефоне: Дуэль стихий, Два игрока, Два телефона, Присоединиться. Или отправь ссылку.')}</p><div class="row"><button data-a="send" class="go">${T('Send the link', 'Отправить ссылку')}</button></div>`, { send }, home); status();
   }
@@ -53,23 +53,23 @@ const DuelNet = (() => {
   function join(c) { code = c; open(1); L.join(c); status(); }
 
   // ---------- the room: each picks on their own phone ----------
-  const hello = () => L.send({ m: 'me', v: version(), k: me.k, ready: me.ready, fight: inMatch(), done, at: screen === 'result' ? 'result' : 'pick' });
-  function room() { if (!on) return title(); G && G.net && (G = null); me.ready = 0; fighters(); hello(); }
-  function before() { const h = $q('#heroes'); build(); h.classList.toggle('nt-on', on); $q('#h1').classList.remove('wait'); if (on && me.k !== save.vf[0]) { me.k = save.vf[0]; me.ready = 0; hello(); } }
-  function foot() { // the fighter screen, when the other phone is linked
-    $q('#hp0').textContent = 'Your fighter'; const h1 = $q('#h1'); h1.style.visibility = ''; const ok = peer && KITS[peer.k], tall = $q('#stage').clientHeight > 560; h1.classList.toggle('wait', !ok);
-    $q('#hp1').textContent = T('Rival', 'Соперник') + (peer && peer.ready ? T(': ready', ': готов') : ''); $q('#hp1').classList.toggle('nt-ok', !!(peer && peer.ready));
-    if (ok) { const K = KITS[peer.k]; drawCard($q('#hb1'), peer.k, peer.k === save.vf[0] ? 'angry' : 'calm', tall ? 190 : 150, tall ? 262 : 152, true, 1.05); $q('#hb1').style.borderColor = KCOL[peer.k].c; $q('#hn1').textContent = K.n; $q('#hs1').textContent = K.style; $q('#hs1').style.color = KCOL[peer.k].c; $q('#hu1').textContent = K.plus; $q('#hd1').textContent = K.minus; }
-    const wait = !L.live, b = []; if (!NET.me) b.push([`Arena: ${PLACES[save.va][0]}`, () => { save.va = (save.va + 1) % PLACES.length; store(); refoc(fighters); }]);
-    b.push([wait ? T('Reconnecting…', 'Восстанавливаю связь…') : me.ready ? T('Waiting for the other player…', 'Жду второго игрока…') : T('Ready to fight', 'Готов к бою'), () => { me.ready = me.ready ? 0 : 1; hello(); refoc(fighters); go(); }, !me.ready]); btns($q('#hf'), b); if (wait) $q('#hf').lastChild.disabled = true;
+  const hello = () => L.send({ m: 'me', v: version(), c: me.c, ready: me.ready, fight: inMatch(), done, at: screen === 'result' ? 'result' : 'pick' });
+  function room() { if (!on) return title(); G && G.net && (G = null); me.ready = 0; vsPick(); hello(); }
+  const isPick = c => c && ELS.includes(c.el) && WEAPONS[c.w] && c.e >= 0 && c.e < 3;
+  function before() { const h = $q('#vs'), r = $q('#v1').parentElement; build(); h.classList.toggle('nt-on', on); if (!on) { r.classList.remove('wait'); r.querySelector('h2').textContent = 'Player 2'; r.querySelector('h2').classList.remove('nt-ok'); return; } const c = NET.pick(); if (JSON.stringify(c) !== JSON.stringify(me.c)) { me.c = c; me.ready = 0; hello(); } }
+  function foot() { // the element screen, when the other phone is linked: your choice on the left, theirs on the right
+    const r = $q('#v1').parentElement, h = r.querySelector('h2'), wait = !L.live, b = []; r.style.visibility = ''; r.classList.toggle('wait', !peer); $q('#v0').previousElementSibling.textContent = 'Your fighter'; h.textContent = T('Rival', 'Соперник') + (peer && peer.ready ? T(': ready', ': готов') : ''); h.classList.toggle('nt-ok', !!(peer && peer.ready));
+    if (peer) { const c = peer.c; elRow($q('#v1'), c.el, () => {}); $q('#vd1').textContent = DESC[c.el]; $q('#vw1').textContent = 'Weapon: ' + WEAPONS[c.w].name; $q('#vn1').textContent = WEAPONS[c.w].note + '. ' + ART[c.w].name + ': Toward + Punch.'; $q('#vh1').textContent = 'Health ' + ['100%', '125%', '150%'][c.e]; }
+    r.querySelectorAll('button').forEach(e => { e.tabIndex = -1; e.dataset.p = 9; }); $q('#vm').textContent = MODES[0][1]; if (!NET.me) b.push([`Arena: ${PLACES[save.va][0]}`, () => { save.va = (save.va + 1) % PLACES.length; store(); refoc(vsPick); }]);
+    b.push([wait ? T('Reconnecting…', 'Восстанавливаю связь…') : me.ready ? T('Waiting for the other player…', 'Жду второго игрока…') : T('Ready to fight', 'Готов к бою'), () => { me.ready = me.ready ? 0 : 1; hello(); refoc(vsPick); go(); }, !me.ready]); btns($q('#vb'), b); if (wait) $q('#vb').lastChild.disabled = true;
   }
   function again() { me.ready = 1; hello(); const b = $q('#rb').firstChild; if (b) { b.textContent = T('Waiting for the other player…', 'Жду второго игрока…'); b.disabled = true; } go(); }
   function go() { // phone 1 starts the match, for both
     if (NET.me || !me.ready || !peer || !peer.ready || !L.live || bad) return; start();
   }
-  function start(replay) {
-    const a = me.k, b = peer.k; let sc = PLACES[save.va][1]; if (!sc) sc = KITS[Math.random() < .5 ? a : b].home; const half = (L.rtt || 80) / 2;
-    const o = { delay: Math.max(3, Math.min(10, Math.ceil((half + 8) / 16.7) + 1)), walk: match || replay ? 0 : 1, a: fighter(a), b: fighter(b), scene: sc, arena: RULE[sc] || '', seed: 1 + Math.floor(Math.random() * 1e6), id: 1 + Math.floor(Math.random() * 1e9) }; L.send({ m: 'go', o }); begun(o);
+  function start() {
+    const P = (p, c) => ({ el: c.el, name: 'Player ' + (p + 1), hp: 125 * (1 + c.e * .25), wpn: c.w, rar: 1, mods: MODS(), tech: allTech }); let sc = PLACES[save.va][1]; if (!sc) sc = ['marsh', 'forge', 'canyon', 'cloud', 'bamboo', 'lake', 'roof'][Math.random() * 7 | 0]; const half = (L.rtt || 80) / 2;
+    const o = { delay: Math.max(3, Math.min(10, Math.ceil((half + 8) / 16.7) + 1)), a: P(0, me.c), b: P(1, peer.c), scene: sc, arena: RULE[sc] || '', seed: 1 + Math.floor(Math.random() * 1e6), id: 1 + Math.floor(Math.random() * 1e9) }; L.send({ m: 'go', o }); begun(o);
   }
   function begun(o) {
     match = o.id; me.ready = 0; if (peer) peer.ready = 0; theyPause = false; D = D0 = o.delay; snd = got = ackd = D; mine = []; sums = new Map(); stallAt = 0; late = lateSeen = lateSum = lateF = 0; NET.go(o); G.id = o.id; mark();
@@ -95,9 +95,9 @@ const DuelNet = (() => {
     if (m.l > lateSeen) { if (NET.f - lateF > 150) { lateF = NET.f; lateSum = 0; } lateSum += m.l - lateSeen; lateSeen = m.l; if (lateSum > 7 && D < MAXD) { D++; lateSum = 0; lateF = NET.f; } }
     if (m.c && inMatch()) { const s = sums.get(m.c[0]); if (s !== undefined && s !== m.c[1]) drift(); }
   }
-  function drift() { if (!inMatch()) return; toast('The two devices fell out of step. The match starts over.', 3000); if (NET.me) L.send({ m: 'drift', n: match }); else if (peer) start(1); }
+  function drift() { if (!inMatch()) return; toast('The two devices fell out of step. The match starts over.', 3000); if (NET.me) L.send({ m: 'drift', n: match }); else if (peer) start(); }
   function take() {
-    const f = NET.f; if (f % 60 === 0 && G.S.phase === 'fight') { let h = 7; for (const q of G.S.f) for (const v of [q.x, q.y, q.hp, q.dir, q.bars || 0]) h = Math.imul(h ^ Math.round(v * 64), 16777619) >>> 0; sums.set(f, h); if (sums.size > 6) sums.delete(sums.keys().next().value); }
+    const f = NET.f; if (f % 60 === 0 && G.S.phase === 'fight') { let h = 7; for (const q of G.S.f) for (const v of [q.x, q.y, q.hp, q.dir]) h = Math.imul(h ^ Math.round(v * 64), 16777619) >>> 0; sums.set(f, h); if (sums.size > 6) sums.delete(sums.keys().next().value); }
     NET.f++; const r = NET.box.map(b => open1(b[f])); delete NET.box[0][f]; delete NET.box[1][f]; return r;
   }
 
@@ -107,16 +107,16 @@ const DuelNet = (() => {
     if (m.m === 'bye') { L.close(); on = false; rest(); paused = false; title(); toast('The other player left.', 3500); return; }
     if (m.m === 'me') {
       if (m.v !== version()) { if (bad) return; bad = true; end(); paused = false; draw(`<h2>${T('The two phones have different versions', 'На телефонах разные версии')}</h2><p>${T('On both phones, open the main games menu with internet on and tap Update. Then try again.', 'На обоих телефонах открой главное меню игр с интернетом и нажми «Обновить». Потом попробуй ещё раз.')}</p>`, {}, home); return; }
-      const was = peer; peer = { k: KITS[m.k] ? m.k : 'monk', ready: m.ready ? 1 : 0, fight: m.fight, at: m.at }; const mineNow = inMatch();
+      const was = peer; peer = { c: isPick(m.c) ? m.c : { el: 'water', w: 'fist', e: 0 }, ready: m.ready ? 1 : 0, fight: m.fight, at: m.at }; const mineNow = inMatch();
       if (mineNow && m.fight !== mineNow && m.done !== mineNow) { paused = false; room(); toast(T('The other phone opened the game again. Get ready for a new match.', 'Второй телефон открыл игру заново. Приготовьтесь к новому бою.'), 3500); return; }
-      if (screen === 'ntnet') { me.ready = 0; fighters(); if (!was) SND.play('chime'); } else if (screen === 'heroes') refoc(fighters); else if (screen === 'result') { if (peer.ready && !(was && was.ready)) toast(T('The other player wants a rematch.', 'Второй игрок хочет реванш.'), 3000); else if (peer.at === 'pick' && was && was.at !== 'pick') toast(T('The other player is choosing a fighter.', 'Второй игрок выбирает бойца.'), 3000); }
+      if (screen === 'ntnet') { me.ready = 0; vsPick(); if (!was) SND.play('chime'); } else if (screen === 'vs') refoc(vsPick); else if (screen === 'result') { if (peer.ready && !(was && was.ready)) toast(T('The other player wants a rematch.', 'Второй игрок хочет реванш.'), 3000); else if (peer.at === 'pick' && was && was.at !== 'pick') toast(T('The other player is choosing an element.', 'Второй игрок выбирает стихию.'), 3000); }
       go(); return;
     }
     if (m.m === 'go' && NET.me && m.o) { paused = false; begun(m.o); return; }
     if (m.m === 'drift' && !NET.me && m.n === match) return drift();
     if (m.m === 'pause' && m.n === match) theyPause = !!m.on;
   }
-  function live(yes) { if (!on) return; state = yes ? 'linked' : 'opening'; if (yes) { hello(); if (inMatch()) { L.send({ m: 'pause', n: match, on: paused ? 1 : 0 }); push(); } } else if (peer) peer.ready = 0; if (screen === 'heroes' && peer) refoc(fighters); else if (screen === 'ntnet') status(); }
+  function live(yes) { if (!on) return; state = yes ? 'linked' : 'opening'; if (yes) { hello(); if (inMatch()) { L.send({ m: 'pause', n: match, on: paused ? 1 : 0 }); push(); } } else if (peer) peer.ready = 0; if (screen === 'vs' && peer) refoc(vsPick); else if (screen === 'ntnet') status(); }
   if (L) { L.on.state = s => { if (on && !L.live) { state = s; status(); } }; L.on.live = live; L.on.msg = told; L.on.fast = fast; }
 
   // ---------- one line over the fight: why nothing moves ----------
@@ -132,7 +132,7 @@ const DuelNet = (() => {
   function end() { if (!on) return; on = false; peer = null; match = 0; L.quit({ m: 'bye' }); rest(); }
   function rest() { match = 0; peer = null; if (wake) { try { wake.release(); } catch (e) {} wake = null; } note(); }
   return {
-    get on() { return on; }, choose, home, room, before, foot, again, ready, take, end,
+    get on() { return on; }, choose, home, room, before, foot, again, ready, take, end, version,
     paused(p) { if (inMatch()) L.send({ m: 'pause', n: match, on: p }); }, over() { done = match; overAt = Date.now(); },
     // the link from the other phone opens the game with ?join=12345
     boot() { const c = new URLSearchParams(location.search).get('join'); if (!/^\d{5}$/.test(c || '')) return; history.replaceState(null, '', location.pathname); code = c; keypad(); join(c); },
