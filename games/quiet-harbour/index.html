@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Quiet Harbour</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><script id="fit">(function(P,L){if(!navigator.maxTouchPoints||Math.min(window.screen.width,window.screen.height)<600)return;var m=document.querySelector('meta[name=viewport]'),now=0;function fit(){var w=innerWidth,h=innerHeight;if(!w||!h){w=window.screen.width;h=window.screen.height}var a=w/h,W=Math.max(400,Math.round(a*(a<1?P:L)));if(Math.abs(W-now)<9)return;now=W;m.content='width='+W+',user-scalable=no,viewport-fit=cover';again()}function again(){[120,500,1200].forEach(function(t){setTimeout(function(){dispatchEvent(new Event('resize'))},t)})}fit();addEventListener('resize',fit);addEventListener('pageshow',fit)})(956,900);</script>
+<meta name="theme-color" content="#050d1c">
+<link rel="stylesheet" href="./style.css"></head><body data-sky="night">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<radialGradient id="qlamp" cx=".66" cy=".22" r="1"><stop stop-color="#fff3c9"/><stop offset=".45" stop-color="#ffd083"/><stop offset="1" stop-color="#d98a45"/></radialGradient>
+<linearGradient id="qbeam" x1="1" y1="0" x2="0" y2=".5"><stop stop-color="#ffe9b0" stop-opacity=".85"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></linearGradient>
+<clipPath id="qhalf"><path d="M104 -10H210V250H92L98 130 106 96z"/></clipPath></defs></svg>
+<canvas id="bay" aria-hidden="true"></canvas><div id="app"></div><div id="over" hidden></div><div id="toast" role="status"></div>
+<script src="./engine.js"></script><script src="./art.js"></script><script src="./scene.js"></script><script src="./net.js"></script><script src="./qrcode.js"></script><script src="./words.js"></script><script src="./ui.js"></script>
+</body></html>
