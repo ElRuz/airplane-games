@@ -1,5 +1,5 @@
 // CACHE and FILES are filled in by build.mjs. FILES maps each path to a hash of its contents.
-const CACHE = 'plane-games-va01393d06b';
+const CACHE = 'plane-games-vd884716dea';
 const FILES = {
  "check/": "44bbae0c8752620d",
  "common.js": "418c2768fd82835d",
@@ -330,6 +330,24 @@ const FILES = {
  "games/oathbound/style.css": "8d9b04c7036fcfe5",
  "games/oathbound/tales.js": "5b8e5ed2816db8d6",
  "games/oathbound/tales_ru.js": "deb63985fcb43c11",
+ "games/quiet-harbour/art.js": "e50637a2bda729c1",
+ "games/quiet-harbour/cover.jpg": "01c7e2915cb3ac29",
+ "games/quiet-harbour/engine.js": "3e642be0980fdd31",
+ "games/quiet-harbour/fonts/OFL.txt": "ab6f0de5f4308c62",
+ "games/quiet-harbour/fonts/commissioner-cyrillic.woff2": "3895995a96a685c6",
+ "games/quiet-harbour/fonts/commissioner-latin.woff2": "b208b53313de9956",
+ "games/quiet-harbour/fonts/yeseva-cyrillic.woff2": "989e00154624c25c",
+ "games/quiet-harbour/fonts/yeseva-latin.woff2": "e4bc8895908ad01f",
+ "games/quiet-harbour/game.json": "8ada3752bd9790c1",
+ "games/quiet-harbour/": "e46a9fb4bbcb979b",
+ "games/quiet-harbour/lib/peerjs-LICENSE.txt": "9407807dba7f47a7",
+ "games/quiet-harbour/lib/peerjs.min.js": "95f57b9e94e1b96c",
+ "games/quiet-harbour/net.js": "6a3e13f0f862a220",
+ "games/quiet-harbour/qrcode.js": "79ec86f82856005b",
+ "games/quiet-harbour/scene.js": "c52086a99c101ee7",
+ "games/quiet-harbour/style.css": "a881fd6abf451a20",
+ "games/quiet-harbour/ui.js": "64d85bb574861a62",
+ "games/quiet-harbour/words.js": "80d528ef23ccd59f",
  "games/shadow-courier/cover.jpg": "371fb769d3e71fca",
  "games/shadow-courier/game.json": "4cb328b7a2b8effc",
  "games/shadow-courier/": "5647eeafbba41b01",
@@ -465,10 +483,10 @@ const FILES = {
  "games/twinlock/story.js": "69eded15b9bdcf7b",
  "games/twinlock/style.css": "3ee8af86f4c5a29b",
  "icon.png": "ed3491eb9d0fac0a",
- "./": "9358b360b366717c",
+ "./": "33716c859256b8ef",
  "manifest.webmanifest": "980ade8d6c0e943b",
  "offline.js": "567890975fa553f1",
- "build.json": "plane-games-va01393d06b"
+ "build.json": "plane-games-vd884716dea"
 };
 const sha = async b => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 16);
 const url = f => new URL(f, self.registration.scope).href;
