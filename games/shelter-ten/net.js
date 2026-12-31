@@ -3,7 +3,7 @@
    Nothing here touches the internet until the player opens a table or joins one. */
 (function () {
 'use strict';
-const PRE = 'plane-games-shelter-ten-1-', MAX = 10, CUT = 12000, QUIET = 9000, KEY = 'shelter-ten.line', rid = () => Math.random().toString(36).slice(2, 12) + Math.random().toString(36).slice(2, 8), newCode = () => String(Math.floor(1e4 + Math.random() * 9e4));
+const PRE = 'plane-games-shelter-ten-1-', MAX = 20, CUT = 12000, QUIET = 9000, KEY = 'shelter-ten.line', rid = () => Math.random().toString(36).slice(2, 12) + Math.random().toString(36).slice(2, 8), newCode = () => String(Math.floor(1e4 + Math.random() * 9e4));
 let peer = null, role = null, code = '', fixed = false, token = '', tick = 0, tryT = 0, again = 0, gen = 0, loading = null; const links = new Map();
 /* the same phone gets the same place back after closing the page */
 const same = c => { let t = null; try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && o.c === c && Date.now() - o.at < 24 * 36e5) t = o.t; } catch (e) {} t = t || rid(); try { localStorage.setItem(KEY, JSON.stringify({ c, t, at: Date.now() })); } catch (e) {} return t; };

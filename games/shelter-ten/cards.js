@@ -828,7 +828,7 @@ cat: [
 ['The Endless Storm','Бесконечная буря','One hurricane has joined with all the others and now circles the planet without a break. Nothing taller than a man is still standing. Those who come out must live low, heavy and close to the ground.','Один ураган слился со всеми остальными и теперь без остановки кружит вокруг планеты. Не устояло ничего выше человека. Вышедшим придётся жить низко, прочно и у самой земли.','storm']]
 };
 /* sex, age, able to have children */
-DECKS.bio = 'f19y f23y f26y f28y f31y f34y f37y f41y f29n f35n f46n f52n f63n f71n f88n m18y m22y m25y m30y m33y m39y m44y m51y m58y m27n m36n m49n m66n m74n m90n f18y f21y f24y f27y f30y f33y f36y f39y f43y f33n f41n f49n f57n f67n f79n m19y m20y m24y m28y m32y m36y m42y m47y m55y m62y m24n m41n m54n m61n m82n'.split(' ').map(s => ({ sex: s[0], age: +s.slice(1, -1), kids: s.slice(-1) === 'y' }));
+DECKS.bio = 'f19y f23y f26y f28y f31y f34y f37y f41y f29n f35n f46n f52n f63n f71n f88n m18y m22y m25y m30y m33y m39y m44y m51y m58y m27n m36n m49n m66n m74n m90n f18y f21y f24y f27y f30y f33y f36y f39y f43y f33n f41n f49n f57n f67n f79n m19y m20y m24y m28y m32y m36y m42y m47y m55y m62y m24n m41n m54n m61n m82n f20y f22y f25y f29y f32y f35y f38y f40y f42y f45y f24n f31n f38n f44n f48n f55n f60n f65n f69n f74n m21y m23y m26y m29y m31y m34y m37y m40y m46y m53y m21n m32n m38n m45n m52n m57n m64n m69n m78n m85n'.split(' ').map(s => ({ sex: s[0], age: +s.slice(1, -1), kids: s.slice(-1) === 'y' }));
 
 /* Special conditions. k: what it does; t: whom it needs (o other active, a any other card owner, x expelled, b open shelter card); c: which card kind.
    when: 'vote' can wait for a vote, 'tally' right after votes are shown, 'auto' works by itself. */
