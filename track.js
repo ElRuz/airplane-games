@@ -4,6 +4,7 @@
 //   window.PlayLog?.go()                                a saved match goes on
 //   window.PlayLog?.at('stage')                         how far the match has come, to see where people stop
 //   window.PlayLog?.done({ win, who, score })           it ended. win: true, false or null (a draw, or nobody against anybody). who: winner's seat or name
+//   window.PlayLog?.stop(moved)                         it broke off without an end. moved: another phone counts it from here
 // link: '' one phone, 'near' two phones side by side, 'net' over the internet. guest: another phone already counts this match.
 // Names never leave the phone. What is sent: a random number for this phone, the game, times, counts, kind of phone and error texts.
 (() => {
@@ -65,7 +66,7 @@
   const PlayLog = window.PlayLog = {
     play: safe((id, o = {}) => {
       id = id === null || id === undefined ? null : String(id);
-      if (id && live && live.id === id) { on = true; return; }
+      if (id && live && live.id === id) { on = true; if (o.guest !== undefined) live.r.c = o.guest ? 1 : 0; return; } // the game may have moved to this phone
       if (!game || id && get('over.' + game) === id) return;
       live = { id, r: rec('play', { s: 0, d: 0, m: String(o.mode === undefined ? '' : o.mode).slice(0, 24), p: o.p || 1, l: o.link || '', c: o.guest ? 1 : 0 }) }; on = true;
       mine((m, g) => { g.n++; g.t = Date.now(); }); put('live.' + game, live); keep(live.r); trim();
@@ -73,6 +74,7 @@
     live: () => !!live,
     go: safe(() => { if (live) on = true; }),
     at: safe(q => { if (live) { live.r.q = String(q).slice(0, 24); store(); } }),
+    stop: safe(moved => { if (!live) return; tick(); if (moved) live.r.c = 1; keep(live.r); put('live.' + game, null); if (live.id) put('over.' + game, live.id); live = null; on = false; send(); }),
     done: safe((o = {}) => {
       if (!live) return; tick(); const r = live.r, two = o.who !== undefined && o.who !== null && o.win === undefined;
       r.d = 1; r.w = o.win === true ? 'win' : o.win === false ? 'loss' : two ? 'two' : ''; if (two && typeof o.who === 'number') r.n = o.who; if (typeof o.score === 'number' && isFinite(o.score)) r.x = Math.round(o.score);

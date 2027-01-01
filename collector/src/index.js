@@ -25,7 +25,7 @@ async function take(req, env) {
   if (!b || !/^[a-z0-9]{16}$/.test(b.who) || !Array.isArray(b.recs) || b.recs.length > 100) return J({ ok: false }, 400, cors);
   const now = Date.now(), rows = b.recs.map(r => row(r, b, now)).filter(Boolean);
   // The same record can come twice, or come again longer. Only the phone that made it can change it.
-  const put = env.DB.prepare(`INSERT INTO ev (${COLS}) VALUES (${COLS.map(() => '?')}) ON CONFLICT (id) DO UPDATE SET s = excluded.s, d = excluded.d, w = excluded.w, n = excluded.n, x = excluded.x, q = excluded.q, l = excluded.l WHERE ev.who = excluded.who AND (excluded.d > ev.d OR excluded.d = ev.d AND excluded.s >= ev.s)`);
+  const put = env.DB.prepare(`INSERT INTO ev (${COLS}) VALUES (${COLS.map(() => '?')}) ON CONFLICT (id) DO UPDATE SET s = excluded.s, d = excluded.d, w = excluded.w, n = excluded.n, x = excluded.x, q = excluded.q, l = excluded.l, c = excluded.c WHERE ev.who = excluded.who AND (excluded.d > ev.d OR excluded.d = ev.d AND excluded.s >= ev.s)`);
   if (rows.length) await env.DB.batch(rows.map(r => put.bind(...r)));
   return J({ ok: true }, 200, cors);
 }

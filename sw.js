@@ -1,5 +1,5 @@
 // CACHE and FILES are filled in by build.mjs. FILES maps each path to a hash of its contents.
-const CACHE = 'plane-games-vc66b4f554b';
+const CACHE = 'plane-games-v29461829b7';
 const FILES = {
  "check/": "44bbae0c8752620d",
  "common.js": "418c2768fd82835d",
@@ -404,8 +404,8 @@ const FILES = {
  "games/shadow-courier/": "13bcb53c226ed41c",
  "games/shelter-nine/art.js": "9cd632011ae3bb5a",
  "games/shelter-nine/cards.js": "682a435ec05f37d9",
- "games/shelter-nine/cover.jpg": "f4a28caa5347d33c",
- "games/shelter-nine/engine.js": "28a8d637b1b026aa",
+ "games/shelter-nine/cover.jpg": "80e2722d32a2609d",
+ "games/shelter-nine/engine.js": "4b0fbfe2ed839fd3",
  "games/shelter-nine/fonts/OFL.txt": "335e44d840dc0c59",
  "games/shelter-nine/fonts/golos-cyrillic.woff2": "5ab534dc635bcc0a",
  "games/shelter-nine/fonts/golos-latin.woff2": "8ef88b92d4c02eba",
@@ -419,11 +419,11 @@ const FILES = {
  "games/shelter-nine/net.js": "121260dbdf3794bc",
  "games/shelter-nine/qrcode.js": "79ec86f82856005b",
  "games/shelter-nine/style.css": "335fbf6779550096",
- "games/shelter-nine/ui.js": "def06483c3ed28b5",
+ "games/shelter-nine/ui.js": "9c59a6485d93ed96",
  "games/shelter-ten/art.js": "3f7dc2177334e6ab",
  "games/shelter-ten/cards.js": "7a9d4a9be464f8a6",
- "games/shelter-ten/cover.jpg": "7f250ea5fb16cbe1",
- "games/shelter-ten/engine.js": "812b5e0124c7f316",
+ "games/shelter-ten/cover.jpg": "f9bb99fb198ed7f0",
+ "games/shelter-ten/engine.js": "f46a463385f0fd4f",
  "games/shelter-ten/fonts/OFL.txt": "335e44d840dc0c59",
  "games/shelter-ten/fonts/golos-cyrillic.woff2": "5ab534dc635bcc0a",
  "games/shelter-ten/fonts/golos-latin.woff2": "8ef88b92d4c02eba",
@@ -437,7 +437,7 @@ const FILES = {
  "games/shelter-ten/net.js": "1aa4dd4cd462e26d",
  "games/shelter-ten/qrcode.js": "79ec86f82856005b",
  "games/shelter-ten/style.css": "e2d2ebe99ce455f5",
- "games/shelter-ten/ui.js": "5b8cbb4d6bd19c8a",
+ "games/shelter-ten/ui.js": "045f89ebf36d41c8",
  "games/spell-draw/art.js": "e02588c1df8c3c1d",
  "games/spell-draw/cover.jpg": "b463fc26f19a9efa",
  "games/spell-draw/engine.js": "d296ed4aa84511ac",
@@ -571,15 +571,15 @@ const FILES = {
  "games/twinlock/stage.js": "1dadf3710f42490f",
  "games/twinlock/story.js": "69eded15b9bdcf7b",
  "games/twinlock/style.css": "e2cf685fdaecb51c",
- "hero-wide.jpg": "b3e006a0e5fda094",
- "hero.jpg": "2bb9ded200c1ed9f",
+ "hero-wide.jpg": "14979665a5bac347",
+ "hero.jpg": "747b92ee89d5ec86",
  "icon.png": "ed3491eb9d0fac0a",
  "./": "0c690a8a59a7841a",
  "manifest.webmanifest": "980ade8d6c0e943b",
  "me/": "eec93b5eebcf89d9",
  "offline.js": "567890975fa553f1",
- "track.js": "d4a684f2e8d50cc1",
- "build.json": "plane-games-vc66b4f554b"
+ "track.js": "8b64126fa1d4c842",
+ "build.json": "plane-games-v29461829b7"
 };
 const sha = async b => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 16);
 const url = f => new URL(f, self.registration.scope).href;
