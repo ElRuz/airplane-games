@@ -4,65 +4,74 @@
 <meta name="apple-mobile-web-app-title" content="Plane Games">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png">
 <style>
+@font-face{font-family:Head;font-weight:600;src:url(fonts/unbounded-latin.woff2) format("woff2");unicode-range:U+0-2FF,U+2000-23FF}
+@font-face{font-family:Head;font-weight:600;src:url(fonts/unbounded-cyrillic.woff2) format("woff2");unicode-range:U+400-4FF,U+2116}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{background:#101a3a}
-body{margin:0;min-height:100vh;color:#fff;font:500 16px/1.4 -apple-system,system-ui,sans-serif;padding:calc(20px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom))}
-header{margin:0 4px 18px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 12px}
-h1{font-size:38px;line-height:1;margin:0;letter-spacing:-.02em}
-#status{grid-column:1/3;font-size:16px;margin-top:6px;color:#ffd166}
-#status.ready{color:#8ff0b0}
-#update{display:none;width:100%;min-height:48px;margin-bottom:16px;border:0;border-radius:12px;background:#8ff0b0;color:#101a3a;font:700 16px -apple-system,system-ui,sans-serif}
-.pass{position:relative;display:block;margin-bottom:14px;border-radius:18px;overflow:hidden;color:#fff;text-decoration:none;background:var(--c)}
-.pass:active{transform:scale(.98)}
-.art{height:130px;background:center/cover}
-.text{padding:16px 18px 12px;background:linear-gradient(#0000,#0003)}
-.pass h2{margin:0 0 2px;font-size:25px;line-height:1.1}
-.pass p{margin:0}
-.stub{display:flex;justify-content:space-between;padding:10px 18px 13px;border-top:2px dashed #fff8;background:#0003;font-weight:700;font-size:15px}
-.pass::before,.pass::after{content:"";position:absolute;bottom:33px;width:20px;height:20px;border-radius:50%;background:#101a3a;z-index:1}
-.pass::before{left:-10px}.pass::after{right:-10px}
-#version{margin:16px 0 0;text-align:center;font-size:15px}
-.check{display:block;margin-top:22px;padding:15px;border:2px solid #fff5;border-radius:14px;color:#fff;text-align:center;text-decoration:none;font-weight:700}
-#look{width:100%;margin-top:12px;background:none;font:700 16px -apple-system,system-ui,sans-serif;touch-action:manipulation}
-.lang{display:flex;border:2px solid #fff5;border-radius:12px;overflow:hidden}
-.lang button{min-width:52px;min-height:44px;border:0;background:none;color:#fff;font:700 16px -apple-system,system-ui,sans-serif}
-.lang button[aria-pressed=true]{background:#fff;color:#101a3a}
-#install{margin-bottom:18px;padding:16px 18px;border-radius:18px;background:#fff;color:#101a3a}
-#install[hidden]{display:none}
-#install h2{margin:0 0 6px;font-size:21px;line-height:1.2}#install ol{margin:0;padding-left:24px}#install li{margin:5px 0}
-.only{display:block;margin-top:4px;font-size:14px}
+html{background:#0c1224;--in:max(20px,env(safe-area-inset-left),env(safe-area-inset-right))}
+body{margin:0;min-height:100vh;color:#fff;font:500 16px/1.4 -apple-system,system-ui,sans-serif;padding:calc(14px + env(safe-area-inset-top)) 0 calc(28px + env(safe-area-inset-bottom));background:radial-gradient(120% 520px at 50% 0,#1d3a63,#0c122400) no-repeat;overflow-x:hidden}
+button{font:inherit;color:inherit;touch-action:manipulation;cursor:pointer}a{color:inherit;text-decoration:none;touch-action:manipulation}
+header{margin:0 var(--in) 14px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 12px}
+h1,h2.row{font-family:Head,-apple-system,system-ui,sans-serif;font-weight:600}
+h1{font-size:25px;line-height:1.1;margin:0;letter-spacing:-.02em}
+#status{font-size:14px;color:#ffd98a;display:flex;align-items:center;gap:7px;min-height:22px;margin-top:3px}
+#status::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:currentColor}
+#status.ready{color:#8fe9b4}
+.lang{grid-row:1/3;grid-column:2;display:flex;padding:3px;border-radius:24px;background:#ffffff1c}
+.lang button{min-width:44px;min-height:44px;border:0;border-radius:22px;background:none;font-weight:700;font-size:15px;color:#ffffffc4}
+.lang button[aria-pressed=true]{background:#fff;color:#0c1224}
+#update{display:none;width:calc(100% - 2*var(--in));min-height:50px;margin:0 var(--in) 14px;border:0;border-radius:14px;background:#8fe9b4;color:#0c1224;font-weight:700}
+.hero{position:relative;display:flex;flex-direction:column;justify-content:flex-end;margin:0 var(--in);height:min(118vw,66vh);min-height:300px;max-height:560px;border-radius:24px;overflow:hidden;isolation:isolate;box-shadow:0 18px 44px #0007;transition:transform .2s}
+.hero picture,.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.hero::before{content:"";position:absolute;inset:35% 0 0;z-index:-1;background:linear-gradient(#0000,#031a24b8 42%,#031a24f0)}
+.hero .in{padding:20px 20px 20px}.hero h2{margin:0 0 5px;font:600 34px/1.05 Head,-apple-system,system-ui,sans-serif;letter-spacing:-.02em}
+.hero p{margin:0;max-width:34em;font-size:16px;line-height:1.35;color:#ffffffe0}
+.go{display:flex;align-items:center;gap:14px;margin-top:14px;font-size:14px;color:#ffffffd0}.go b{flex:none;padding:12px 26px;border-radius:26px;background:#fff;color:#0c1224;font-size:17px;line-height:1.2}
+.hero:active,.card:active,#continue:active{transform:scale(.98)}
+h2.row{margin:30px var(--in) 12px;font-size:20px;line-height:1.15;letter-spacing:-.01em}
+.shelf{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:0 var(--in);padding:0 var(--in) 4px;scrollbar-width:none;overscroll-behavior-x:contain}.shelf::-webkit-scrollbar{display:none}
+.card{flex:none;width:min(78vw,310px);scroll-snap-align:start;transition:transform .2s}
+.art{display:block;aspect-ratio:16/9;border-radius:18px;background:var(--c) center/cover;box-shadow:inset 0 0 0 1px #ffffff1a,0 8px 22px #0005}
+.card h3{margin:11px 2px 2px;font-size:19px;line-height:1.2;font-weight:700}
+.card p{margin:0 2px;font-size:15px;line-height:1.35;color:#ffffffc9}
+.card .facts{margin-top:6px;font-size:14px;color:#a9bbda}.only{font-size:14px;color:#ffd98a;margin:4px 2px 0;display:block}
+#continue{display:flex;align-items:center;gap:14px;min-height:76px;margin:14px var(--in) 0;padding:8px 18px 8px 8px;border-radius:20px;background:#ffffff1a;transition:transform .2s}
+#continue[hidden]{display:none}#continue i{flex:none;width:108px;height:62px;border-radius:13px;background:center/cover}
+#continue div{flex:1;min-width:0}#continue span{display:block;font-size:14px;color:#a9bbda}#continue b{display:block;font-size:19px;line-height:1.15}
+#continue::after{content:"";flex:none;width:10px;height:10px;border:solid #fff;border-width:2.5px 2.5px 0 0;transform:rotate(45deg)}
+#install{margin:0 var(--in) 14px;border-radius:18px;background:#fff;color:#0c1224;overflow:hidden}
+#install[hidden]{display:none}#install summary{list-style:none;display:flex;align-items:center;gap:12px;min-height:54px;padding:10px 18px;font-size:17px;font-weight:700;line-height:1.25;cursor:pointer}#install summary::-webkit-details-marker{display:none}
+#install summary::after{content:"";margin-left:auto;flex:none;width:9px;height:9px;border:solid currentColor;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-2px,-2px);transition:transform .2s}#install[open] summary::after{transform:rotate(-135deg) translate(-2px,-2px)}
+#install ol{margin:0;padding:0 18px 16px 40px}#install li{margin:5px 0}
+#install.small{background:#ffffff1a;color:#fff}#install.small summary{min-height:46px;font-size:15px;font-weight:600}
+.foot{margin:34px var(--in) 0;display:grid;gap:10px}
+.check,#padhint{display:block;width:100%;min-height:50px;padding:14px 16px;border:0;border-radius:16px;background:#ffffff14;color:#fff;text-align:center;font-weight:600;font-size:15px;line-height:1.35}
+#padhint b{display:block}#padhint span{display:block;font-weight:500;color:#ffffffc9}#padhint:active,.check:active{background:#ffffff30}#padhint.wait b{color:#ffd98a}#padhint.ok b{color:#8fe9b4}#padhint.blink{animation:blink .4s}@keyframes blink{0%{background:#fff9}}
+#version{margin:16px var(--in) 0;text-align:center;font-size:14px;color:#a9bbda}
 .pad :focus{outline:4px solid #8ff0b0;outline-offset:3px}
-#continue{display:flex;align-items:center;gap:14px;min-height:76px;margin-bottom:16px;padding:8px 18px 8px 8px;border-radius:18px;background:#fff;color:#101a3a;text-decoration:none;touch-action:manipulation}
-#continue[hidden]{display:none}#continue:active{transform:scale(.98)}
-#continue i{flex:none;width:96px;height:60px;border-radius:12px;background:center/cover}
-#continue span{display:block;font-size:15px}#continue b{display:block;font-size:21px;line-height:1.15}
-#filters{display:flex;gap:8px;margin-bottom:16px}
-#filters button{flex:1 1 auto;min-height:48px;padding:0 6px;border:2px solid #fff5;border-radius:12px;background:none;color:#fff;font:700 16px -apple-system,system-ui,sans-serif;touch-action:manipulation}
-#filters button[aria-pressed=true]{background:#fff;color:#101a3a;border-color:#fff}
-#padhint{display:block;width:100%;min-height:64px;padding:11px 16px;border:2px solid #fff8;border-radius:12px;background:#ffffff14;color:#fff;text-align:left;font:500 15px/1.35 -apple-system,system-ui,sans-serif;margin-bottom:16px;touch-action:manipulation}#padhint b{display:block;font-size:17px}#padhint span{display:block}#padhint:active{background:#fff4}#padhint.wait{border-color:#ffd166}#padhint.wait b{color:#ffd166}#padhint.ok{border-color:#8ff0b0}#padhint.ok b{color:#8ff0b0}#padhint.blink{animation:blink .4s}@keyframes blink{0%{background:#fff9}}
-@media(min-width:600px){body{padding-left:24px;padding-right:24px}#list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}#list .pass{margin:0;display:flex;flex-direction:column}#list .pass[hidden]{display:none}#list .text{flex:1}.art{height:140px}}
-@media(min-width:900px){#list{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:600px){h1{font-size:30px}.hero{height:46vw;max-height:480px}.hero::before{inset:0;background:linear-gradient(80deg,#031a24f0,#031a24a6 38%,#0000 66%)}.hero .in{padding:30px 34px;max-width:560px}.hero p{max-width:340px}.hero h2{font-size:42px}.card{width:310px}.foot{grid-template-columns:repeat(3,1fr)}h2.row{font-size:23px;margin-top:36px}}
+@media(max-height:500px) and (min-width:600px){.hero{height:calc(100vh - 120px);min-height:270px}.hero h2{font-size:40px}.hero .in{padding:22px 28px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <header><h1>Plane Games</h1>
 <div class="lang" role="group" aria-label="Language / Язык"><button data-lang="en">EN</button><button data-lang="ru">РУ</button></div>
 <div id="status" role="status"></div></header>
 <button id="update" data-t="update"></button>
-<section id="install" hidden><h2 data-t="installTitle"></h2><ol data-t="install"></ol></section>
+<details id="install" hidden open><summary data-t="installTitle"></summary><ol data-t="install"></ol></details>
+<main><div id="feature"></div>
 <a id="continue" hidden><i></i><div><span data-t="cont"></span><b></b></div></a>
-<button id="padhint" type="button" aria-live="polite"></button>
-<div id="filters" role="group"><button type="button" data-f="all" data-t="fAll"></button><button type="button" data-f="two" data-t="fTwo"></button><button type="button" data-f="short" data-t="fShort"></button><button type="button" data-f="long" data-t="fLong"></button></div>
-<div id="list"></div>
+<div id="list"></div></main>
+<div class="foot"><button id="padhint" type="button" aria-live="polite"></button>
 <a class="check" href="check/" data-t="check"></a>
+<button id="look" type="button" class="check" data-t="look"></button></div>
 <p id="version"></p>
-<button id="look" type="button" class="check" data-t="look"></button>
 <script src="common.js"></script>
 <script src="offline.js"></script>
 <script>
-const GAMES = [{"id":"elemental-duel","order":1,"title":"Elemental Duel","tagline":"Shadow fighters strike with water, earth, fire and air","title_ru":"Дуэль стихий","tagline_ru":"Бойцы-тени управляют водой, землёй, огнём и воздухом","players":"1-2","length":"2-5 min","color":"#0f3345","ready":true,"cover":"cover.jpg","has_ru":true},{"id":"elemental-masters","order":1,"title":"Elemental Masters","tagline":"Eighteen fighters, each with their own element, moves and finisher","title_ru":"Мастера стихий","tagline_ru":"Восемнадцать бойцов, у каждого своя стихия, приёмы и добивание","players":"1-2","length":"2-5 min","color":"#0f3345","ready":true,"cover":"cover.jpg","has_ru":true},{"id":"shelter-nine","order":1,"title":"Shelter Nine","title_ru":"Убежище №9","tagline":"The bunker game: half of you get in. Talk your way inside.","tagline_ru":"Игра в бункер: внутрь попадёт половина. Докажи, что ты нужен.","players":"2-10","length":"30-60 min","length_ru":"30-60 мин","color":"#23483c","ready":true,"cover":"cover.jpg","has_ru":true},{"id":"shelter-ten","order":1,"title":"Shelter Ten","title_ru":"Убежище №10","tagline":"The bunker game with two teams: inside against outside.","tagline_ru":"Игра в бункер на две команды: внутри против снаружи.","players":"2-10","length":"30-75 min","length_ru":"30-75 мин","color":"#1f5573","ready":true,"cover":"cover.jpg","has_ru":true},{"id":"first-spark","order":2,"title":"First Spark","tagline":"Your body becomes what you do. Grow from fish to human, in 3D.","players":"1","length":"2 h story + 7 side branches","color":"#ff9a3c","ready":true,"cover":"cover.jpg","title_ru":"Первая искра","tagline_ru":"Тело становится тем, что ты делаешь. Пройди путь от рыбы до человека в 3D.","length_ru":"2 ч истории + 7 боковых ветвей","has_ru":true},{"id":"titan-towers","order":3,"title":"Titan Towers","tagline":"Capture towers with armies of myth","title_ru":"Башни титанов","tagline_ru":"Захватывай башни армиями из мифов","players":"1-2","length":"15-30 min","color":"#2d6cdf","ready":true,"cover":"cover.jpg","has_ru":true},{"id":"shadow-courier","order":4,"title":"Shadow Courier","tagline":"Rooftop escape from a falling underworld","title_ru":"Курьер теней","tagline_ru":"Побег по крышам из гибнущего подземного мира","players":"1-2","length":"2-5 min","color":"#e2703a","ready":true,"cover":"cover.jpg","has_ru":true},{"id":"spell-draw","order":5,"title":"Spell Draw","tagline":"Draw runes with your finger. Outduel rivals, or fight a boss together.","players":"1-2","length":"2-5 min","color":"#ff6b5e","cover":"cover.jpg","ready":true,"title_ru":"Магия рун","tagline_ru":"Рисуй руны пальцем. Побеждай соперников или бейтесь с боссом вдвоём.","has_ru":true},{"id":"arena-zero","order":6,"title":"Arena Zero","tagline":"First person shooter: gunfights, killstreaks, waves","players":"1-2","length":"3-20 min","color":"#1f56e0","ready":true,"cover":"cover.png","title_ru":"Arena Zero","tagline_ru":"Шутер от первого лица: шесть карт, миссии и игра вдвоём","has_ru":true},{"id":"night-float","order":8,"title":"Night Float","tagline":"Hospital night shift. Three levels, from no medical background to doctor","players":"1-2","length":"3-25 min","color":"#0f6b66","cover":"cover.jpg","ready":true,"has_ru":false},{"id":"twinlock","order":8,"title":"Twinlock","tagline":"Two phones. Your partner has the clues to your lock. Talk!","players":"2","length":"5-30 min","color":"#b32c14","ready":true,"cover":"cover.jpg","title_ru":"Twinlock","tagline_ru":"Два телефона. Подсказки к твоему замку у напарника. Говорите!","has_ru":true},{"id":"oathbound","order":9,"title":"Oathbound","tagline":"Two detectives, one secret oath","players":"2","length":"15-30 min","color":"#5b4a86","ready":true,"cover":"cover.jpg","title_ru":"Клятва","tagline_ru":"Два детектива, одна тайная клятва","has_ru":true},{"id":"bunker","order":10,"title":"The Last Door","tagline":"One guards the bunker. One may be lying. Then you swap.","players":"2","length":"15-25 min","color":"#c8402b","cover":"cover.jpg","ready":true,"title_ru":"Последняя дверь","tagline_ru":"Один охраняет бункер. Другой, возможно, врёт. Потом вы меняетесь.","has_ru":true},{"id":"escape-rooms","order":11,"title":"Hotel of a Hundred Locks","title_ru":"Отель ста замков","tagline":"Escape rooms full of puzzles, hidden finds and one long story.","tagline_ru":"Комнаты-квесты: загадки, тайники и одна большая история.","players":"1-2","length":"15 min to hours","color":"#1f5a4a","ready":true,"cover":"cover.jpg","has_ru":true},{"id":"city-story","order":12,"title":"The City That Forgot","title_ru":"Город, который забыл","tagline":"Light eight lamps in a city that lost its memory","tagline_ru":"Зажгите восемь фонарей в городе без памяти","players":"1-2","length":"hours of story","color":"#1f6f7a","ready":true,"cover":"cover.jpg","has_ru":true},{"id":"island-settlers","order":13,"title":"Saltwind Isle","title_ru":"Остров Солёных Ветров","tagline":"Settle an island, trade and race to 10 points","tagline_ru":"Заселяй остров, меняйся и набери 10 очков","players":"1-8","length":"45-150 min","length_ru":"45-150 мин","color":"#1a7f8e","ready":true,"cover":"cover.jpg","has_ru":true},{"id":"number-tiles","order":13,"title":"Majolica","tagline":"The number tiles game. Make sets, rebuild the table, empty your rack.","players":"1-2","length":"15-30 min","color":"#2459d8","cover":"cover.jpg","ready":true,"title_ru":"Майолика","tagline_ru":"Игра с числами на плитках. Собирай наборы, перестраивай стол, избавься от всех плиток.","has_ru":true},{"id":"stone-age-tiles","order":14,"title":"Mammoth Valley","tagline":"Lay tiles, grow the land, send your tribe out","title_ru":"Долина мамонтов","tagline_ru":"Выкладывай земли и отправляй своё племя","players":"1-2","length":"30-45 min","length_ru":"30-45 мин","color":"#b5651d","ready":true,"cover":"cover.jpg","has_ru":true},{"id":"stonegate","order":15,"title":"Stonegate","tagline":"Build walled cities and roads, and send out your people","title_ru":"Каменные Врата","tagline_ru":"Строй города и дороги и отправляй своих людей","players":"2-8","length":"30-80 min","length_ru":"30-80 мин","color":"#4f7391","ready":true,"cover":"cover.jpg","has_ru":true}];
+const GAMES = [{"id":"elemental-duel","order":1,"title":"Elemental Duel","tagline":"Shadow fighters strike with water, earth, fire and air","title_ru":"Дуэль стихий","tagline_ru":"Бойцы-тени управляют водой, землёй, огнём и воздухом","players":"1-2","length":"2-5 min","color":"#0f3345","ready":true,"cover":"cover.jpg","has_ru":true},{"id":"elemental-masters","order":1,"title":"Elemental Masters","tagline":"Eighteen fighters, each with their own element, moves and finisher","title_ru":"Мастера стихий","tagline_ru":"Восемнадцать бойцов, у каждого своя стихия, приёмы и добивание","players":"1-2","length":"2-5 min","color":"#0f3345","ready":true,"cover":"cover.jpg","has_ru":true},{"id":"quiet-harbour","order":1,"title":"Quiet Harbour","title_ru":"Тихая гавань","tagline":"The Mafia party game. Find out who sails at night.","tagline_ru":"Игра в мафию. Узнайте, кто выходит в море ночью.","players":"5-30","length":"15-90 min","length_ru":"15-90 мин","color":"#12344a","ready":true,"cover":"cover.jpg","has_ru":true},{"id":"shelter-nine","order":1,"title":"Shelter Nine","title_ru":"Убежище №9","tagline":"The bunker game: half of you get in. Talk your way inside.","tagline_ru":"Игра в бункер: внутрь попадёт половина. Докажи, что ты нужен.","players":"2-10","length":"30-60 min","length_ru":"30-60 мин","color":"#23483c","ready":true,"cover":"cover.jpg","has_ru":true},{"id":"shelter-ten","order":1,"title":"Shelter Ten","title_ru":"Убежище №10","tagline":"The bunker game with two teams: inside against outside.","tagline_ru":"Игра в бункер на две команды: внутри против снаружи.","players":"2-20","length":"30-90 min","length_ru":"30-90 мин","color":"#1f5573","ready":true,"cover":"cover.jpg","has_ru":true},{"id":"spys-ticket","order":1,"title":"The Spy's Ticket","title_ru":"Билет шпиона","tagline":"Everybody knows where you are flying. Except the spy.","tagline_ru":"Игра в шпиона: все знают, куда летят. Кроме одного.","players":"3-20","length":"8-15 min","length_ru":"8-15 мин","color":"#a5402a","ready":true,"cover":"cover.jpg","has_ru":true},{"id":"first-spark","order":2,"title":"First Spark","tagline":"Your body becomes what you do. Grow from fish to human, in 3D.","players":"1","length":"2 h story + 7 side branches","color":"#ff9a3c","ready":true,"cover":"cover.jpg","title_ru":"Первая искра","tagline_ru":"Тело становится тем, что ты делаешь. Пройди путь от рыбы до человека в 3D.","length_ru":"2 ч истории + 7 боковых ветвей","has_ru":true},{"id":"titan-towers","order":3,"title":"Titan Towers","tagline":"Capture towers with armies of myth","title_ru":"Башни титанов","tagline_ru":"Захватывай башни армиями из мифов","players":"1-2","length":"15-30 min","color":"#2d6cdf","ready":true,"cover":"cover.jpg","has_ru":true},{"id":"shadow-courier","order":4,"title":"Shadow Courier","tagline":"Rooftop escape from a falling underworld","title_ru":"Курьер теней","tagline_ru":"Побег по крышам из гибнущего подземного мира","players":"1-2","length":"2-5 min","color":"#e2703a","ready":true,"cover":"cover.jpg","has_ru":true},{"id":"spell-draw","order":5,"title":"Spell Draw","tagline":"Draw runes with your finger. Outduel rivals, or fight a boss together.","players":"1-2","length":"2-5 min","color":"#ff6b5e","cover":"cover.jpg","ready":true,"title_ru":"Магия рун","tagline_ru":"Рисуй руны пальцем. Побеждай соперников или бейтесь с боссом вдвоём.","has_ru":true},{"id":"arena-zero","order":6,"title":"Arena Zero","tagline":"First person shooter: gunfights, killstreaks, waves","players":"1-2","length":"3-20 min","color":"#1f56e0","ready":true,"cover":"cover.jpg","title_ru":"Arena Zero","tagline_ru":"Шутер от первого лица: шесть карт, миссии и игра вдвоём","has_ru":true},{"id":"night-float","order":8,"title":"Night Float","tagline":"Hospital night shift. Three levels, from no medical background to doctor","players":"1-2","length":"3-25 min","color":"#0f6b66","cover":"cover.jpg","ready":true,"has_ru":false},{"id":"twinlock","order":8,"title":"Twinlock","tagline":"Two phones. Your partner has the clues to your lock. Talk!","players":"2","length":"5-30 min","color":"#b32c14","ready":true,"cover":"cover.jpg","title_ru":"Twinlock","tagline_ru":"Два телефона. Подсказки к твоему замку у напарника. Говорите!","has_ru":true},{"id":"oathbound","order":9,"title":"Oathbound","tagline":"Two detectives, one secret oath","players":"2","length":"15-30 min","color":"#5b4a86","ready":true,"cover":"cover.jpg","title_ru":"Клятва","tagline_ru":"Два детектива, одна тайная клятва","has_ru":true},{"id":"bunker","order":10,"title":"The Last Door","tagline":"One guards the bunker. One may be lying. Then you swap.","players":"2","length":"15-25 min","color":"#c8402b","cover":"cover.jpg","ready":true,"title_ru":"Последняя дверь","tagline_ru":"Один охраняет бункер. Другой, возможно, врёт. Потом вы меняетесь.","has_ru":true},{"id":"escape-rooms","order":11,"title":"Hotel of a Hundred Locks","title_ru":"Отель ста замков","tagline":"Escape rooms full of puzzles, hidden finds and one long story.","tagline_ru":"Комнаты-квесты: загадки, тайники и одна большая история.","players":"1-2","length":"15 min to hours","color":"#1f5a4a","ready":true,"cover":"cover.jpg","has_ru":true},{"id":"city-story","order":12,"title":"The City That Forgot","title_ru":"Город, который забыл","tagline":"Light eight lamps in a city that lost its memory","tagline_ru":"Зажгите восемь фонарей в городе без памяти","players":"1-2","length":"hours of story","color":"#1f6f7a","ready":true,"cover":"cover.jpg","has_ru":true},{"id":"island-settlers","order":13,"title":"Saltwind Isle","title_ru":"Остров Солёных Ветров","tagline":"Settle an island, trade and race to 10 points","tagline_ru":"Заселяй остров, меняйся и набери 10 очков","players":"1-8","length":"45-150 min","length_ru":"45-150 мин","color":"#1a7f8e","ready":true,"cover":"cover.jpg","has_ru":true},{"id":"number-tiles","order":13,"title":"Majolica","tagline":"The number tiles game. Make sets, rebuild the table, empty your rack.","players":"1-2","length":"15-30 min","color":"#2459d8","cover":"cover.jpg","ready":true,"title_ru":"Майолика","tagline_ru":"Игра с числами на плитках. Собирай наборы, перестраивай стол, избавься от всех плиток.","has_ru":true},{"id":"stone-age-tiles","order":14,"title":"Mammoth Valley","tagline":"Lay tiles, grow the land, send your tribe out","title_ru":"Долина мамонтов","tagline_ru":"Выкладывай земли и отправляй своё племя","players":"1-2","length":"30-45 min","length_ru":"30-45 мин","color":"#b5651d","ready":true,"cover":"cover.jpg","has_ru":true},{"id":"stonegate","order":15,"title":"Stonegate","tagline":"Build walled cities and roads, and send out your people","title_ru":"Каменные Врата","tagline_ru":"Строй города и дороги и отправляй своих людей","players":"2-8","length":"30-80 min","length_ru":"30-80 мин","color":"#4f7391","ready":true,"cover":"cover.jpg","has_ru":true}];
 const TEXT = {
   en: {
     padTap: ['Using a controller? Tap here', 'Playing by touch? Just pick a game.'], padPress: ['Now press any button on the controller', 'Nothing happens? Check Bluetooth in Settings.'], padOk: ['Controller connected', 'Move with the stick. Cross opens a game.'],
-    cont: 'Continue', fAll: 'All', fTwo: 'For two', fShort: 'Short', fLong: 'Long',
+    cont: 'Continue', play: 'Play', rows: { two: 'For two', quick: 'Quick games', long: 'Long stories', group: 'For a group' },
     update: 'Update the games', check: 'Phone and controller check',
     installTitle: 'Put the games on this iPhone or iPad',
     install: '<li>Open this page in <b>Safari</b>.</li><li>Tap <b>Share</b> (a square with an arrow).</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Stay online. Open <b>Plane Games</b> from its new icon.</li><li>Wait for the green words <b>Ready for airplane mode</b>.</li>',
@@ -74,7 +83,7 @@ const TEXT = {
     version: v => `Version ${v}. Both phones should match.` },
   ru: {
     padTap: ['Есть геймпад? Нажмите здесь', 'Играете пальцами? Просто выберите игру.'], padPress: ['Теперь нажмите любую кнопку на геймпаде', 'Не реагирует? Проверьте Bluetooth в Настройках.'], padOk: ['Геймпад подключён', 'Двигайте стик. Крестик открывает игру.'],
-    cont: 'Продолжить', fAll: 'Все', fTwo: 'Вдвоём', fShort: 'Короткие', fLong: 'Длинные',
+    cont: 'Продолжить', play: 'Играть', rows: { two: 'Для двоих', quick: 'Быстрые игры', long: 'Длинные истории', group: 'Для компании' },
     update: 'Обновить игры', check: 'Проверка телефона и джойстика',
     installTitle: 'Установите игры на этот iPhone или iPad',
     install: '<li>Откройте эту страницу в <b>Safari</b>.</li><li>Нажмите <b>Поделиться</b> (квадрат со стрелкой).</li><li>Нажмите <b>На экран «Домой»</b>, затем <b>Добавить</b>.</li><li>Не отключайте интернет. Откройте <b>Plane Games</b> с нового значка.</li><li>Дождитесь зелёной надписи <b>Готово к авиарежиму</b>.</li>',
@@ -104,23 +113,13 @@ const length = g => {
 // The last game opened, for the Continue button. It stays after the app is closed.
 const LAST_KEY = 'plane-games-last';
 const lastGame = () => { try { return GAMES.find(g => g.id === localStorage.getItem(LAST_KEY)); } catch (e) { return undefined; } };
-// Filters: "For two" can be combined with "Short" or "Long". They last until the app is closed.
-// Short: a round can be done in about 5 minutes. Long: can fill 15 minutes or more. A game can be both.
-const FILTER_KEY = 'plane-games-filter';
-let filter = new Set(); try { filter = new Set((sessionStorage.getItem(FILTER_KEY) || '').split(',').filter(Boolean)); } catch (e) { /* shows all games */ }
-const isShort = g => !/^\d+ h|^hours/i.test(g.length) && parseInt(g.length, 10) <= 5;
-const isLong = g => /\bh\b|hour/i.test(g.length) || Math.max(...(g.length.match(/\d+/g) || [0]).map(Number)) >= 15 || !isShort(g);
-const shown = () => {
-  const games = GAMES.filter(g => (!filter.has('two') || g.players !== '1') && (!filter.has('short') || isShort(g)) && (!filter.has('long') || isLong(g)));
-  return filter.has('two') ? games.sort((a, b) => (b.players === '2') - (a.players === '2')) : games; // games made only for two come first
-};
-document.querySelectorAll('#filters button').forEach(b => b.addEventListener('click', () => {
-  const f = b.dataset.f;
-  if (f === 'all') filter.clear();
-  else if (!filter.delete(f)) { if (f === 'short') filter.delete('long'); if (f === 'long') filter.delete('short'); filter.add(f); }
-  try { sessionStorage.setItem(FILTER_KEY, [...filter].join()); } catch (e) { /* still filters now */ }
-  draw();
-}));
+// One large game on top, then every other game once, in the row where people would look for it.
+// If the featured game ever leaves the app, the first game takes its place with its own cover.
+const FEATURED = { id: 'first-spark', tall: 'hero.jpg', wide: 'hero-wide.jpg' };
+const most = g => Math.max(...(g.players.match(/\d+/g) || [1]).map(Number));
+const isStory = g => /\bh\b|hour/i.test(g.length);
+const isShort = g => !isStory(g) && parseInt(g.length, 10) <= 5;
+const rowOf = g => most(g) > 2 ? 'group' : isStory(g) ? 'long' : isShort(g) && g.players !== '2' ? 'quick' : 'two';
 function drawContinue(ru) {
   const g = lastGame(), a = document.getElementById('continue'); a.hidden = !g; if (!g) return;
   a.href = `games/${g.id}/`; a.querySelector('b').textContent = ru && ({ ...RU[g.id], ...g }).title_ru || g.title;
@@ -129,22 +128,33 @@ function drawContinue(ru) {
 function draw() {
   t = applyText(TEXT); const ru = getLang() === 'ru';
   drawContinue(ru);
-  document.querySelectorAll('#filters button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === 'all' ? !filter.size : filter.has(b.dataset.f))));
-  list.replaceChildren(...shown().map(game => {
-    const g = { ...RU[game.id], ...game };
-    const a = el('a', 'pass'); a.href = `games/${g.id}/`; a.style.setProperty('--c', g.color);
-    a.addEventListener('click', () => { try { localStorage.setItem(LAST_KEY, g.id); } catch (e) { /* no Continue button */ } });
-    if (g.cover) { const art = el('div', 'art'); art.style.backgroundImage = `url("games/${g.id}/${g.cover}")`; a.append(art); }
-    const box = el('div', 'text'); box.append(el('h2', '', ru && g.title_ru || g.title), el('p', '', ru && g.tagline_ru || g.tagline));
-    if (ru && !g.has_ru) box.append(el('span', 'only', t.only));
-    const stub = el('div', 'stub'); stub.append(el('span', '', t.players[g.players] || g.players + (getLang() === 'ru' ? ' игроков' : ' players')), el('span', '', length(g)));
-    a.append(box, stub); return a;
+  const open = (g, cls) => { const a = el('a', cls); a.href = `games/${g.id}/`; a.style.setProperty('--c', g.color);
+    a.addEventListener('click', () => { try { localStorage.setItem(LAST_KEY, g.id); } catch (e) { /* no Continue button */ } }); return a; };
+  const name = g => ru && g.title_ru || g.title, line = g => ru && g.tagline_ru || g.tagline;
+  const facts = g => `${t.players[g.players] || g.players + (ru ? ' игроков' : ' players')}, ${length(g)}`;
+  const games = GAMES.map(g => ({ ...RU[g.id], ...g })), top = games.find(g => g.id === FEATURED.id) || games[0];
+  if (top) {
+    const a = open(top, 'pass hero'), pic = el('picture'), img = el('img'), box = el('div', 'in'), go = el('div', 'go'); img.alt = '';
+    if (top.id === FEATURED.id) { const w = el('source'); w.media = '(min-width:600px)'; w.srcset = FEATURED.wide; pic.append(w); img.src = FEATURED.tall; } else if (top.cover) img.src = `games/${top.id}/${top.cover}`;
+    pic.append(img); go.append(el('b', '', t.play), el('span', '', facts(top))); box.append(el('h2', '', name(top)), el('p', '', line(top)), go); a.append(pic, box);
+    document.getElementById('feature').replaceChildren(a);
+  }
+  const at = Object.fromEntries([...list.querySelectorAll('.shelf')].map(e => [e.dataset.row, e.scrollLeft]));
+  list.replaceChildren(...['two', 'quick', 'long', 'group'].flatMap(row => {
+    const mine = games.filter(g => g !== top && rowOf(g) === row); if (!mine.length) return [];
+    const shelf = el('div', 'shelf'); shelf.dataset.row = row;
+    shelf.append(...mine.map(g => {
+      const a = open(g, 'pass card'), art = el('span', 'art'); if (g.cover) art.style.backgroundImage = `url("games/${g.id}/${g.cover}")`;
+      a.append(art, el('h3', '', name(g)), el('p', '', line(g)), el('p', 'facts', facts(g))); if (ru && !g.has_ru) a.append(el('span', 'only', t.only)); return a;
+    }));
+    return [el('h2', 'row', t.rows[row]), shelf];
   }));
+  for (const e of list.querySelectorAll('.shelf')) e.scrollLeft = at[e.dataset.row] || 0; // stays where it was after a language change
   document.getElementById('version').textContent = version && t.version(version);
   showStatus(); drawPadHint?.();
 }
 let drawPadHint; langSwitch(draw); draw(); padMenu(); drawPadHint = padHint(TEXT);
-document.getElementById('install').hidden = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+const install = document.getElementById('install'); install.hidden = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
 // Two-phone games need the same version on both phones, so show a short code to compare.
 fetch('build.json').then(r => r.json()).then(b => { version = b.cache.slice(-4).toUpperCase(); draw(); }).catch(() => {});
 addEventListener('pageshow', e => { if (e.persisted) draw(); }); // back from a game without a reload
@@ -163,6 +173,7 @@ offlineStatus((state, have, total, reg) => {
     return;
   }
   last = [state, have, total]; showStatus();
+  if (state === 'ready' && !install.classList.contains('small')) { install.classList.add('small'); install.open = false; } // saved, so the steps fold into a small button
 });
 const look = document.getElementById('look');
 look.onclick = async () => { look.textContent = t.looking; const r = await (offlineStatus.look?.() ?? 'offline'); look.textContent = t[{ new: 'found', same: 'newest', offline: 'noNet' }[r]]; setTimeout(() => { look.textContent = t.look; }, 4000); };

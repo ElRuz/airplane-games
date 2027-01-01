@@ -104,3 +104,28 @@ body{font-variant-numeric:lining-nums}.parch>.go{margin-top:16px}
 #ui>.top{grid-area:1/1/2/3;min-height:50px;padding-top:calc(env(safe-area-inset-top) + 6px);padding-bottom:4px}#ui>h1{grid-area:2/1;font-size:64px;padding-top:0}#ui>.sub{grid-area:3/1;padding:0 14px;font-size:16px;align-self:start}#ui>.now{grid-area:2/2;margin:0 0 6px;padding:7px 12px;font-size:16px;align-self:start}#ui>.fl{grid-area:2/1}
 #ui>.panel,#ui>.page,#ui>.parch{grid-row:3;max-height:100%;margin-top:0;align-self:end;border-radius:20px 0 0 0;padding-top:12px;overflow-y:auto}#ui>.page,#ui>.parch{align-self:stretch}#ui>.tabs,#ui>.foot{grid-row:4}#ui>.veil{grid-area:auto;padding:8px}
 .tabs{padding-bottom:max(6px,env(safe-area-inset-bottom))}.tabs button{min-height:48px;flex-direction:row;gap:8px}.card{max-width:560px;padding:14px 18px;gap:7px}.keys button{height:46px}.keys{margin-top:8px;gap:6px}.code{margin:6px 0}.code i{height:54px;line-height:54px;font-size:32px}#toast{top:calc(env(safe-area-inset-top) + 56px);left:max(16px,env(safe-area-inset-left));right:56%}}
+
+/* ===== carved stone, gold and gems ===== */
+.sun{--gold:linear-gradient(#ffeebc,#eeb851 55%,#b9742a);--face:linear-gradient(#ffeecb,#f7d59a);--btn:linear-gradient(#e2502c,#b32c14 60%,#8c1d0c);--edge:#f6c453}
+.moon{--gold:linear-gradient(#f2fcff,#a9d8e6 55%,#4f8fa8);--face:linear-gradient(#173f5e,#0b2338);--btn:linear-gradient(#b8fff4,#5fd8cb 60%,#2ea59c);--edge:#8fd0e2}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:linear-gradient(var(--shade),#0000 24%),radial-gradient(110% 70% at 50% 42%,#0000 55%,var(--shade));opacity:.85}#stage{z-index:0}
+.panel,.page,.parch{background:var(--face);border-top:0;box-shadow:inset 0 2px 0 var(--edge),inset 0 5px 0 -1px #0003,inset 0 6px 0 -1px #ffffff40,0 -18px 46px var(--shade)}
+.moon .panel,.moon .page,.moon .parch{box-shadow:inset 0 2px 0 var(--edge),inset 0 6px 14px #0004,0 -18px 46px var(--shade)}
+.foot,.tabs{background:var(--p)}
+.ghost{box-shadow:inset 0 0 0 1px #ffffff26,0 3px 10px #0003}.panel .ghost,.card .ghost,.page .ghost{box-shadow:none}
+.go{background:var(--btn);box-shadow:inset 0 1.5px 0 #ffffff66,inset 0 -3px 0 #0003,0 0 0 1.5px var(--edge),0 10px 20px -10px #0009;text-shadow:0 1px 2px #0004;border-radius:14px}.moon .go{text-shadow:none}
+.go.alt{background:linear-gradient(#ffffff30,#ffffff08);box-shadow:inset 0 0 0 1.5px var(--line),inset 0 2px 0 #ffffff40;text-shadow:none}
+.opt,.chips button,.keys button,.code i,.slots i,.signs button{background:linear-gradient(#ffffff5c,#ffffff14);box-shadow:inset 0 0 0 1.5px var(--line),inset 0 2px 0 #ffffff55,0 4px 10px -6px #0008}.moon :is(.opt,.chips button,.keys button,.code i,.slots i,.signs button){background:linear-gradient(#ffffff1c,#ffffff08);box-shadow:inset 0 0 0 1.5px var(--line),inset 0 2px 0 #ffffff1f,0 4px 10px -6px #000c}
+.opt.sel,.chips .sel,.moon .opt.sel,.moon .chips .sel{background:var(--gold);box-shadow:inset 0 0 0 2px var(--ink),inset 0 3px 0 #fff8,0 6px 16px -6px #000a;color:#3d1206}.moon .opt.sel,.moon .chips .sel{color:#062033;box-shadow:inset 0 0 0 2px #fff,0 0 18px #7df0e060}
+.tabs{box-shadow:inset 0 1px 0 var(--edge)}.tabs .sel{background:var(--gold);color:#3d1206;box-shadow:inset 0 2px 0 #fff8,0 4px 12px -5px #0009}.moon .tabs .sel{color:#062033}
+h1{font-size:98px;background:linear-gradient(#fffbe8 18%,#ffd36a 58%,#d98a2c 88%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:none;padding-bottom:4px}
+.now{box-shadow:inset 0 2px 0 #ffffff50,0 8px 22px -8px #000a!important}
+.code i{font-size:40px}.stars i.on{background:linear-gradient(#fff3c0,#f0a92a);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+[data-view=opened] .panel,.panel{animation:rise .4s cubic-bezier(.2,.8,.2,1)}@keyframes rise{from{transform:translateY(24px)}}
+@media(max-width:360px){h1{font-size:78px}}
+@media(orientation:landscape) and (max-height:520px){#ui>h1{font-size:70px}}
+@media (prefers-reduced-motion:reduce){.panel{animation:none!important}}
+h1{filter:drop-shadow(0 1.5px 0 #6b1d08) drop-shadow(0 0 2px #4a1206) drop-shadow(0 8px 14px #2b0903b0)}
+.panel .sub{color:var(--ink);text-shadow:none;font-weight:700;font-size:17px;padding:0 6px 4px;line-height:1.3}
+.sun .stars i.on{background:linear-gradient(#f7b93a,#c9690f);-webkit-background-clip:text;background-clip:text}
+.top .lamp{background:#0000004d;border-radius:12px;padding:7px 8px}

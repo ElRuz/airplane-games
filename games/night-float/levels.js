@@ -5,9 +5,9 @@ let NV=null,nvT=0;
 const NVON=NVREADY.filter(Boolean).length;if(NVON<2)P.level=2;else if(P.lvn!=NVON||!NVREADY[P.level])P.level=null;P.lvn=NVON;
 const nvStop=()=>{clearInterval(nvT);nvT=0};
 const nvBar=(a,n,t)=>`<div class="rank"><b>${t}</b><span>${a} of ${n}</span><i><u style="width:${100*a/n}%"></u></i></div>`;
-const nvTile=(a,t,s,x='')=>btn(a,`<b>${t}</b><small>${s}</small>`,'tile',x);
+const nvTile=(a,t,s,x='')=>btn(a,`${LKI[a]||''}<b>${t}</b><small>${s}</small>`,'tile',x);
 // ---------- level choice and home
-function nvLevels(){show('page');$('#page').innerHTML=`${P.level==null?'<h2 class="big">Who is playing?</h2><p>Pick your level. You can change it at any time, and nothing you have done is lost.</p>':back('Your level')+'<p>Change it at any time. Every level keeps its own progress.</p>'}${NVL.map(([n,d],i)=>!NVREADY[i]?'':btn('nvset',`<b>${n}</b><small>${d}</small>${P.level===i?'<em>Your level now</em>':''}`,'row lvl',`data-l="${i}"`)).join('')}${P.level==null&&location.pathname.includes('/games/')?`<div class="links">${btn('menu','All games','lk','style="color:#1c3a52;text-decoration:underline"')}</div>`:''}`}
+function nvLevels(){show('page');$('#page').innerHTML=`${P.level==null?'<h2 class="big">Who is playing?</h2><p>Pick your level. You can change it at any time, and nothing you have done is lost.</p>':back('Your level')+'<p>Change it at any time. Every level keeps its own progress.</p>'}${NVL.map(([n,d],i)=>!NVREADY[i]?'':btn('nvset',`<b>${n}</b><small>${d}</small>${P.level===i?'<em>Your level now</em>':''}`,'row lvl',`data-l="${i}"`)).join('')}${P.level==null&&location.pathname.includes('/games/')?`<div class="links">${btn('menu','All games','lk','style="text-decoration:underline"')}</div>`:''}`}
 function nvHome(){const d=due().length,L=P.level,done=nvLes(),nx=LESSONS.find(l=>!nvP().l[l.id]),sp=SHIFTS.flatMap(s=>s[1]).find(id=>!P.cases[id]),at=nvP().at&&LESSONS.find(l=>l.id==nvP().at.id);
   const open=S?btn('resume',`Continue: ${esc(S.name)}<small>${S.beds.length>1?S.beds.filter(b=>b.ph!='done').length+' patients still to finish':'Your patient is waiting'}</small>`,'main'):'';
   let card,main,tiles;
@@ -22,6 +22,7 @@ function nvHome(){const d=due().length,L=P.level,done=nvLes(),nx=LESSONS.find(l=
     tiles=nvTile('rounds','Rounds',d?d+' to review now':'Quick questions')+nvTile('lab','Skills lab','ECGs, codes, heart sounds')+nvTile('shifts','Patients',CASES.length+' in '+SHIFTS.length+' shifts')+nvTile('duel','For two','Duel, or save a life together')}
   const lk=(a,t)=>btn(a,t,'lk');
   $('#page').innerHTML=`<header><h1>Night Float</h1>${NVON>1?btn('nvlevels',`Level: ${NVL[L][0]}<i>Change</i>`,'lvchip'):''}</header><div class="push"></div>${card}${main}<div class="tiles">${tiles}</div><div class="links">${L==1?lk('rounds','Rounds')+lk('nvwords','Word book'):''}${L?lk('progress','Skill map'):''}${lk('how','How to play')}${lk('settings','Settings')}${location.pathname.includes('/games/')?lk('menu','All games'):''}</div>`}
+function lkThumbs(){document.querySelectorAll('.lkp').forEach(e=>{const s=LESSONS[+e.dataset.l].s.map(x=>x[0]=='read'&&x[3]).find(x=>x&&!x.startsWith('mon:')),c=s&&nvPic(s,200);if(c){c.style.cssText='';e.append(c)}else e.innerHTML=LKI.nvquick})}
 // ---------- pictures
 const NVO={heart:[163,138],'right lung':[98,128],'left lung':[206,122],liver:[98,200],gallbladder:[122,232],stomach:[190,206],pancreas:[165,236],appendix:[108,318],bladder:[150,356],bowel:[166,292]};
 function nvBody(w,hi){const k=w/300,h=390*k,[c,g]=cv(w,h);g.fillStyle='#dbe8ea';g.fillRect(0,0,w,h);g.scale(k,k);const S='#e8bd9d',sh='#c9977a';
@@ -56,7 +57,7 @@ function nvPic(p,w){const[k,a]=p.split(':');if(k=='org')return nvBody(w,a);if(k=
 const NVM=[['Heart rate','/min'],['Blood pressure','mmHg'],['','' ],['Breaths','/min'],['Oxygen','%'],['Temperature','°C']];
 const nvMon=(v,tap,hit)=>`<div class="nvm">${[0,1,4,3,5].map(i=>{const t=i==1?v[1]+'/'+v[2]:i==5?v[5].toFixed(1):v[i],h=`<small>${NVM[i][0]}</small><b>${t}</b><small>${NVM[i][1]}</small>`;return tap?btn('nvnum',h,hit==i?'hit':(NV.tried.includes(i)?'no':''),`data-n="${i}"`):`<div>${h}</div>`}).join('')}</div>`;
 // ---------- lesson runner
-function nvList(){show('page');$('#page').innerHTML=back('Lessons')+'<p>Start at the top. Each one ends with a patient who needs you.</p>'+LESSONS.map((l,i)=>btn('nvles',`<b>${i+1}. ${esc(l.n)}</b><small>${esc(l.c)}</small>${nvP().l[l.id]?'<em>Done</em>':''}`,'row',`data-id="${l.id}"`)).join('')}
+function nvList(){show('page');$('#page').innerHTML=back('Lessons')+'<p>Start at the top. Each one ends with a patient who needs you.</p>'+LESSONS.map((l,i)=>btn('nvles',`<b>${i+1}. ${esc(l.n)}</b><small>${esc(l.c)}</small>${nvP().l[l.id]?'<em>Done</em>':''}<i class="lkp" data-l="${i}"></i>`,'row les',`data-id="${l.id}"`)).join('');lkThumbs()}
 function nvStart(id){const a=nvP().at;NV={id,l:LESSONS.find(l=>l.id==id),i:a&&a.id==id?a.i:0,tried:[],perm:null,ok:0,note:''};nvDraw()}
 const nvTot=l=>l.s.length+l.p.st.length;
 function nvDraw(){nvStop();show('page');const l=NV.l,n=l.s.length,i=NV.i;if(i>=nvTot(l))return nvEnd();

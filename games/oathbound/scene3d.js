@@ -115,7 +115,7 @@ function step(dt,t){const k=1-Math.pow(.0009,dt);yaw+=(ty-yaw)*k;pitch+=(tp-pitc
  if(water){const p=water.geometry.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,Math.sin(p.getX(i)*.8+t*1.1)*.13+Math.sin(p.getY(i)*1.1-t*.8)*.11);p.needsUpdate=true}
  R.render(scene,cam)}
 function size(){const w=cv.clientWidth||440,h=cv.clientHeight||956;R.setPixelRatio(Math.min(2,window.devicePixelRatio||1)*q);R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?68:52;cam.updateProjectionMatrix()}
-function init(canvas){cv=canvas;try{R=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'})}catch(e){return false}R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.25;cam=new T.PerspectiveCamera(68,.46,.1,90);
+function init(canvas){cv=canvas;try{R=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'})}catch(e){return false}R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.42;cam=new T.PerspectiveCamera(68,.46,.1,90);
  let d=null;cv.addEventListener('pointerdown',e=>{d={x:e.clientX,y:e.clientY,m:0,id:e.pointerId};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
  cv.addEventListener('pointermove',e=>{if(!d||d.id!==e.pointerId||focus)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;d.x=e.clientX;d.y=e.clientY;d.m+=Math.abs(dx)+Math.abs(dy);const L=lim*D;ty=Math.max(-L,Math.min(L,ty+dx*.0052));tp=Math.max(-.5,Math.min(.45,tp+dy*.0036));if(on.look)on.look()});
  const up=e=>{if(!d)return;if(d.m<9&&!focus)tap(e.clientX,e.clientY);d=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',()=>d=null);

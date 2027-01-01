@@ -35,3 +35,33 @@ svg.i{fill:currentColor;width:26px;height:26px;vertical-align:middle}h1,h2,h3{fo
 .sheet{width:calc(50vw + env(safe-area-inset-right));max-width:none;padding-right:max(14px,env(safe-area-inset-right));padding-top:10px;padding-bottom:max(10px,env(safe-area-inset-bottom))}.board{max-width:min(100%,calc(100dvh - var(--st) - var(--sb) - 172px))}.sheet .hd h2{font-size:20px}.how{font-size:15.5px;margin:3px 2px 6px}.sheet .row{margin-top:7px}.sheet .row button{min-height:44px}
 .full:has(>div>svg.board){display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) calc(100dvh - var(--st) - var(--sb) - 24px);gap:4px 16px}.full>div:has(>svg.board){grid-area:1/2/4/3}.full>div:has(>svg.board)>.board{max-width:min(100%,calc(100dvh - var(--st) - var(--sb) - 24px))}.full:has(>div>svg.board)>.how{font-size:17px;overflow-y:auto;touch-action:pan-y}.full:has(>div>svg.board)>.row{flex-wrap:wrap}.full p.how+.seg,.full .seg{flex:none}.full>div:not(.hd) svg.i[style*=width],.full>svg.i{max-width:72px;max-height:72px;margin-top:0!important;margin-bottom:6px!important}
 .pin{left:env(safe-area-inset-left);width:calc(50vw - env(safe-area-inset-left))}.card{padding:10px max(20px,env(safe-area-inset-right)) 10px max(20px,env(safe-area-inset-left))}.card figure{max-height:100%;overflow-y:auto;touch-action:pan-y}.card figure svg.c{max-height:56dvh}}
+
+/* ===== brass, wood and glass ===== */
+:root{--bg:#10231e;--brass:linear-gradient(170deg,#fbe5ac,#dda94c 38%,#b27a2d 72%,#e6b860);--lac:linear-gradient(#24463c,#152e27)}
+#gl{background:#050b0a}#marks{background:radial-gradient(120% 90% at 50% 46%,#0000 52%,#020605a8 100%)}
+button{border:1.5px solid #dba545b0;background:var(--lac);box-shadow:inset 0 1px 0 #ffffff2e,inset 0 -2px 6px #0005,0 6px 14px -6px #000c;text-shadow:0 1px 1px #0008}button:active{background:linear-gradient(#1a372f,#21463b)}
+button.go,button.on,.seg button.on{background:var(--brass);color:#2b1806;border-color:#ffe9b8;box-shadow:inset 0 1px 0 #fff9,inset 0 -2px 5px #7a4a1266,0 10px 22px -10px #000d;text-shadow:0 1px 0 #ffeec0a0}button.go:active{background:linear-gradient(#c98f3a,#e6b860)}
+button.ic{background:radial-gradient(circle at 38% 28%,#35594e,#0f221d 72%);border:2px solid #dba545;box-shadow:inset 0 2px 3px #ffffff30,0 5px 14px #0009}
+.seg{border-width:1.5px;background:#081813b0;box-shadow:inset 0 2px 6px #0008}.seg button{box-shadow:none}
+.pips i{width:12px;height:12px;border-width:1.5px;background:#081813;box-shadow:inset 0 1px 2px #000}.pips i.d{background:radial-gradient(circle at 35% 30%,#fff3c9,#dba545 60%,#8f6524);box-shadow:0 0 10px #ffc24aa0}
+.bar h2,.full .hd h2,.sheet .hd h2{color:#f9e6b8;text-shadow:0 2px 6px #000a}
+.mk b{border:2.5px solid #f0c678;background:radial-gradient(circle at 40% 30%,#3a5c50,#081813 75%);box-shadow:0 2px 8px #000a,0 0 14px #ffc24a50}
+.sheet{background:linear-gradient(#1b3830,#0d1d18);border-top:0;box-shadow:0 -3px 0 #dba545,0 -4px 0 #7a4a18,0 -26px 60px #000c}
+.sheet::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:repeating-linear-gradient(92deg,#ffffff05 0 2px,#0000 2px 7px)}
+.board{background:radial-gradient(circle at 50% 35%,#24493e,#122b24 78%);border-radius:14px;margin:20px auto 18px;width:calc(100% - 26px);box-shadow:0 0 0 2px #1c0f06,0 0 0 4px #f6dc9c,0 0 0 6px #b57f33,0 0 0 12px #5d351b,0 0 0 13px #8a5630,0 18px 34px 4px #000b}.board.won{box-shadow:0 0 0 2px #1c0f06,0 0 0 6px #ffe9ae,0 0 0 12px #8a5630,0 0 90px #ffc24a}
+.say,.pg,.card figure:not([style]),.pin figure{background:linear-gradient(170deg,#fdf4dc,#ecdbb4);box-shadow:0 0 0 1px #b99a62,0 20px 50px #000b}
+.card{background:#050d0ac0}.card figure{border:0}.card figure svg.c,.pin figure svg.c{box-shadow:inset 0 0 0 1px #0002,0 1px 0 #fff8}
+.coach{background:#0c1a16f2;border-width:1.5px;box-shadow:0 14px 34px #000a}
+.full:not(.home){background:radial-gradient(130% 60% at 50% 0,#28503f 0,#152f27 48%,#0b1a16 100%)}
+.tile{border-radius:18px}.tile svg.b{box-shadow:0 0 0 1.5px #dba54580}
+.half{background:radial-gradient(circle at 50% 40%,#1d5570,#0b2430)}.half.b{background:radial-gradient(circle at 50% 40%,#7a4453,#2f1820)}.half .board{margin:8px auto}
+/* opening screen */
+.home{background:linear-gradient(#081226,#142b47 40%,#081014);padding-bottom:calc(var(--sb) + 12px)}.home>*{position:relative;z-index:2}.home svg.hotel{z-index:1;overflow:visible;margin:2px 0 10px}
+.home h1{font-size:41px;margin:4px 0 0;background:linear-gradient(#fff6d8 8%,#efc56f 55%,#b97f2f);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:none;padding-bottom:3px}.home .sub{color:#d3dfe0;text-shadow:0 1px 4px #000}
+.home .go{min-height:62px;font-size:21px;border-radius:18px;margin-bottom:10px}.home .g2 button{min-height:50px;font-size:14.5px;border-radius:14px;background:linear-gradient(#1d3830e8,#0e211ce8)}
+@media (orientation:landscape){.sheet{border-left:0;box-shadow:-3px 0 0 #dba545,-26px 0 60px #000c}}
+@media(orientation:landscape) and (max-height:520px){.home{display:grid;grid-template:auto auto 1fr auto auto/1fr 1fr;column-gap:26px;align-items:start;padding-left:max(18px,env(safe-area-inset-left));padding-right:max(18px,env(safe-area-inset-right))}.home svg.hotel{grid-area:1/1/6/2;height:calc(100dvh - 26px);margin:0}.home .tb{grid-area:1/2}.home h1{grid-area:2/2;font-size:38px}.home .sub{grid-area:3/2}.home .go{grid-area:4/2;min-height:56px}.home .g2{grid-area:5/2}.board{margin:10px auto 14px}}
+@media(orientation:landscape) and (min-height:521px){.home{display:grid;grid-template:auto 1fr auto auto auto auto 1fr/1.1fr 1fr;column-gap:40px;padding-left:40px;padding-right:40px}.home svg.hotel{grid-area:1/1/8/2;height:calc(100dvh - 40px);margin:0}.home .tb{grid-area:1/2}.home h1{grid-area:3/2;font-size:62px}.home .sub{grid-area:4/2;font-size:19px;margin:10px 0 30px}.home .go{grid-area:5/2}.home .g2{grid-area:6/2}}
+@media (min-width:700px) and (orientation:portrait){.home h1{font-size:60px}.home .go,.home .g2{max-width:620px;margin-left:auto;margin-right:auto;width:100%}}
+@media (min-width:700px) and (min-height:700px){.full .board{max-width:min(600px,calc(100dvh - 300px))}}
+.stars svg{fill:currentColor}.stars svg.d{color:#ffcf5a}.stars svg{color:#00000055}
