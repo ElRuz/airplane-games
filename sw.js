@@ -1,5 +1,5 @@
 // CACHE and FILES are filled in by build.mjs. FILES maps each path to a hash of its contents.
-const CACHE = 'plane-games-vfd0e21718c';
+const CACHE = 'plane-games-vc66b4f554b';
 const FILES = {
  "check/": "44bbae0c8752620d",
  "common.js": "418c2768fd82835d",
@@ -571,15 +571,15 @@ const FILES = {
  "games/twinlock/stage.js": "1dadf3710f42490f",
  "games/twinlock/story.js": "69eded15b9bdcf7b",
  "games/twinlock/style.css": "e2cf685fdaecb51c",
- "hero-wide.jpg": "14979665a5bac347",
- "hero.jpg": "747b92ee89d5ec86",
+ "hero-wide.jpg": "b3e006a0e5fda094",
+ "hero.jpg": "2bb9ded200c1ed9f",
  "icon.png": "ed3491eb9d0fac0a",
  "./": "0c690a8a59a7841a",
  "manifest.webmanifest": "980ade8d6c0e943b",
  "me/": "eec93b5eebcf89d9",
  "offline.js": "567890975fa553f1",
  "track.js": "d4a684f2e8d50cc1",
- "build.json": "plane-games-vfd0e21718c"
+ "build.json": "plane-games-vc66b4f554b"
 };
 const sha = async b => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 16);
 const url = f => new URL(f, self.registration.scope).href;
