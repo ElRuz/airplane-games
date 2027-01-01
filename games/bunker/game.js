@@ -76,8 +76,8 @@
 
   /* ---------- screens ---------- */
   const V = {
-    home() { scene = { k: 'home', h: .46 }; const sv = load(KEY, {});
-      return ['home', '', `<h1>${L.title}</h1><p>${L.intro}</p>${sv.M ? `<div class="row push">${btn('resume', L.cont, 'go')}</div>` : ''}<div class="row ${sv.M ? '' : 'push'}">${btn('new2', L.two, '')}${btn('new1', L.one, 'alt')}</div><div class="row">${btn('join', L.join, 'pale thin')}${btn('help', L.how, 'pale thin')}</div>${stats.wall.length ? `<div class="row">${btn('wall', L.wall, 'dark thin')}</div>` : ''}<p class="small dim mid">${stats.played ? L.homeStats(stats) : L.homeNew}</p>`, '']; },
+    home() { scene = { k: 'home', h: 1 }; const sv = load(KEY, {}).M;
+      return ['home front', '', `<h1>${L.title}</h1>${stats.played || sv ? '' : `<p class="lead">${L.intro}</p>`}<div class="start"><div class="row">${sv ? btn('resume', L.cont, 'go') : btn('new2', L.two, 'main')}</div>${sv ? `<div class="row tidy">${btn('new2', L.two, 'pale thin')}${btn('new1', L.one, 'pale thin')}</div>` : ''}<div class="row tidy">${sv ? '' : btn('new1', L.one, 'pale thin')}${btn('join', L.join, 'pale thin')}${btn('help', L.how, 'pale thin')}</div>${stats.wall.length ? `<div class="row tidy">${btn('wall', L.wall, 'dark thin')}</div>` : ''}<p class="small mid">${stats.played ? L.homeStats(stats) : L.homeNew}</p></div>`, '']; },
     setup() { scene = null; const open = stats.all ? 6 : Math.min(6, 2 + stats.played);
       return ['home', '', `<h2 ${topPad}>${L.setupT}</h2><div class="dis">${W.DISASTERS.map((d, i) => `<button class="${ui.d === i ? 'on' : ''} ${i >= open ? 'lock' : ''}" data-a="dis" data-v="${i}"><canvas data-land="${i}" width="400" height="140"></canvas><b>${i < open ? d.name : L.opens(i - 1)}</b></button>`).join('')}</div><p class="plate"><b>${W.DISASTERS[ui.d].line}</b><br><span class="dim">${W.DISASTERS[ui.d].twist}</span></p><div class="seg"><button class="${ui.size ? '' : 'on'}" data-a="size" data-v="0">${L.full}</button><button class="${ui.size ? 'on' : ''}" data-a="size" data-v="1">${L.short}</button></div><div class="seg"><button class="${ui.ev ? '' : 'on'}" data-a="evs" data-v="0">${L.learn}</button><button class="${ui.ev ? 'on' : ''}" data-a="evs" data-v="1">${L.know}</button></div>`, btn('home', L.back, 'pale') + btn('begin', L.start)]; },
     code() { scene = { k: 'shut', h: .2 }; return ['home', '', `<h2>${L.codeT}</h2><div class="digits l">${[...M.code].map(c => `<span>${c}</span>`).join('')}</div><p>${L.codeP}</p>${signs(E.signs(M.code, 'match', E.VERSION))}<div class="plate"><h3>${L.firstGuard}</h3><p>${L.firstGuardP}</p></div><p class="dim small">${L.codeN}</p>`, btn('home', L.back, 'pale') + btn('ready', L.match)]; },
@@ -212,19 +212,19 @@
   function padOff() { if (!padOn) return; padOn = false; document.querySelectorAll('.focus').forEach(x => x.classList.remove('focus')); document.querySelectorAll('kbd').forEach(x => x.remove()); }
 
   let cw = 0, ch = 0; const g = stage.getContext('2d');
-  function size() { stage.hidden = !scene; if (!scene) return; const side = innerWidth > innerHeight && innerHeight <= 520, w = side ? stage.clientWidth : app.clientWidth, d = Math.min(2, devicePixelRatio || 1); let h = side ? innerHeight : Math.round(innerHeight * scene.h);
+  function size() { stage.hidden = !scene; if (!scene) return; const side = innerWidth > innerHeight && (innerHeight <= 520 || innerWidth >= 700), home = scene.k === 'home', w = home ? innerWidth : side ? stage.clientWidth : app.clientWidth, d = Math.min(2, devicePixelRatio || 1); let h = side || home ? innerHeight : Math.round(innerHeight * scene.h);
     // Short screens give their spare room to the picture.
-    stage.style.height = h + 'px'; const last = main.lastElementChild; if (last && !side) { const spare = main.getBoundingClientRect().bottom - last.getBoundingClientRect().bottom - 24; if (spare > 20) h = Math.round(Math.min(innerHeight * .6, h + spare)); }
+    stage.style.height = h + 'px'; const last = main.lastElementChild; if (last && !side && !home) { const spare = main.getBoundingClientRect().bottom - last.getBoundingClientRect().bottom - 24; if (spare > 20) h = Math.round(Math.min(innerHeight * .6, h + spare)); }
     if (w === cw && h === ch) { stage.style.height = h + 'px'; return; } cw = w; ch = h; stage.width = w * d; stage.height = h * d; stage.style.height = h + 'px'; g.setTransform(d, 0, 0, d, 0, 0); }
   addEventListener('resize', () => { size(); draw(performance.now(), true); });
   let lastT = 0;
   function draw(now, force) {
     if (!scene || (!force && now - lastT < 32)) return; lastT = now; const t = now / 1000, a = (now - sceneAt) / 1000, d = scene.d != null ? scene.d : M ? M.disaster : ui.d || 0, o = { t }; g.save(); g.beginPath(); g.rect(0, 0, cw, ch); g.clip();
-    if (scene.k === 'home') A.hatch(g, cw, ch, Math.floor(t / 9) % 6, t, { id: [2, 9, 16, 6, 11, 20][Math.floor(t / 9) % 6], arrive: Math.min(1, (t % 9) / .8) });
+    if (scene.k === 'home') A.post(g, cw, ch, Math.floor(t / 9) % 6, t, { id: [2, 9, 16, 6, 11, 20][Math.floor(t / 9) % 6], arrive: Math.min(1, Math.max(0, t % 9 - .3) / .8), shut: Math.max(0, 1 - (t % 9) / .45, (t % 9 - 8.55) / .45) });
     else if (scene.k === 'shut') A.hatch(g, cw, ch, d, t, { shut: 1 });
     else if (scene.k === 'hatch') { const c = !scene.plain && G.cur && G.cur.check, lie = c && G.cur.claim[c] !== S.strangers[G.cur.id][c]; A.hatch(g, cw, ch, d, t, { id: scene.id, arrive: scene.plain && ui.show ? 1 : Math.min(1, a / .8), shut: scene.plain && ui.show ? 0 : Math.max(0, 1 - a / .45), lamp: c ? (lie ? '#ff5a3c' : '#8fe39a') : null }); }
     else if (scene.k === 'closing') A.hatch(g, cw, ch, d, t, { id: scene.id, leave: Math.min(1, Math.max(0, a - .25) / .9), shut: Math.min(1, Math.max(0, a - .9) / .4) });
-    else if (scene.k === 'bunker') A.bunker(g, cw, ch, d, t, { people: inside().map(e => faceId(e.id)), beds: S.rules.beds, dim: scene.dim, red: scene.red });
+    else if (scene.k === 'bunker') A.bunker(g, cw, ch, d, t, { people: inside().map(e => faceId(e.id)), beds: S.rules.beds, dim: scene.dim, red: scene.red, a, fresh: G.phase === 'kdone' ? inside().length - 1 : -1 });
     else if (scene.k === 'queue') A.queue(g, cw, ch, d, t, scene.ids, scene.sel);
     else if (scene.k === 'group') A.group(g, cw, ch, t, scene.ids);
     else if (scene.k === 'land') { g.drawImage(A.backdrop(cw * 2, ch * 2, d, 5), 0, 0, cw, ch); A.weather(g, cw, ch, d, t, 50); }
