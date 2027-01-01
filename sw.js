@@ -1,5 +1,5 @@
 // CACHE and FILES are filled in by build.mjs. FILES maps each path to a hash of its contents.
-const CACHE = 'plane-games-v6179ee15a3';
+const CACHE = 'plane-games-v0da1c36cb9';
 const FILES = {
  "check/": "44bbae0c8752620d",
  "common.js": "418c2768fd82835d",
@@ -331,6 +331,21 @@ const FILES = {
  "games/night-float/pad.js": "346854aa803da794",
  "games/night-float/sound.js": "8837eeea644cfae9",
  "games/night-float/style.css": "d1d52bbf7cf84918",
+ "games/not-a-parrot/art.js": "c2bff766324d9566",
+ "games/not-a-parrot/cover.jpg": "ab258548ed7de2f7",
+ "games/not-a-parrot/engine.js": "90366034a732fef9",
+ "games/not-a-parrot/fonts/OFL.txt": "0677891e6a143f29",
+ "games/not-a-parrot/fonts/text500-cyrillic.woff2": "aa77d845af14338d",
+ "games/not-a-parrot/fonts/text500-latin.woff2": "b63974b62dda51c2",
+ "games/not-a-parrot/fonts/text800-cyrillic.woff2": "0c5230e408a9af43",
+ "games/not-a-parrot/fonts/text800-latin.woff2": "e83d62c20d4d86da",
+ "games/not-a-parrot/fonts/text900-cyrillic.woff2": "87ea5880936b0850",
+ "games/not-a-parrot/fonts/text900-latin.woff2": "681996c7d724dda3",
+ "games/not-a-parrot/game.json": "ae2e07a68fecc1b3",
+ "games/not-a-parrot/": "8647bcf4513ee67c",
+ "games/not-a-parrot/style.css": "40c02f83c9452f64",
+ "games/not-a-parrot/ui.js": "b94fddc15a50ea92",
+ "games/not-a-parrot/words.js": "003217eef4da6e3b",
  "games/number-tiles/ai.js": "d9a2e054b98b3566",
  "games/number-tiles/cover.jpg": "52ac81dc8b67f4f6",
  "games/number-tiles/fonts/LICENSE.txt": "472cbe7c25441df6",
@@ -574,12 +589,12 @@ const FILES = {
  "hero-wide.jpg": "14979665a5bac347",
  "hero.jpg": "747b92ee89d5ec86",
  "icon.png": "ed3491eb9d0fac0a",
- "./": "fa2002b1f939b413",
+ "./": "ea7ff6eecd1172ed",
  "manifest.webmanifest": "980ade8d6c0e943b",
- "me/": "209b2460fa9e99c6",
+ "me/": "38ea011ccf07f6fd",
  "offline.js": "567890975fa553f1",
  "track.js": "8b64126fa1d4c842",
- "build.json": "plane-games-v6179ee15a3"
+ "build.json": "plane-games-v0da1c36cb9"
 };
 const sha = async b => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 16);
 const url = f => new URL(f, self.registration.scope).href;
