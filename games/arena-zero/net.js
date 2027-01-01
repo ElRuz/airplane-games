@@ -3,7 +3,7 @@
    Nothing here touches the internet until the player opens "Play online". */
 (function () {
 'use strict';
-const PRE = 'plane-games-arena-zero-1-', MAX = 6, CUT = 12000, QUIET = 6000, rid = () => Math.random().toString(36).slice(2, 12);
+const PRE = 'plane-games-arena-zero-1-', MAX = 10, CUT = 12000, QUIET = 6000, rid = () => Math.random().toString(36).slice(2, 12);
 /* links: who is on the line now. The host knows a guest by its token, so the same phone gets its place back. A guest has one line, called host */
 let peer = null, role = null, code = '', token = '', tick = 0, tryT = 0, again = 0, gen = 0, loading = null; const links = new Map();
 /* the page can be closed and opened again in the middle of a match: the same phone then gets its player back */

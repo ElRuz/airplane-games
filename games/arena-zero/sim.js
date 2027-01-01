@@ -66,13 +66,16 @@ const DIFF = {
 };
 const NAMES = ['Koa', 'Juno', 'Brandt', 'Ilse', 'Moss', 'Tariq', 'Pike', 'Vesna', 'Orr', 'Dax', 'Rook', 'Senna', 'Holt', 'Mika', 'Quill', 'Bram', 'Lark', 'Sol', 'Nadia', 'Finch', 'Omar', 'Yara', 'Cade', 'Wren'];
 const MODES = {
-  tdm:    { name: 'Team Deathmatch', desc: 'Five against five. First team to 50 kills.', limit: 50, time: 420, teams: 2 },
+  tdm:    { name: 'Team Deathmatch', desc: 'Two teams. First team to 50 kills.', limit: 50, time: 420, teams: 2 },
   hold:   { name: 'Hold the Line', desc: 'Capture three flags. First team to 150 points.', limit: 150, time: 480, teams: 2 },
   ffa:    { name: 'Free for All', desc: 'Everyone for themselves. First to 20 kills.', limit: 20, time: 420, teams: 0 },
   ladder: { name: 'Gun Ladder', desc: 'Two kills give you the next gun. Finish with the blade.', limit: 9, time: 480, teams: 0 },
   night:  { name: 'Nightfall', desc: 'Husks come in waves. Earn points, buy upgrades, hold out.', limit: 0, time: 0, teams: 2 },
   duel:   { name: 'Duel', desc: 'Players only, no bots. First to 10 kills.', limit: 10, time: 420, teams: 2 },
 };
+
+/* a mode with a higher score to reach */
+const big = (M, n) => Object.assign({}, M, { limit: n, desc: M.desc.replace(M.limit, n) });
 
 class World {
   constructor(map) { this.map = map; this.w = map.w; this.d = map.d; this.boxes = map.boxes; this.nav(); if (this.perkSpots) this.perkSpots(); }
@@ -135,8 +138,9 @@ class Game {
     this.world = o.world || new World(o.map); this.map = this.world.map; this.mode = o.mode; this.M = MODES[o.mode]; this.diffId = o.diff || 'recruit'; this.D = DIFF[this.diffId]; this.t = 0; this.clock = this.M.time; this.actors = []; this.nades = []; this.ev = []; this.score = [0, 0]; this.over = false; this.shells = []; this.drops = []; this.sweep = [0, 0]; this.sweepBy = {}; this.wait = o.mode === 'night' ? 1 : 3; this.zones = []; this.names = NAMES.slice().sort(() => Math.random() - .5); this.botN = Math.random() * BOTGUN.length | 0;
     const night = o.mode === 'night', ffa = !this.M.teams; this.night = night; this.ffa = ffa; const rivals = o.mode === 'duel' || (o.pair === 'rivals' && (o.mode === 'tdm' || o.mode === 'hold' || o.mode === 'royale')), side = o.mode === 'royale' && !rivals; /* in Nightfall and operations two players are always on one side */
     this.players = o.players.map((p, i) => this.add(Object.assign({ human: true, slot: i, name: o.players.length > 1 ? ['Blue', 'Red'][i] || 'Player ' + (i + 1) : 'You', team: side ? 0 : ffa ? i : rivals ? i % 2 : 0 }, p)));
-    const n = o.bots === undefined ? (o.mode === 'duel' || o.mode === 'raid' || night ? 0 : ffa ? 7 - this.players.length + (o.mode === 'ladder' ? 0 : 1) : 10 - this.players.length) : o.bots;
+    const n = o.bots === undefined ? (o.mode === 'duel' || o.mode === 'raid' || night ? 0 : ffa ? 7 - this.players.length + (o.mode === 'ladder' ? 0 : 1) : /* everybody on one side: the other side gets just as many */ !rivals && this.players.length > 5 ? this.players.length : 10 - this.players.length) : o.bots;
     for (let i = 0; i < n; i++) { let team; if (ffa) team = this.players.length + i; else { const c = [0, 1].map(t => this.actors.filter(a => a.team === t).length); team = c[0] <= c[1] ? 0 : 1; } this.add({ team, name: this.names[i % NAMES.length], guns: [BOTGUN[(i + this.botN) % BOTGUN.length], SECOND[i % 2]], perk: null, ai: { D: this.D } }); }
+    /* bigger teams play to a higher score: ten against ten to 100 */ if (o.mode === 'tdm' && this.actors.length > 12) this.M = big(this.M, (this.actors.length >> 1) * 10);
     if (o.mode === 'hold') this.flags = this.map.flags.map((f, i) => ({ x: f[0], z: f[1], y: this.world.nodes[this.world.near(f[0], 0, f[1])].y, own: -1, cap: 0, id: 'ABC'[i] }));
     if (o.mode === 'ladder') for (const a of this.actors) this.rung(a, 0);
     if (this.map.doors) this.world.lock(night ? this.map.doors : []); if (night) this.nightInit(); if (o.mode === 'raid') this.raidInit();
@@ -157,7 +161,7 @@ class Game {
   place(a, first) {
     const W = this.world, foes = this.actors.filter(b => b.alive && b !== a && this.foe(a, b) && b.age > 0), mates = this.actors.filter(b => b.alive && b !== a && !this.foe(a, b) && b.age > 1); let best = null, bs = -1e9;
     const S = first && this.M.teams && !this.night ? (a.team ? this.map.spawnsB : this.map.spawnsA) : null;
-    for (let k = 0; k < 40; k++) { let x, y, z; if (S) { const s = S[Math.random() * S.length | 0]; x = s[0] + rnd(-1.4, 1.4); z = s[1] + rnd(-1.4, 1.4); y = 0; if (!W.free(x, .02, z, RAD, 1.8)) continue; } else { const q = Math.random() * W.nodes.length | 0, n = W.nodes[q]; if (!W.reach[q] || n.y > 1.5) continue; x = n.x; y = n.y; z = n.z; if (!W.free(x, y + .02, z, RAD, 1.8)) continue; }
+    for (let k = 0; k < 40; k++) { let x, y, z; if (S) { const s = S[Math.random() * S.length | 0]; /* a big team needs a little more room */ const q = 1.4 + .25 * Math.max(0, mates.length - 4); x = s[0] + rnd(-q, q); z = s[1] + rnd(-q, q); y = 0; if (!W.free(x, .02, z, RAD, 1.8)) continue; } else { const q = Math.random() * W.nodes.length | 0, n = W.nodes[q]; if (!W.reach[q] || n.y > 1.5) continue; x = n.x; y = n.y; z = n.z; if (!W.free(x, y + .02, z, RAD, 1.8)) continue; }
       let s = Math.random() * 3; for (const f of foes) { const d = hyp(f.x - x, f.z - z); s -= d < 14 ? (14 - d) * 3 : 0; if (d < 45 && W.clear(x, y + 1.5, z, f.x, f.y + 1.5, f.z)) s -= 22; } if (mates.length && !S) { let m = 1e9; for (const b of mates) m = Math.min(m, hyp(b.x - x, b.z - z)); s -= Math.max(0, m - 8) * .5; } for (const b of this.actors) if (b.alive && b !== a && hyp(b.x - x, b.z - z) < 1.1) s -= 50; if (s > bs) { bs = s; best = [x, y, z]; } }
     const p = best || [this.map.spawnsA[0][0], 0, this.map.spawnsA[0][1]]; Object.assign(a, { x: p[0], y: p[1], z: p[2], vx: 0, vy: 0, vz: 0, h: 1.8, hp: a.maxHp || 100, alive: true, safe: first ? 0 : 1.2, rp: 0, ry: 0, pitch: 0, ads: 0, hurtT: 9, stun: 0, frag: 1, tac: 1, armed: false, cook: 0, prone: false, blind: 0, streak: 0, slideT: 0, meleeT: 0, mantle: null, hits: {}, age: 0, crouch: false, armor: a.perk === 'plate' ? 25 : a.nightArmor || 0, burst: 0, multi: 0 });
     let far = [0, 0], fd = -1; for (let k = 0; k < 16; k++) { const g = k * TAU / 16, d = Math.min(...[-.2, 0, .2].map(q => { const h = W.cast(a.x, a.y + 1.3, a.z, -Math.sin(g + q), 0, -Math.cos(g + q), 24); return h ? h.t : 24; })); const toMid = -(a.x * -Math.sin(g) + a.z * -Math.cos(g)) * .25; if (d + toMid > fd) { fd = d + toMid; far = g; } } a.yaw = far; if (!this.night) { a.gi = 0; a.boost = 0; a.pick0 = null; if (this.mode !== 'ladder' && a.base0) { a.guns = a.base0.slice(); a.mods = a.base; } this.fill(a); } if (a.ai) Object.assign(a.ai, { tgt: null, see: 0, goal: -1 }); a.ep = (a.ep || 0) + 1; this.emit('spawn', { a });
@@ -329,6 +333,6 @@ class Game {
     if (this.flags) { for (const f of this.flags) { const n = [0, 0]; for (const a of this.actors) if (a.alive && hyp(a.x - f.x, a.z - f.z) < 3 && Math.abs(a.y - f.y) < 2.2) n[a.team]++; const d = Math.sign(n[0] - n[1]); f.busy = n[0] && n[1]; if (d && !f.busy) { const side = d > 0 ? 0 : 1; if (f.own !== side) { f.cap += d * dt / 4.5; if ((side === 0 && f.cap >= 1) || (side === 1 && f.cap <= -1)) { f.own = side; f.cap = side ? -1 : 1; for (const a of this.actors) if (a.alive && a.team === side && hyp(a.x - f.x, a.z - f.z) < 3) this.earn(a, 100); this.emit('flag', { f, side }); } else if (f.own >= 0 && Math.sign(f.cap) !== (f.own ? -1 : 1)) f.own = -1; } else f.cap = clamp(f.cap + d * dt / 4.5, -1, 1); } } this.ft = (this.ft || 0) + dt; if (this.ft > 1.6) { this.ft = 0; for (const f of this.flags) if (f.own >= 0) this.score[f.own]++; if (this.score[0] >= this.M.limit || this.score[1] >= this.M.limit) this.finish(this.score[0] === this.score[1] ? -1 : this.score[0] > this.score[1] ? 0 : 1); } }
   }
 }
-root.SIM = { SCOPED, World, Game, GUNS, ATT, build, CRATES, PRIMARY, SECOND, LADDER, PERKS, STREAKS, DIFF, MODES, clamp, wrap, R, TAU };
+root.SIM = { SCOPED, World, Game, big, GUNS, ATT, build, CRATES, PRIMARY, SECOND, LADDER, PERKS, STREAKS, DIFF, MODES, clamp, wrap, R, TAU };
 if (typeof module !== 'undefined') { module.exports = root.SIM; require('./modes.js'); require('./royale.js'); require('./finish.js'); }
 })(typeof window !== 'undefined' ? window : globalThis);
