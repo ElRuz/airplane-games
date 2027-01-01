@@ -46,7 +46,7 @@
   function view(h, f) { const a = M.side, b = M.duel, z = M.flip; M.side = [M.players[h], M.bside[h]]; M.duel = M.co.d[h]; M.flip = h; f(); M.side = a; M.duel = b; M.flip = z; }
   const newSide = () => ({ cast: 0, hit: 0, ko: 0, hpShown: 1, stroke: null, pid: null, last: 0, glyph: null, note: null, ghost: null, glow: null, hold: null, charged: false });
   function begin(o) {
-    M = Object.assign({ mode: 'duel', rounds: [0, 0], need: 2, sky: 0, parts: [], pops: [], shake: 0 }, o); M.side = [newSide(), newSide()]; M.tally = Progress.tally(); dress(flat());
+    M = Object.assign({ mode: 'duel', rounds: [0, 0], need: 2, sky: 0, parts: [], pops: [], shake: 0 }, o); if (M.mode !== 'free') window.PlayLog?.play(null, { mode: M.mode, p: /two|race|coop/.test(M.mode) ? 2 : 1 }); M.side = [newSide(), newSide()]; M.tally = Progress.tally(); dress(flat());
     paused = false; show(null); newRound();
   }
   function newRound() {
@@ -268,8 +268,8 @@
     for (const p of M.pops) p.t += dt; M.pops = M.pops.filter(p => p.t < 1.2);
     if (M.phase === 'intro') { const n = 3 - Math.floor(M.t / 0.75); if (n !== M.count) { M.count = n; Sound.play(n > 0 ? 'count' : 'go'); } if (M.t > 2.5) { M.phase = 'play'; M.t = 0; } }
     else if (M.phase === 'play') { if (M.freeze > 0) { M.freeze -= dt; return; } if (M.free) { const p = M.duel.p; p[0].mana = Math.min(10, p[0].mana + dt * 8); p[1].hp = p[1].max; } if (M.co) { M.co.step(dt); for (const h of [0, 1]) view(h, events); if (M.co.over) { M.phase = 'end'; M.t = 0; Sound.play(M.co.won ? 'win' : 'lose'); M.shake = 14; } return; } if (M.door) return doorStep(dt); if (M.bot) M.bot.step(dt); if (M.tick) M.tick(dt); M.duel.step(dt); events(); }
-    else if (M.phase === 'end' && M.co) { if (M.t > 2.8) { M.phase = 'done'; Sound.music = false; M.finish(M.co.won); } }
-    else if (M.phase === 'end' && M.t > 2.6) { const w = M.duel.winner; if (M.rounds[w] >= M.need) { M.phase = 'done'; Sound.music = false; M.finish(w); } else newRound(); }
+    else if (M.phase === 'end' && M.co) { if (M.t > 2.8) { M.phase = 'done'; Sound.music = false; window.PlayLog?.done({ win: !!M.co.won }); M.finish(M.co.won); } }
+    else if (M.phase === 'end' && M.t > 2.6) { const w = M.duel.winner; if (M.rounds[w] >= M.need) { M.phase = 'done'; Sound.music = false; window.PlayLog?.done(M.mode === 'two' ? { who: w + 1 } : { win: w === 0 }); M.finish(w); } else newRound(); }
   }
   let last = 0;
   function frame(now) { requestAnimationFrame(frame); const dt = Math.min(0.05, (now - last) / 1000 || 0); last = now; Sound.tick(); if (M) { if (!paused) update(dt); render(); } else { T += dt; title(); } }
@@ -500,7 +500,7 @@
   function ask() { const D = M.door; D.q = Story.door(D.runes, D.level + D.n, Engine, D.q && D.q.text); D.k = [0, 0]; D.t = 0; D.busy = 0; D.lit = null; }
   function startDoors(o) { begin({ mode: o.race ? 'race' : 'door', need: 99, sky: o.sky || 0, door: Object.assign({ n: 0, lives: 3, score: [0, 0], jam: [0, 0], open: 0 }, o), opts: () => [{ spells: o.runes }, { spells: o.runes }], restart: o.again }); ask(); }
   function doorStep(dt) {
-    const D = M.door, q = D.q; D.jam = D.jam.map(v => Math.max(0, v - dt)); D.t += dt; if (D.busy) { D.open = Math.min(1, D.open + dt * 3); if ((D.busy -= dt) <= 0) { D.busy = 0; D.open = 0; if (D.done) { M.phase = 'done'; Sound.music = false; D.finish(D); } else { D.n++; ask(); } } return; }
+    const D = M.door, q = D.q; D.jam = D.jam.map(v => Math.max(0, v - dt)); D.t += dt; if (D.busy) { D.open = Math.min(1, D.open + dt * 3); if ((D.busy -= dt) <= 0) { D.busy = 0; D.open = 0; if (D.done) { M.phase = 'done'; Sound.music = false; window.PlayLog?.done(M.mode === 'race' ? { who: D.score[1] >= D.goal ? 2 : 1 } : D.goal > 900 ? { score: D.score[0] } : { win: D.score[0] >= D.goal }); D.finish(D); } else { D.n++; ask(); } } return; }
     if (D.t > (q.show || 0) + q.time * (D.race ? 1.6 : 1)) { Sound.play('fizzle'); miss(0, 'Too slow'); if (!D.race) return; D.busy = 1.3; D.lit = q.runes[0]; }
   }
   function miss(i, why) { const D = M.door, q = D.q; if (D.race) { D.jam[i] = 1.2; return; } D.lives--; M.shake = 9; D.busy = 1.5; D.lit = q.runes[D.k[0]]; D.wrong = true; M.side[0].note = { text: why + '. It was ' + SPELLS[D.lit].name, t: -0.5, col: '#ffb3a8' }; if (D.lives <= 0) D.done = true; }

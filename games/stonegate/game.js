@@ -119,6 +119,7 @@
 
   // ---------- a turn
   function begin() {
+    if (S.phase !== 'over') window.PlayLog?.play(net() ? 'n' + meta.id : 'g' + (meta.pg = meta.pg || Date.now()), { mode: net() ? 'online' : duo() ? 'two phones' : 'one phone', p: S.players.length, link: net() ? 'net' : duo() ? 'near' : '', guest: net() ? !Room.host : duo() && !!Link.me });
     clearTimeout(timer); own = null; busy = null; line = null; stale = false; save(); if (net() && S.phase !== 'end' && S.phase !== 'over') { settle(S.players.map(p => p.score)); if (Room.pend && Room.pend.n === S.turn && Room.pend.id === meta.id) { ui = { m: 'sent' }; return render(); } if (away(S.cur)) { ui = { m: 'away', peek: null }; render(); return fitAll(24); } if (S.phase === 'tile' && lateT !== S.turn && playFor !== S.turn) { lateT = S.turn; Snd.stone(); try { navigator.vibrate && navigator.vibrate(120); } catch (e) {} } } if (S.phase === 'end') return finale(); if (S.phase === 'over') return over(true); if (away(S.cur)) return wait(); if (S.phase === 'piece') return pieceStep();
     ui = { m: 'tile', spots: E.spots(S, S.tile), g: null }; render(); fitAll();
   }
@@ -146,7 +147,7 @@
     const step = () => { if (++i >= F.length) return end(); const e = F[i]; e.who.forEach(p => { base[p] += e.pts; count(p, base[p]); }); Snd.score(e.pts); ui = { m: 'show', who: e.who.length > 1 ? -1 : e.who[0], h: L({ C: 'Open city', R: 'Open road', B: 'Open abbey', F: 'Field' }[e.e]) + small(`${i + 1} / ${F.length}`), w: gets(e.who, e.pts), x: parts(e.e, e), zones: e.zones, cities: e.cityZones, next: step, skip: true, end }; render(); focus(e.zones, 130); };
     settle(base.slice()); ui = { m: 'show', who: -1, h: L('The last tile is placed'), w: L('Now everyone still on the land is counted, one by one: open roads, cities and abbeys first, then the fields.'), next: step, skip: true, end, b: 'Count' }; render(); fitAll(20);
   }
-  function over(quiet) { const P = S.players.map(p => p.score), W = all().filter(p => P[p] === Math.max(...P)); settle(P); ui = { m: 'over', h: W.length > 1 ? P.length === 2 ? L('Equal! You share the win') : L('Shared win') + ': ' + list(W) : L('{} wins!').replace('{}', nm(W[0])) }; own = null; render(); fitAll(20); if (!quiet) { Snd.win(); View.party(); const s = S; setTimeout(() => { if (S === s && ui.m === 'over' && !sh) result(); }, 1900); } }
+  function over(quiet) { const P = S.players.map(p => p.score), W = all().filter(p => P[p] === Math.max(...P)); window.PlayLog?.done(net() ? { win: W.includes(Room.me) } : W.length > 1 ? {} : { who: meta.names[W[0]] }); settle(P); ui = { m: 'over', h: W.length > 1 ? P.length === 2 ? L('Equal! You share the win') : L('Shared win') + ': ' + list(W) : L('{} wins!').replace('{}', nm(W[0])) }; own = null; render(); fitAll(20); if (!quiet) { Snd.win(); View.party(); const s = S; setTimeout(() => { if (S === s && ui.m === 'over' && !sh) result(); }, 1900); } }
   function result() { page_result(); const P = S.players.map(p => p.score), c = $('.champ'); if (c) View.snap(c, [[4, 1, 0, 0], [6, 0, 1, 0], [4, 3, 2, 0]], all().filter(p => P[p] === Math.max(...P)).slice(0, 3).map((p, i) => [[1, 0, 2][i], 0, p])); }
   function page_result() {
     const R = [['Cities', 'C'], ['Roads', 'R'], ['Abbeys', 'B'], ['Fields', 'F']], v = (p, k) => S.players[p].by[k], w = stats.two;

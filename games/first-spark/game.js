@@ -25,7 +25,7 @@ const G = {
   // ---- start things
   startStory(fresh) {
     if (fresh) { const o = this.story, n = newSave(); if (o) for (const k of ['embers', 'spent', 'perks', 'marks', 'trials', 'finished', 'best', 'maxEra', 'sec', 'rid', 'run', 'seen', 'album', 'kin']) if (o[k] !== undefined) n[k] = o[k]; if (o && o.finished) n.lineage = o.lineage + 1; if (n.perks.includes('born')) n.muts.push(MUTS[Math.floor(Math.random() * MUTS.length)].id); this.story = n; }
-    this.S = this.story; this.mode = 'story'; this.enterEra();
+    this.S = this.story; this.mode = 'story'; if (fresh || !window.PlayLog?.live()) window.PlayLog?.play(null, { mode: 'story' }); else window.PlayLog?.go(); window.PlayLog?.at('era ' + this.S.era); this.enterEra();
   },
   enterEra() {
     const S = this.S, e = S.era; for (const k in FLOORS[e]) { S.tr[k].inh = Math.max(S.tr[k].inh, FLOORS[e][k]); S.tr[k].cur = Math.max(S.tr[k].cur, S.tr[k].inh); }

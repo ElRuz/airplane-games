@@ -80,7 +80,7 @@
   // players: [{ name, ai, color }], map: 'first' | 'spiral' | 'wild'
   function create({ players, map = 'first', seed, goal = GOAL, extra = false }) {
     const size = Object.keys(SIZES).find(k => players.length <= SIZES[k].max), Z = SIZES[size]; use(size);
-    const S = { v: 1, size, goal, extra, wants: [], line: [], from: -1, rng: seed | 0, map, players: players.map(p => ({ name: p.name, ai: !!p.ai, color: p.color, res: zero(), est: zero(), cards: [], guards: 0, roads: [], villages: [], towns: [], roadLen: 0, played: [] })),
+    const S = { v: 1, born: seed | 0, size, goal, extra, wants: [], line: [], from: -1, rng: seed | 0, map, players: players.map(p => ({ name: p.name, ai: !!p.ai, color: p.color, res: zero(), est: zero(), cards: [], guards: 0, roads: [], villages: [], towns: [], roadLen: 0, played: [] })),
       bank: Array(5).fill(Z.bank), deck: [], land: [], num: [], ports: [], robber: 0, cur: 0, turn: 0, phase: 'village1', dice: null, rolled: false, cardUsed: false, free: 0, owe: {}, longRoad: -1, bigGuard: -1, winner: -1, rolls: Array(13).fill(0), start: 0, step: 0, last: null };
     if (size !== 'small') layBig(S, Z, map);
     else if (map === 'first') { S.land = FIRST.land.slice(); S.num = FIRST.num.slice(); S.ports = FIRST.ports.slice(); }

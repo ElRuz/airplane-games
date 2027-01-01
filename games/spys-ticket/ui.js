@@ -182,7 +182,7 @@ let rang = 0; function tick() {
 setInterval(tick, 250); let bucket = wide(); addEventListener('resize', () => { if (wide() !== bucket) { bucket = wide(); draw(); } });
 
 /* ---------- moves */
-function show(v) {
+function show(v) { if (v.phase === 'end') window.PlayLog?.done(local() ? {} : { win: v.me < 0 ? null : (v.end.win === 'spies') === v.spies.includes(v.me) }); else { window.PlayLog?.play('f' + v.born + '.' + v.flight, { mode: local() ? 'one phone' : 'online', p: v.players.length, link: local() ? '' : 'net', guest: A.link === 'guest' }); window.PlayLog?.at(v.phase); }
   const old = A.V && A.mode === 'game' ? A.V : null; if (!old || old.flight !== v.flight) { A.marks = {}; A.seen = false; A.ask = Math.floor(Math.random() * D.ASK.length); if (old) A.sheet = null; } A.V = v; A.mode = 'game'; A.t0 = now() - v.ago;
   if (old && old.phase !== v.phase) { if (['accuse', 'final'].includes(v.phase)) SND.stop(); else if (v.phase === 'last' || v.phase === 'board') SND.chime(); else if (v.phase === 'end') { setTimeout(() => SND.stamp(), 1050); setTimeout(() => SND[v.me < 0 || (v.end.win === 'spies') === v.spies.includes(v.me) ? 'win' : 'lose'](), 1350); } }
   if (v.phase === 'end') meet(v.place); draw(); awake();

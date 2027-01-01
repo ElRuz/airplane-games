@@ -1,0 +1,8 @@
+{
+  "name": "plane-games-numbers",
+  "main": "src/index.js",
+  "compatibility_date": "2026-10-01",
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/in", "/api/*"] },
+  "vars": { "GAMES_ORIGIN": "https://elruz.github.io" },
+  "d1_databases": [{ "binding": "DB", "database_name": "plane-games-numbers", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }]
+}

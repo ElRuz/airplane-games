@@ -32,7 +32,8 @@ function deal() {
   T = Rules.deck(G.ed); const nums = shuffle(T.map((t, i) => i).filter(i => !T[i].j)); let a = nums.pop(), b = nums.pop(); while (T[a].n === T[b].n) b = nums.pop(); const pool = shuffle(T.map((_, i) => i));
   Object.assign(G, { P: G.names.map(name => ({ name, rack: pool.splice(0, 14), open: false })), sets: [], pool, turn: T[a].n > T[b].n ? 0 : 1, pass: 0, last: null, stage: 'first', lots: [a, b], sec: 0 }); begin(); sizeI = 0; save(); wipeTiles(); show('first');
 }
-function begin() { G.at = { sets: G.sets.map(s => ({ id: s.id, t: s.t.slice(), row: s.row })), rack: me().rack.slice() }; G.sec = 0; hist = []; sel.clear(); hints = []; hintSets = null; msg = null; }
+function pgNote() { const r = G.over; if (G.stage === 'end') window.PlayLog?.done(r.win < 0 ? {} : solo() ? { win: r.win === 0 } : { who: G.names[r.win] }); else window.PlayLog?.play('g' + G.lots + G.games.length + G.names, { mode: G.mode === 'solo' ? 'computer' : 'two', p: solo() ? 1 : 2, link: duo() ? 'near' : '', guest: duo() && !!Link.me }); }
+function begin() { pgNote(); G.at = { sets: G.sets.map(s => ({ id: s.id, t: s.t.slice(), row: s.row })), rack: me().rack.slice() }; G.sec = 0; hist = []; sel.clear(); hints = []; hintSets = null; msg = null; }
 const snap = () => JSON.stringify([G.sets, me().rack]);
 function tell(t, k = 'warn', ms = 3200) { msg = { t, k }; clearTimeout(msgT); msgT = setTimeout(() => { msg = null; words(); }, ms); words(); }
 function tidy(list) { // puts every pile in its natural order, and parts two finished sets that lie together
@@ -74,7 +75,7 @@ function computer() {
 }
 const shownScreenLeft = () => screen === 'home' || screen === 'setup'; let slow = false, hintSets = null;
 function end(out) {
-  const r = Rules.points(T, G.P.map(p => p.rack), out); G.games.push(r); G.stage = 'end'; G.over = r; const t = solo() ? stats.solo[G.level] : stats.two; if (r.win >= 0) t[r.win]++; put('stats', stats); save(); if (duo()) pass(); draw(); later(out >= 0 ? 1100 : 300, () => { snd('win'); wipeTiles(); show('end'); });
+  const r = Rules.points(T, G.P.map(p => p.rack), out); G.games.push(r); G.stage = 'end'; G.over = r; pgNote(); const t = solo() ? stats.solo[G.level] : stats.two; if (r.win >= 0) t[r.win]++; put('stats', stats); save(); if (duo()) pass(); draw(); later(out >= 0 ? 1100 : 300, () => { snd('win'); wipeTiles(); show('end'); });
 }
 function hint() {
   if (!solo() || busy || !human()) return; if (hintSets) { const h = hintSets; restore(); hist.push(snap()); G.sets = tidy(h.sets.map(t => { const o = G.sets.find(s => s.t.some(i => t.includes(i)) && !h.used.has(s.id)); if (o) h.used.add(o.id); return { id: o ? o.id : uid++, t, row: o ? o.row : -1 }; })); me().rack = h.rack; hintSets = null; hints = []; snd('put'); save(); return draw(); }

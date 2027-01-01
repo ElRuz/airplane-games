@@ -166,7 +166,7 @@ let newsT; function news(old, v) {
 }
 
 /* ---------- moves */
-function show(v) { const old = A.V && A.mode === 'game' ? A.V : null; A.V = v; A.mode = 'game'; A.t0 = Date.now() - v.ago; if (A.sheet && ['spec', 'whose'].includes(A.sheet.k) && old && old.phase !== v.phase && !local()) A.sheet = null; news(old, v); draw(); awake(); }
+function show(v) { const old = A.V && A.mode === 'game' ? A.V : null; A.V = v; A.mode = 'game'; A.t0 = Date.now() - v.ago; if (v.phase === 'end' && v.over) window.PlayLog?.stop(); else if (v.phase === 'end') window.PlayLog?.done(local() ? {} : { win: v.chars.some((c, i) => c.p === v.me && v.win.includes(i)) }); else { window.PlayLog?.play('c' + v.born, { mode: local() ? 'one phone' : 'online', p: v.players.length, link: local() ? '' : 'net', guest: A.link === 'guest' }); window.PlayLog?.at('round ' + v.round); } if (A.sheet && ['spec', 'whose'].includes(A.sheet.k) && old && old.phase !== v.phase && !local()) A.sheet = null; news(old, v); draw(); awake(); }
 /* the phone that holds the game: save, tell everybody, draw */
 function publish() { store.set('table', A.S.phase === 'end' ? null : { at: now(), link: A.link, S: A.S, tok: A.tok, seat: A.seat, code: A.link === 'host' ? NET.code : '' }); if (A.link === 'host') A.S.players.forEach((_, p) => { if (p !== A.seat && A.tok[p] && NET.has(A.tok[p])) NET.send({ m: 'view', v: viewFor(p) }, A.tok[p]); }); show(viewFor(local() ? (A.hold === null ? -1 : A.hold) : A.seat)); }
 function viewFor(p) { const v = E.view(A.S, p, now()); if (A.link === 'host') v.on = A.S.players.map((_, q) => q === A.seat || NET.has(A.tok[q])); return v; }
@@ -211,7 +211,7 @@ NET.on.msg = (o, id) => {
   if (A.link === 'host') {
     if (o.m === 'hi') { /* every phone at the table must be able to take the game over */ if (o.f !== 5 && !(playing() && (A.S.v || 0) < 2)) { NET.send({ m: 'no', why: 'old' }, id); return toast(clean(o.name) + T(': tap Update on Plane Games, then join again', ': нажмите «Обновить» в Plane Games и войдите снова')); } if (playing()) { if (A.tok.indexOf(id) >= 0) publish(); else NET.send({ m: 'seats', l: freeSeats() }, id); return; } const p = A.lobby.find(q => q.id === id); if (!p) { if (A.lobby.length >= 10) return NET.send({ m: 'no', why: 'full' }, id); A.lobby.push({ id, name: uniq(clean(o.name), A.lobby) }); sound('turn'); } tellLobby(); draw(); }
     else if (o.m === 'claim' && playing() && freeSeats().some(f => f.p === o.p) && A.tok.indexOf(id) < 0) { A.tok[o.p] = id; publish(); }
-    else if (o.m === 'took' && A.giving && A.tok[A.giving.q] === id) { clearTimeout(A.giving.t); A.giving = null; quit(true); toast(T('You have left. The game goes on without you.', 'Вы вышли. Игра идёт дальше без вас.')); }
+    else if (o.m === 'took' && A.giving && A.tok[A.giving.q] === id) { window.PlayLog?.stop(true); clearTimeout(A.giving.t); A.giving = null; quit(true); toast(T('You have left. The game goes on without you.', 'Вы вышли. Игра идёт дальше без вас.')); }
     else if (o.m === 'bye' && playing()) { const p = A.tok.indexOf(id); if (p >= 0) remove(p); NET.drop(id); }
     else if (o.m === 'act' && playing() && !A.giving) { const p = A.tok.indexOf(id); if (p >= 0 && p !== A.seat && o.a && !['force', 'leave'].includes(o.a.m)) { if (!E.act(A.S, p, o.a, now(), false)) publish(); else NET.send({ m: 'view', v: viewFor(p) }, id); } }
     else if (o.m === 'bye' && A.mode === 'lobby') { A.lobby = A.lobby.filter(p => p.id !== id); NET.drop(id); tellLobby(); draw(); }

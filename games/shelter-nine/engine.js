@@ -14,7 +14,7 @@ const outsiders = S => S.chars.map((c, i) => i).filter(i => S.chars[i].out && !S
 const live = S => S.chars.map((c, i) => i).filter(i => !S.chars[i].out);
 
 function create(names, opts, seed, now) {
-  const S = { v: 2, here: names.map(() => true), rng: seed >>> 0, opts: { story: opts.story !== false, more: !!opts.more, timer: opts.timer !== false }, players: names.map(n => ({ name: String(n).slice(0, 14) })), chars: [], decks: {}, bunker: [], round: 0, starter: -1, phase: 'intro', since: now || 0, ready: {}, fx: { double: {}, mute: {}, shield: {} }, silent: {}, votes: {}, peeks: [], log: [], outs: 0 };
+  const S = { v: 2, born: now || 0, here: names.map(() => true), rng: seed >>> 0, opts: { story: opts.story !== false, more: !!opts.more, timer: opts.timer !== false }, players: names.map(n => ({ name: String(n).slice(0, 14) })), chars: [], decks: {}, bunker: [], round: 0, starter: -1, phase: 'intro', since: now || 0, ready: {}, fx: { double: {}, mute: {}, shield: {} }, silent: {}, votes: {}, peeks: [], log: [], outs: 0 };
   const each = names.length < 4 ? 2 : 1;
   for (const k of C.KINDS.concat(C.MORE, ['bunker', 'threat', 'cat'])) S.decks[k] = mix(S, C.DECKS[k].map((_, i) => i));
   S.decks.spec = mix(S, C.SPEC.map((_, i) => i));
