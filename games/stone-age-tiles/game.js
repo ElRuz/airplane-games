@@ -78,6 +78,7 @@
 
   // ---------- a turn
   function begin() {
+    if (S.phase !== 'over') window.PlayLog?.play('g' + (meta.pg = meta.pg || Date.now()), { mode: meta.ai ? 'computer' : 'two', p: meta.ai ? 1 : 2, link: duo() ? 'near' : '', guest: duo() && !!Link.me });
     clearTimeout(timer); own = null; busy = null; save(); if (S.phase === 'end') return finale(); if (S.phase === 'over') return over(true); if (away(S.cur)) return wait(); if (S.phase === 'piece') return pieceStep(); if (S.phase === 'shaman') return shamanStep();
     ui = { m: ai(S.cur) ? 'ai' : 'tile', spots: E.spots(S, S.tile), g: null }; render(); fitAll(); if (ai(S.cur)) think();
   }
@@ -106,7 +107,7 @@
     const step = () => { if (++i >= F.length) return end(); const e = F[i]; e.who.forEach(p => { base[p] += e.pts; count(p, base[p]); }); Snd.score(e.pts); ui = { m: 'show', who: e.who.length > 1 ? -1 : e.who[0], h: L(KIND[e.e]) + small(`${i + 1} / ${F.length}`), w: gets(e.who, e.pts), x: parts(e.e, e), zones: e.zones, off: new Set(e.lostIds || []), next: step, skip: true, end }; render(); focus(e.zones, 130); };
     shown = base.slice(); ui = { m: 'show', who: -1, h: L('The last tile is placed'), w: L('Now huts and hunters are counted, one by one. Unfinished forests and rivers give nothing.'), next: step, skip: true, end, b: 'Count' }; render(); fitAll(20);
   }
-  function over(quiet) { const [a, b] = S.players.map(p => p.score); shown = [a, b]; ui = { m: 'over', h: a === b ? L('Equal! You share the win') : L('{} wins!').replace('{}', nm(a > b ? 0 : 1)) }; own = null; render(); fitAll(20); if (!quiet) { Snd.win(); result(); } }
+  function over(quiet) { const [a, b] = S.players.map(p => p.score); window.PlayLog?.done(a === b ? {} : meta.ai ? { win: a > b } : { who: meta.names[a > b ? 0 : 1] }); shown = [a, b]; ui = { m: 'over', h: a === b ? L('Equal! You share the win') : L('{} wins!').replace('{}', nm(a > b ? 0 : 1)) }; own = null; render(); fitAll(20); if (!quiet) { Snd.win(); result(); } }
   function result() {
     const R = [['Forests', 'F'], ['Rivers', 'R'], ['Hunters', 'M'], ['Huts', 'W'], ['Special tiles', 'x']], v = (p, k) => { const b = S.players[p].by; return k === 'x' ? b.trap + b.boat : b[k]; }, w = stats[meta.ai ? 'solo' : 'two'];
     open('result', ui.h, `<table><tr><th></th>${[0, 1].map(p => `<th><i class="dot p${p}"></i> ${nm(p)}</th>`).join('')}</tr>${R.map(([t, k]) => `<tr><td>${L(t)}</td><td>${v(0, k)}</td><td>${v(1, k)}</td></tr>`).join('')}<tr class="t"><td>${L('Points')}</td><td>${S.players[0].score}</td><td>${S.players[1].score}</td></tr><tr><td>${L('Wins so far')}</td><td>${w[0]}</td><td>${w[1]}</td></tr></table>`, [btn('close', L('Look at the land')), btn('again', L('Play again'), 'main')]);

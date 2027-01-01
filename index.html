@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Plane Games</title>
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script id="fit">(function(P,L){if(!navigator.maxTouchPoints||Math.min(screen.width,screen.height)<600)return;var m=document.querySelector('meta[name=viewport]'),now=0;function fit(){var w=innerWidth,h=innerHeight;if(!w||!h){w=screen.width;h=screen.height}var a=w/h,W=Math.max(400,Math.round(a*(a<1?P:L)));if(Math.abs(W-now)<9)return;now=W;m.content='width='+W+',user-scalable=no,viewport-fit=cover';again()}function again(){[120,500,1200].forEach(function(t){setTimeout(function(){dispatchEvent(new Event('resize'))},t)})}fit();addEventListener('resize',fit);addEventListener('pageshow',fit)})(956,800);</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script src="track.js"></script><script id="fit">(function(P,L){if(!navigator.maxTouchPoints||Math.min(screen.width,screen.height)<600)return;var m=document.querySelector('meta[name=viewport]'),now=0;function fit(){var w=innerWidth,h=innerHeight;if(!w||!h){w=screen.width;h=screen.height}var a=w/h,W=Math.max(400,Math.round(a*(a<1?P:L)));if(Math.abs(W-now)<9)return;now=W;m.content='width='+W+',user-scalable=no,viewport-fit=cover';again()}function again(){[120,500,1200].forEach(function(t){setTimeout(function(){dispatchEvent(new Event('resize'))},t)})}fit();addEventListener('resize',fit);addEventListener('pageshow',fit)})(956,800);</script>
 <meta name="apple-mobile-web-app-title" content="Plane Games">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png">
 <style>
@@ -48,7 +48,7 @@ h2.row{margin:30px var(--in) 12px;font-size:20px;line-height:1.15;letter-spacing
 #padhint b{display:block}#padhint span{display:block;font-weight:500;color:#ffffffc9}#padhint:active,.check:active{background:#ffffff30}#padhint.wait b{color:#ffd98a}#padhint.ok b{color:#8fe9b4}#padhint.blink{animation:blink .4s}@keyframes blink{0%{background:#fff9}}
 #version{margin:16px var(--in) 0;text-align:center;font-size:14px;color:#a9bbda}
 .pad :focus{outline:4px solid #8ff0b0;outline-offset:3px}
-@media(min-width:600px){h1{font-size:30px}.hero{height:46vw;max-height:480px}.hero::before{inset:0;background:linear-gradient(80deg,#031a24f0,#031a24a6 38%,#0000 66%)}.hero .in{padding:30px 34px;max-width:560px}.hero p{max-width:340px}.hero h2{font-size:42px}.card{width:310px}.foot{grid-template-columns:repeat(3,1fr)}h2.row{font-size:23px;margin-top:36px}}
+@media(min-width:600px){h1{font-size:30px}.hero{height:46vw;max-height:480px}.hero::before{inset:0;background:linear-gradient(80deg,#031a24f0,#031a24a6 38%,#0000 66%)}.hero .in{padding:30px 34px;max-width:560px}.hero p{max-width:340px}.hero h2{font-size:42px}.card{width:310px}.foot{grid-template-columns:repeat(2,1fr)}h2.row{font-size:23px;margin-top:36px}}
 @media(max-height:500px) and (min-width:600px){.hero{height:calc(100vh - 120px);min-height:270px}.hero h2{font-size:40px}.hero .in{padding:22px 28px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
@@ -61,7 +61,7 @@ h2.row{margin:30px var(--in) 12px;font-size:20px;line-height:1.15;letter-spacing
 <a id="continue" hidden><i></i><div><span data-t="cont"></span><b></b></div></a>
 <div id="list"></div></main>
 <div class="foot"><button id="padhint" type="button" aria-live="polite"></button>
-<a class="check" href="check/" data-t="check"></a>
+<a class="check" href="me/" data-t="mine"></a><a class="check" href="check/" data-t="check"></a>
 <button id="look" type="button" class="check" data-t="look"></button></div>
 <p id="version"></p>
 <script src="common.js"></script>
@@ -72,7 +72,7 @@ const TEXT = {
   en: {
     padTap: ['Using a controller? Tap here', 'Playing by touch? Just pick a game.'], padPress: ['Now press any button on the controller', 'Nothing happens? Check Bluetooth in Settings.'], padOk: ['Controller connected', 'Move with the stick. Cross opens a game.'],
     cont: 'Continue', play: 'Play', rows: { two: 'For two', quick: 'Quick games', long: 'Long stories', group: 'For a group' },
-    update: 'Update the games', check: 'Phone and controller check',
+    update: 'Update the games', check: 'Phone and controller check', mine: 'My results',
     installTitle: 'Put the games on this iPhone or iPad',
     install: '<li>Open this page in <b>Safari</b>.</li><li>Tap <b>Share</b> (a square with an arrow).</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Stay online. Open <b>Plane Games</b> from its new icon.</li><li>Wait for the green words <b>Ready for airplane mode</b>.</li>',
     checking: 'Checking…', ready: 'Ready for airplane mode', saving: (a, b) => `Saving ${a} of ${b}. Stay online.`,
@@ -84,7 +84,7 @@ const TEXT = {
   ru: {
     padTap: ['Есть геймпад? Нажмите здесь', 'Играете пальцами? Просто выберите игру.'], padPress: ['Теперь нажмите любую кнопку на геймпаде', 'Не реагирует? Проверьте Bluetooth в Настройках.'], padOk: ['Геймпад подключён', 'Двигайте стик. Крестик открывает игру.'],
     cont: 'Продолжить', play: 'Играть', rows: { two: 'Для двоих', quick: 'Быстрые игры', long: 'Длинные истории', group: 'Для компании' },
-    update: 'Обновить игры', check: 'Проверка телефона и джойстика',
+    update: 'Обновить игры', check: 'Проверка телефона и джойстика', mine: 'Мои результаты',
     installTitle: 'Установите игры на этот iPhone или iPad',
     install: '<li>Откройте эту страницу в <b>Safari</b>.</li><li>Нажмите <b>Поделиться</b> (квадрат со стрелкой).</li><li>Нажмите <b>На экран «Домой»</b>, затем <b>Добавить</b>.</li><li>Не отключайте интернет. Откройте <b>Plane Games</b> с нового значка.</li><li>Дождитесь зелёной надписи <b>Готово к авиарежиму</b>.</li>',
     checking: 'Проверяем…', ready: 'Готово к авиарежиму', saving: (a, b) => `Сохранено ${a} из ${b}. Не отключайте интернет.`,

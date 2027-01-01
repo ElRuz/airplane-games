@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Shadow Courier</title>
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><script id="fit">(function(P,L){if(!navigator.maxTouchPoints||Math.min(screen.width,screen.height)<600)return;var m=document.querySelector('meta[name=viewport]'),now=0;function fit(){var w=innerWidth,h=innerHeight;if(!w||!h){w=screen.width;h=screen.height}var a=w/h,W=Math.max(400,Math.round(a*(a<1?P:L)));if(Math.abs(W-now)<9)return;now=W;m.content='width='+W+',user-scalable=no,viewport-fit=cover';again()}function again(){[120,500,1200].forEach(function(t){setTimeout(function(){dispatchEvent(new Event('resize'))},t)})}fit();addEventListener('resize',fit);addEventListener('pageshow',fit)})(956,660);</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><script src="../../track.js"></script><script id="fit">(function(P,L){if(!navigator.maxTouchPoints||Math.min(screen.width,screen.height)<600)return;var m=document.querySelector('meta[name=viewport]'),now=0;function fit(){var w=innerWidth,h=innerHeight;if(!w||!h){w=screen.width;h=screen.height}var a=w/h,W=Math.max(400,Math.round(a*(a<1?P:L)));if(Math.abs(W-now)<9)return;now=W;m.content='width='+W+',user-scalable=no,viewport-fit=cover';again()}function again(){[120,500,1200].forEach(function(t){setTimeout(function(){dispatchEvent(new Event('resize'))},t)})}fit();addEventListener('resize',fit);addEventListener('pageshow',fit)})(956,660);</script>
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0d0809">
 <style>
 @font-face{font-family:Title;src:url(fonts/title-latin.woff2) format("woff2");font-weight:700;unicode-range:U+0-2FF,U+2000-206F,U+2190-21FF}
@@ -2355,11 +2355,11 @@ function drawGhost(dt) {
   if (!ghost || !run || p.st === 'win') return; const i = Math.floor(run.time * rate), f = run.time * rate - i, k = i * 2; if (k + 3 >= ghost.length) return; const x = ghost[k] + (ghost[k + 2] - ghost[k]) * f, y = ghost[k + 1] + (ghost[k + 3] - ghost[k + 1]) * f, vy = (ghost[k + 3] - ghost[k + 1]) * rate; if (Math.abs(x - p.x) > 1400) return;
   gb.update({ x, y, v: Math.abs(ghost[k + 2] - ghost[k]) * rate, dir: 1, vy, st: Math.abs(vy) > 90 ? 'air' : 'run', t: 1, stm: 0, flip: -1, dive: 0, wr: 0, time: 9, cling: 0 }, dt, 20); ctx.globalAlpha = foe ? .92 : .34; if (foe) gb.body(x, y, 1, gb, '#8f2f22', '#5a1c16', '#fff2c8'); else gb.body(x, y, 1, gb, Art.GHOST, Art.GHOST); ctx.globalAlpha = 1;
 }
-function startStage(n) { endless = false; stageN = n; const S = SC.STAGES[n]; setCh(S.ch); w = SC.buildStage(n); loadGhost(n); got = new Set(); usedHints = new Set(); cp = -1; run = newRun(); place(w.start); say(S.name, S.boss ? `Break ${w.seals.length} seals with the move each one shows` : foe ? 'The Toll sent a courier of its own. Get there first' : S.fragile ? 'Glass inside. Three stumbles between lanterns break it' : `${CH[S.ch]}, ${S.k + 1} of 6`); if (S.boss) Snd.play('roar'); go('play'); }
+function startStage(n) { window.PlayLog?.play(null, { mode: 'stage ' + (n + 1) }); endless = false; stageN = n; const S = SC.STAGES[n]; setCh(S.ch); w = SC.buildStage(n); loadGhost(n); got = new Set(); usedHints = new Set(); cp = -1; run = newRun(); place(w.start); say(S.name, S.boss ? `Break ${w.seals.length} seals with the move each one shows` : foe ? 'The Toll sent a courier of its own. Get there first' : S.fragile ? 'Glass inside. Three stumbles between lanterns break it' : `${CH[S.ch]}, ${S.k + 1} of 6`); if (S.boss) Snd.play('roar'); go('play'); }
 // two players, one phone: the same road for both, no gear. The loser of a round curses the winner's next run. First to three.
 const CURSES = [['dark', 'Lights out', 'They run by lantern light'], ['mirror', 'Wrong way round', 'Their road runs right to left'], ['fast', 'Hungry Toll', 'It starts closer and tires less']], GOAL = 800;
 let duel = null; const PN = ['Ember', 'Moon'], PC = ['#ff5a2c', '#dfeaff'];
-function duelNew() { duel = { s: [0, 0], curse: [null, null], round: 0, seed: 0, turn: 0, res: [null, null], g: null }; duelRound(); }
+function duelNew() { window.PlayLog?.play(null, { mode: 'duel', p: 2 }); duel = { s: [0, 0], curse: [null, null], round: 0, seed: 0, turn: 0, res: [null, null], g: null }; duelRound(); }
 function duelRound() { duel.round++; duel.seed = (Math.random() * 1e9) | 0; duel.res = [null, null]; duel.g = null; duel.turn = (duel.round - 1) % 2; duelCard(); }
 function duelRun() {
   const t = duel.turn, c = duel.curse[t], mod = c === 'dark' ? { dark: 1 } : c === 'mirror' ? { mirror: 1 } : c === 'fast' ? { chase: 1.0, gap0: 250 } : {};
@@ -2367,7 +2367,7 @@ function duelRun() {
 }
 function duelOver() {
   const m = Math.min(GOAL, meters()), t = duel.turn, st = combo.score; duel.res[t] = { m, st }; if (duel.res[1 - t]) {
-    const [a, b] = duel.res; duel.win = a.m !== b.m ? (a.m > b.m ? 0 : 1) : a.st !== b.st ? (a.st > b.st ? 0 : 1) : -1; if (duel.win >= 0) duel.s[duel.win]++; duel.curse = [null, null];
+    const [a, b] = duel.res; duel.win = a.m !== b.m ? (a.m > b.m ? 0 : 1) : a.st !== b.st ? (a.st > b.st ? 0 : 1) : -1; if (duel.win >= 0) duel.s[duel.win]++; if (Math.max(...duel.s) >= 3) window.PlayLog?.done({ who: PN[duel.s[0] >= 3 ? 0 : 1] }); duel.curse = [null, null];
   } else { duel.g = run.rec; duel.turn = 1 - t; } duelCard();
 }
 function duelCard() {
@@ -2390,7 +2390,7 @@ function satchel() {
   $('#mail').innerHTML = SC.STAGES.map((S, i) => { const r = rec(i); return r ? `<div class="paper">${S.l.map((l, k) => `<p class="${r.let >> k & 1 ? '' : 'torn'}">${r.let >> k & 1 ? l : 'Missing piece'}</p>`).join('')}</div>` : ''; }).join('') || '<p>Letters you deliver are kept here.</p>'; go('letters');
 }
 function startDay() { const D = Meta.today(); startEndless(D); }
-function startEndless(D) {
+function startEndless(D) { window.PlayLog?.play(null, { mode: D ? 'route of the day' : 'endless' });
   if (D) { endless = true; ghost = null; setCh(D.ch); w = SC.buildEndless(D.seed, false, D.mod); got = new Set(); usedHints = new Set(); cp = -1; run = newRun({ day: D.id }); place(w.start); say(D.name, 'Same route on every phone today, no gear'); go('play'); return; }
   ghost = null; endless = true; setCh(Math.floor(Math.random() * 6)); w = SC.buildEndless((Math.random() * 1e9) | 0); got = new Set(); usedHints = new Set(); cp = -1; run = newRun(); place(w.start); say('Endless Descent', save.best ? `Best ${save.best} m` : 'One life'); go('play'); }
 function startDemo() { setCh(nextStage() >= 0 ? SC.STAGES[nextStage()].ch : 5); w = SC.buildEndless(4242 + ((Math.random() * 50) | 0), true); run = null; ghost = null; got = new Set(); demo = {}; endless = true; place(w.start); }
@@ -2439,7 +2439,7 @@ Art.onSlam = d => { if (mode === 'play') { Snd.play('slam', Math.max(.2, 1 - d /
 Art.onDrop = () => { if (mode === 'play') { Snd.play('land'); cam.sh = Math.max(cam.sh, 6); } };
 
 function finish() {
-  bankCoins(); const S = SC.STAGES[stageN], old = rec(stageN), r = old ? Object.assign({}, old) : { let: 0, clean: false, time: 0 }, t = Math.round(run.time * 10) / 10, sealsBefore = old ? 1 + (bits(old.let) === 3) + !!old.clean + !!old.ace : 0;
+  bankCoins(); window.PlayLog?.done(); const S = SC.STAGES[stageN], old = rec(stageN), r = old ? Object.assign({}, old) : { let: 0, clean: false, time: 0 }, t = Math.round(run.time * 10) / 10, sealsBefore = old ? 1 + (bits(old.let) === 3) + !!old.clean + !!old.ace : 0;
   const fresh = bits(run.let & ~r.let); r.style = Math.max(r.style || 0, combo.score); r.let |= run.let; r.clean = r.clean || (run.deaths === 0 && !run.skip); r.ace = r.ace || combo.score >= styleGoal(stageN);
   const whole = bits(r.let) === 3 && !(old && bits(old.let) === 3); run.whole = whole; run.pb = !run.skip && (!r.time || t < r.time); const beat = !!ghost && !foe && run.pb; run.raced = foe ? run.time - foe.time : 0; if (foe && run.time < foe.time && !run.skip) { save.rival[sid(stageN)] = 1; save.parcels++; } if (run.pb) { r.time = t; if (run.rec.length < 9000) try { localStorage.setItem(GK(stageN), JSON.stringify(run.rec)); } catch (e) {} } if (!r.time) r.time = t;
   const now = 1 + (bits(r.let) === 3) + !!r.clean + !!r.ace; run.won = now - sealsBefore; save.parcels += run.won; if (S.boss && !old) { save.bossParcels.push(S.boss); }
@@ -2508,7 +2508,7 @@ function showResult() {
   $('#rs').innerHTML = [[1, 'Delivered'], [bits(r.let) === 3, `Letter pieces ${bits(r.let)} of 3`], [r.clean, r.clean ? 'No deaths' : `No deaths (${run.deaths} this run)`], [r.ace, `Style ${combo.score} of ${styleGoal(stageN)}${combo.best > 2 ? `, best combo x${combo.best}` : ''}`]].map(([o, t]) => `<li class="${o ? 'on' : ''}"><i></i>${t}</li>`).join('');
   $('#rm').textContent = `${fmt(run.time)}${run.pb ? ', new best' : `, best ${fmt(r.time)}`}. ${run.banked || 0} obols.`; $('#nextb').hidden = stageN === NS - 1; const ru = rankUp(); $('#loot').hidden = true; parcelButton(); $('#rgoals').innerHTML = (ru.length ? `<strong>${ru.join('. ')}</strong>` : '') + goalsHTML(); $('#near').textContent = run.raced ? (run.raced < 0 ? `You beat the Toll's courier by ${(-run.raced).toFixed(1)} s and took its parcel` : `The Toll's courier was ${run.raced.toFixed(1)} s faster. Beat it for a parcel`) : nearest(); go('result');
 }
-function endlessOver() { if (run.duel) return duelOver(); const m = meters(); tally('metres', m); tally('style', combo.score); if (run.day) { tally('day'); const D = save.day; if (D.id !== run.day) save.day = { id: run.day, best: m }; else D.best = Math.max(D.best, m); } const nb = !run.day && m > save.best; if (nb) save.best = m; save.runs++; store(); $('#em').textContent = `${m} m`; $('#eb').textContent = nb ? 'New best' : `Best ${save.best} m`; if (run.day) $('#eb').textContent = `Route of the day, best ${save.day.best} m`; $('#ec').textContent = `${run.banked || 0} obols, ${combo.score} style`; const ru = rankUp(); $('#ogoals').innerHTML = (ru.length ? `<strong>${ru.join('. ')}</strong>` : '') + goalsHTML(); go('over'); }
+function endlessOver() { if (run.duel) return duelOver(); const m = meters(); window.PlayLog?.done({ score: m }); tally('metres', m); tally('style', combo.score); if (run.day) { tally('day'); const D = save.day; if (D.id !== run.day) save.day = { id: run.day, best: m }; else D.best = Math.max(D.best, m); } const nb = !run.day && m > save.best; if (nb) save.best = m; save.runs++; store(); $('#em').textContent = `${m} m`; $('#eb').textContent = nb ? 'New best' : `Best ${save.best} m`; if (run.day) $('#eb').textContent = `Route of the day, best ${save.day.best} m`; $('#ec').textContent = `${run.banked || 0} obols, ${combo.score} style`; const ru = rankUp(); $('#ogoals').innerHTML = (ru.length ? `<strong>${ru.join('. ')}</strong>` : '') + goalsHTML(); go('over'); }
 function pause() { if (mode === 'play' && p.st !== 'win') { bankCoins(); $('#skip').hidden = endless || run.stuck < 4 || cp + 1 >= w.cps.length; $('#pt').textContent = endless ? 'Endless Descent' : SC.STAGES[stageN].name; $('#restart').hidden = !!run.duel; $('#pt').textContent = run.duel ? 'Paused' : $('#pt').textContent; $('#restart').textContent = endless ? 'Start over' : 'Restart stage'; go('pause'); } }
 function act(id, d) {
   Snd.start(); Snd.play('tap');

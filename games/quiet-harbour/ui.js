@@ -161,7 +161,7 @@ function qr() { const c = $('#qr'); if (!c || !window.qrcode) return; const q = 
 let rang = ''; function tick() { const c = $('#clock'), v = V(); if (!c || !v) return; const s = Math.max(0, Math.ceil(v.limit - (now() - A.t0) / 1000)), t = v.limit > 90 ? Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') : String(s); if (c.textContent !== t) c.textContent = t; c.classList.toggle('late', s <= 10); if (!s && rang !== A.pos && now() - A.t0 < (v.limit + 3) * 1000) { rang = A.pos; sound('knock'); } } setInterval(tick, 250);
 
 /* ---------- moves */
-function show(v) {
+function show(v) { if (v.phase === 'end') window.PlayLog?.done(local() ? {} : { win: winners(v).includes(v.me) }); else { window.PlayLog?.play('b' + v.born, { mode: local() ? 'one phone' : 'online', p: v.players.length, link: local() ? '' : 'net', guest: A.link === 'guest' }); window.PlayLog?.at(v.phase + ' ' + v.n); }
   const old = A.V && A.mode === 'game' && A.V.born === v.born ? A.V : null; A.V = v; A.mode = 'game'; A.t0 = now() - v.ago; if (old && old.phase !== v.phase && A.sheet && ['person', 'card', 'whose', 'opts'].includes(A.sheet.k) && !local()) A.sheet = null;
   if (!old || old.phase !== v.phase || old.n !== v.n) { const p = v.phase; if (p === 'night') sound('horn'); else if (p === 'dawn') sound('bell'); else if (p === 'tally') sound('knock'); else if (p === 'exile' && v.gone >= 0) sound('horn'); else if (p === 'end') sound(v.win === 'nobody' || v.me >= 0 && !local() && !winners(v).includes(v.me) ? 'lose' : 'win'); else if (p === 'roles') sound('flip'); }
   draw(); awake();

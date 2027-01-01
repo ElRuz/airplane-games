@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Titan Towers</title>
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><script id="fit">(function(P,L){if(!navigator.maxTouchPoints||Math.min(screen.width,screen.height)<600)return;var m=document.querySelector('meta[name=viewport]'),now=0;function fit(){var w=innerWidth,h=innerHeight;if(!w||!h){w=screen.width;h=screen.height}var a=w/h,W=Math.max(400,Math.round(a*(a<1?P:L)));if(Math.abs(W-now)<9)return;now=W;m.content='width='+W+',user-scalable=no,viewport-fit=cover';again()}function again(){[120,500,1200].forEach(function(t){setTimeout(function(){dispatchEvent(new Event('resize'))},t)})}fit();addEventListener('resize',fit);addEventListener('pageshow',fit)})(956,980);</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><script src="../../track.js"></script><script id="fit">(function(P,L){if(!navigator.maxTouchPoints||Math.min(screen.width,screen.height)<600)return;var m=document.querySelector('meta[name=viewport]'),now=0;function fit(){var w=innerWidth,h=innerHeight;if(!w||!h){w=screen.width;h=screen.height}var a=w/h,W=Math.max(400,Math.round(a*(a<1?P:L)));if(Math.abs(W-now)<9)return;now=W;m.content='width='+W+',user-scalable=no,viewport-fit=cover';again()}function again(){[120,500,1200].forEach(function(t){setTimeout(function(){dispatchEvent(new Event('resize'))},t)})}fit();addEventListener('resize',fit);addEventListener('pageshow',fit)})(956,980);</script>
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
 :root{--ink:#1d2738;--mute:#5a6679;--bg:#dcebe2;--card:#fff;--p1:#2d6cdf;--p2:#e2543a;--p4:#0f957c;--gold:#b9831a;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
@@ -1783,7 +1783,7 @@ function buildBattle(g) {
   return new Battle({ ...M, ...o });
 }
 function start(g, snap) {
-  cfg = g; B = buildBattle(g); if (snap) { for (const k of ['t', 'towers', 'units', 'energy', 'slow', 'gale', 'fury', 'stats', 'stars', 'starAt', 'amber', 'boss', 'goal', 'rout', 'routAt']) if (snap[k] !== undefined) B[k] = snap[k]; ai.forEach(a => a.next = B.t + 1); }
+  cfg = g; if (snap) window.PlayLog?.go(); else window.PlayLog?.play(null, { mode: g.kind, p: g.kind === 'versus' ? 2 : 1 }); B = buildBattle(g); if (snap) { for (const k of ['t', 'towers', 'units', 'energy', 'slow', 'gale', 'fury', 'stats', 'stars', 'starAt', 'amber', 'boss', 'goal', 'rout', 'routAt']) if (snap[k] !== undefined) B[k] = snap[k]; ai.forEach(a => a.next = B.t + 1); }
   fx = []; shake = 0; looks = {}; if (g.kind === 'camp' || g.kind === 'hunt') looks[1] = Object.fromEntries(Object.keys(EVO).map(t => [t, lookOf(t)])); history = []; marches = snap?.marches || 0; if (snap?.history) history = snap.history; endT = 0; speedUp = 1; S.hold = null; save();
   const realm = g.kind === 'camp' ? REALMS[g.i / 6 | 0] : g.kind === 'riddle' ? { bg: '#ece8dc', line: '#d8d3c4', sea: '#c9c2ae', prop: 3 } : g.kind === 'hunt' ? { bg: '#e4e7d6', line: '#d0d5bc', sea: '#b7c69c', prop: g.h.seed % 2 } : g.kind === 'ascent' ? REALMS[(S.run.floor / 5 | 0) % 5] : REALMS[g.kind === 'duo' ? S.duo.stage / 2.4 | 0 : g.seed % 5]; cfg.look = realm;
   document.documentElement.style.setProperty('--bg', realm.sea); $('#ui').innerHTML = ''; hud(); layout(); paused = !!snap;
@@ -2040,6 +2040,7 @@ function why() { // one honest reason and one fix
 }
 function finish() {
   paused = true; const g = cfg, k = g.kind, me = B.winner === 1, clockText = `${B.t / 60 | 0}:${String(B.t % 60 | 0).padStart(2, '0')}`; let view;
+  window.PlayLog?.done(k === 'versus' ? { who: B.winner } : { win: me });
   if (k === 'versus') { const w = B.winner; S.score[w - 1]++; S.amber += 12; sfx.win(); const t = `<h2 style="color:${colorOf(w)};text-align:center;font-size:34px">${w === 1 ? 'Blue' : 'Red'} wins</h2><p style="text-align:center">Blue ${S.score[0]} : ${S.score[1]} Red</p>`; view = () => (S.face ? `<div style="transform:rotate(180deg)">${t}</div>` : '') + t + `<button class="btn primary" data-act="duel">New battlefield</button><button class="btn" data-act="again">Same battlefield</button><button class="btn" data-act="two">Change setup</button>`; }
   else if (k === 'coop') { const r = payout(g, me, [25, 40, 60][S.co.hard], S.co.hard), a = B.stats[1].taken, b = B.stats[4].taken; me ? sfx.win() : sfx.fail(); view = () => `<h2>${me ? 'You won together' : 'Red holds the land'}</h2><p>Towers taken: Blue ${a}, Green ${b}.</p>${payHtml(r)}${stepBtn(me ? 'New battlefield' : 'Try again', me ? 'team' : 'again')}<button class="btn" data-act="two">Change setup</button>`; }
   else if (k === 'duo') {

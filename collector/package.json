@@ -1,0 +1,12 @@
+{
+  "name": "plane-games-numbers",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Collects anonymous play counts from Plane Games and shows them on a private page.",
+  "scripts": { "deploy": "wrangler d1 migrations apply DB --remote && wrangler deploy", "dev": "wrangler dev" },
+  "devDependencies": { "wrangler": "^4.0.0" },
+  "cloudflare": { "bindings": {
+    "ADMIN_PASSWORD": { "description": "The password for your numbers page. Make up a new one with at least 12 characters." },
+    "DB": { "description": "Where the counts are kept. Leave it as it is." }
+  } }
+}

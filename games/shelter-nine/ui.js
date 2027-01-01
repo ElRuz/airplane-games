@@ -159,7 +159,7 @@ let newsT; function news(old, v) {
 }
 
 /* ---------- moves */
-function show(v) { const old = A.V && A.mode === 'game' ? A.V : null; A.V = v; A.mode = 'game'; A.t0 = Date.now() - v.ago; if (A.sheet && ['spec', 'whose'].includes(A.sheet.k) && old && old.phase !== v.phase && !local()) A.sheet = null; news(old, v); draw(); awake(); }
+function show(v) { const old = A.V && A.mode === 'game' ? A.V : null; A.V = v; A.mode = 'game'; A.t0 = Date.now() - v.ago; if (v.phase === 'end') window.PlayLog?.done(local() ? {} : { win: v.chars.some((c, i) => c.p === v.me && v.win.includes(i)) }); else { window.PlayLog?.play('c' + v.born, { mode: local() ? 'one phone' : 'online', p: v.players.length, link: local() ? '' : 'net', guest: A.link === 'guest' }); window.PlayLog?.at('round ' + v.round); } if (A.sheet && ['spec', 'whose'].includes(A.sheet.k) && old && old.phase !== v.phase && !local()) A.sheet = null; news(old, v); draw(); awake(); }
 /* the phone that holds the game: save, tell everybody, draw */
 function publish() { store.set('table', A.S.phase === 'end' ? null : { at: now(), link: A.link, S: A.S, tok: A.tok, code: A.link === 'host' ? NET.code : '' }); if (A.link === 'host') A.S.players.forEach((_, p) => { if (p && A.tok[p] && NET.has(A.tok[p])) NET.send({ m: 'view', v: viewFor(p) }, A.tok[p]); }); show(viewFor(local() ? (A.hold === null ? -1 : A.hold) : 0)); }
 function viewFor(p) { const v = E.view(A.S, p, now()); if (A.link === 'host') v.on = A.S.players.map((_, q) => q === 0 || NET.has(A.tok[q])); return v; }

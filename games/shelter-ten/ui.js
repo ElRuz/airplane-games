@@ -193,7 +193,7 @@ let newsT; function news(old, v) {
 }
 
 /* ---------- moves */
-function show(v) { const old = A.V && A.mode === 'game' ? A.V : null; A.V = v; A.mode = 'game'; A.t0 = Date.now() - v.ago; if (A.sheet && ['spec', 'whose', 'ans'].includes(A.sheet.k) && old && old.phase !== v.phase && !local()) A.sheet = null; news(old, v); draw(); awake(); }
+function show(v) { const old = A.V && A.mode === 'game' ? A.V : null; A.V = v; A.mode = 'game'; A.t0 = Date.now() - v.ago; if (v.phase === 'end') window.PlayLog?.done(local() ? {} : { win: v.chars.some((c, i) => c.p === v.me && v.win.includes(i)) }); else { window.PlayLog?.play('c' + v.born, { mode: local() ? 'one phone' : 'online', p: v.players.length, link: local() ? '' : 'net', guest: A.link === 'guest' }); window.PlayLog?.at('round ' + v.round); } if (A.sheet && ['spec', 'whose', 'ans'].includes(A.sheet.k) && old && old.phase !== v.phase && !local()) A.sheet = null; news(old, v); draw(); awake(); }
 /* cards this phone has met in its last games, so that a new game starts with others. Whoever played before this list existed has met the first edition */
 const FIRST = { prof: 50, bio: 30, health: 30, hobby: 30, bag: 30, fact: 50, phobia: 20, nature: 20, bunker: 30, threat: 12, wild: 12, supply: 20, cat: 20, spec: 30 };
 if (!Array.isArray(store.get('met'))) store.set('met', ['opts', 'names', 'name', 'table', 'join'].some(k => store.get(k)) ? [{ b: 0, k: Object.fromEntries(Object.entries(FIRST).map(([k, n]) => [k, Array.from({ length: n }, (_, i) => i)])) }] : []);

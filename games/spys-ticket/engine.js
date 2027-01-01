@@ -10,7 +10,7 @@ const go = (S, phase, now) => { S.phase = phase; S.since = now; S.ready = {}; S.
 
 /* past: { place: number of the last flight it was seen in, from 1 }. The place comes from the 16 not seen for longest, so that knowing the last few flights gives no one the answer */
 function create(names, opts, seed, now, past, score, flight) {
-  const n = names.length, S = { v: 1, rng: seed >>> 0, n: 0, flight: flight || 1, opts: { min: opts.min || 0, spies: opts.spies || 0, parts: opts.parts !== false }, players: names.map(x => ({ name: String(x).slice(0, 14) })), score: (score || []).slice(0, n), here: names.map(() => true), ready: {}, used: {}, out: {}, spies: [], miss: 0, wrong: [], acc: null, votes: {}, tied: null, verdict: null, end: null, hero: [] };
+  const n = names.length, S = { v: 1, born: now || 0, rng: seed >>> 0, n: 0, flight: flight || 1, opts: { min: opts.min || 0, spies: opts.spies || 0, parts: opts.parts !== false }, players: names.map(x => ({ name: String(x).slice(0, 14) })), score: (score || []).slice(0, n), here: names.map(() => true), ready: {}, used: {}, out: {}, spies: [], miss: 0, wrong: [], acc: null, votes: {}, tied: null, verdict: null, end: null, hero: [] };
   while (S.score.length < n) S.score.push(0);
   const m = past || {}, all = mix(S, D.PLACES.map((_, i) => i)).sort((a, b) => (m[a] || 0) - (m[b] || 0)); S.place = all[Math.floor(rand(S) * 16)];
   S.spies = mix(S, names.map((_, i) => i)).slice(0, spiesFor(opts, n)).sort((a, b) => a - b); S.part = dealParts(S, n); S.first = Math.floor(rand(S) * n);
@@ -76,7 +76,7 @@ function act(S, p, a, now, host) {
 }
 /* what player p may know. p = -1: only what lies open on the table */
 function view(S, p, now) {
-  const end = S.phase === 'end', spy = p >= 0 && S.spies.includes(p), V = { v: 1, me: p, n: S.n, flight: S.flight, opts: S.opts, players: S.players, score: S.score, phase: S.phase, ago: Math.max(0, now - S.since), left: S.left, first: S.first, ready: S.ready, used: S.used, out: S.out, wrong: S.wrong, miss: S.miss, mayMiss: mayMiss(S), spyCount: S.spies.length, guesser: S.guesser === undefined ? null : S.guesser, end: S.end, verdict: S.verdict, tied: S.tied, local: !!S.local };
+  const end = S.phase === 'end', spy = p >= 0 && S.spies.includes(p), V = { v: 1, born: S.born, me: p, n: S.n, flight: S.flight, opts: S.opts, players: S.players, score: S.score, phase: S.phase, ago: Math.max(0, now - S.since), left: S.left, first: S.first, ready: S.ready, used: S.used, out: S.out, wrong: S.wrong, miss: S.miss, mayMiss: mayMiss(S), spyCount: S.spies.length, guesser: S.guesser === undefined ? null : S.guesser, end: S.end, verdict: S.verdict, tied: S.tied, local: !!S.local };
   V.spy = spy; V.place = end || (p >= 0 && !spy) ? S.place : null; V.part = p >= 0 && !spy && S.opts.parts ? S.part[p] : null; V.spies = end || spy ? S.spies : null; if (end && S.opts.parts) V.parts = S.part;
   if (S.phase === 'accuse') V.acc = { by: S.acc.by, t: S.acc.t, voted: Object.keys(S.acc.votes).map(Number), need: jury(S), mine: own(S.acc.votes, p) ? S.acc.votes[p] : null };
   if (S.phase === 'final') { V.voted = Object.keys(S.votes).map(Number); V.need = voters(S); V.mine = own(S.votes, p) ? S.votes[p] : null; V.suspects = suspects(S, p); }

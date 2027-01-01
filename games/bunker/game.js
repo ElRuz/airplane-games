@@ -43,13 +43,13 @@
   const go = (phase, extra) => { G.phase = phase; ui = extra || {}; save(); render(); };
 
   /* ---------- match control ---------- */
-  function start(o) { M = Object.assign({ v: 1, gen: 2, half: 0, results: [], root: o.code, chain: 0, road: [], past: {}, house: [], back: [] }, o); newHalf(); }
+  function start(o) { M = Object.assign({ v: 1, gen: 2, half: 0, results: [], root: o.code, chain: 0, road: [], past: {}, house: [], back: [] }, o); window.PlayLog?.play(null, { mode: M.mode === 'two' ? 'two phones' : 'one phone', p: 2, link: two() ? 'near' : '', guest: two() && M.me === 1 }); newHalf(); }
   function newHalf() { G = { log: [], sent: [], nights: 0, cur: null, told: [] }; if (M.gen === 2) M.back[M.half] = chooseBack(); setShift(); two() ? go(myRole() === 'keeper' ? 'kbrief' : 'vbrief') : pass('keeper', 'kbrief'); }
   function pass(to, next) { if (two()) return go(next); G.next = next; G.to = to; go('pass'); }
   // Where a side goes once a stranger has been dealt with, or a night has passed.
   function keeperOn() { if (due(G.sent.length)) return go('knight'); if (arrivalsOver()) return two() ? go('kcode') : finish(); two() ? go('kpad') : pass('voice', 'vpick'); }
   function voiceOn() { if (due(G.nights)) return go('vnight'); if (arrivalsOver()) return go('vcode'); go('vpick'); }
-  function finish() { const r = E.score(S, G.log, G.sent); M.results[M.half] = { keeper: r.keeper, voice: r.voice, best: 0 };
+  function finish() { const r = E.score(S, G.log, G.sent); M.results[M.half] = { keeper: r.keeper, voice: r.voice, best: 0 }; if (M.half === 1) window.PlayLog?.done(total(0) === total(1) ? {} : two() ? { win: total(M.me) > total(1 - M.me) } : { who: total(0) > total(1) ? 1 : 2 });
     if (M.gen === 2 && !G.past) { G.past = 1; G.log.forEach(e => { const s = S.strangers[e.id]; M.past[s.face] = { m: M.chain, h: M.half, d: M.disaster, in: e.in ? 1 : 0, said: e.claim.trade, was: s.trade, lies: (M.past[s.face] ? M.past[s.face].lies : 0) + E.lies(S, e).length }; }); }
     const mine = !two() || myRole() === 'voice'; if (!G.counted) { G.counted = 1; G.log.forEach(e => { const s = S.strangers[e.id], lie = ['trade', 'bag', 'trouble'].some(k => e.claim[k] !== s[k]); if (mine && lie && e.in) stats.past++; if (!mine || !two()) if (e.check && e.claim[e.check] !== s[e.check]) stats.caught++; }); G.log.forEach(e => { const s = S.strangers[e.id], n = E.lies(S, e).length; if (n && e.in) stats.wall.unshift({ f: s.face, h: s.hearts, n, k: e.claim.trade !== s.trade ? 'job' : s.trouble && !e.claim.trouble ? 'hid' : 'bag', a: e.claim.trade !== s.trade ? e.claim.trade : e.claim.bag, b: e.claim.trade !== s.trade ? s.trade : s.bag, w: troubleNo(s), x: s.kind % 12 }); }); stats.wall = stats.wall.slice(0, 40); saveStats(); } go('end', { i: G.at || 0 }); }
   const total = p => M.results.reduce((t, r, h) => t + (r ? (p === h ? r.keeper : r.voice) : 0), 0);
