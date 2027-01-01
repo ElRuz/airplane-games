@@ -1,5 +1,5 @@
 // CACHE and FILES are filled in by build.mjs. FILES maps each path to a hash of its contents.
-const CACHE = 'plane-games-v29461829b7';
+const CACHE = 'plane-games-v6179ee15a3';
 const FILES = {
  "check/": "44bbae0c8752620d",
  "common.js": "418c2768fd82835d",
@@ -15,7 +15,7 @@ const FILES = {
  "games/arena-zero/fonts/az-cyrillic-900i.woff2": "c11f41c4cfe4b412",
  "games/arena-zero/fonts/az-latin-700.woff2": "5b1bc47df7e6f821",
  "games/arena-zero/fonts/az-latin-900i.woff2": "056bdd3a77050a88",
- "games/arena-zero/game.json": "24d5aec26cc03e15",
+ "games/arena-zero/game.json": "08fc564da193db6b",
  "games/arena-zero/img/citadel.jpg": "24cd6f9f2be70723",
  "games/arena-zero/img/drydock.jpg": "37a7c8f17c89329d",
  "games/arena-zero/img/frostline.jpg": "879c591663d6fda2",
@@ -32,21 +32,21 @@ const FILES = {
  "games/arena-zero/lib/peerjs.min.js": "95f57b9e94e1b96c",
  "games/arena-zero/lib/three-LICENSE.txt": "bfe119ea4fd413f5",
  "games/arena-zero/lib/three.min.js": "7175e388a30c1ad6",
- "games/arena-zero/main.js": "6f81ac462efb83ea",
+ "games/arena-zero/main.js": "527fd33cc47fd28a",
  "games/arena-zero/maps.js": "1a9120d8ea5273f6",
- "games/arena-zero/modes.js": "05de24be111412ed",
- "games/arena-zero/net.js": "d9ee30003aeb1c77",
+ "games/arena-zero/modes.js": "40e6a8ded1a5cde3",
+ "games/arena-zero/net.js": "219224f7655d2537",
  "games/arena-zero/padguide.js": "d3cd78fe2a60095e",
  "games/arena-zero/paint.js": "a242c47990b70d3c",
- "games/arena-zero/royale.js": "76a163647e6eeaac",
- "games/arena-zero/sim.js": "e8792864da0d7bc3",
- "games/arena-zero/sync.js": "2dceccee70c439b3",
+ "games/arena-zero/royale.js": "85ebcc8748351473",
+ "games/arena-zero/sim.js": "ce9655b5c3acf5a8",
+ "games/arena-zero/sync.js": "cc41fe27347919de",
  "games/arena-zero/topdown/audio.js": "8234d158793f3ab2",
  "games/arena-zero/topdown/game.js": "903c13ad97970342",
  "games/arena-zero/topdown/": "1fce434c15837a32",
  "games/arena-zero/topdown/sim.js": "a05e0187324481dc",
  "games/arena-zero/wear.js": "53e4ab7f12021b05",
- "games/arena-zero/words.js": "0b103e932d08addc",
+ "games/arena-zero/words.js": "9bf0cf049c8ae4fe",
  "games/bunker/art.js": "845d14b77b06604d",
  "games/bunker/content.js": "04bade26c15cc1b9",
  "games/bunker/cover.jpg": "ede27d26f58fc138",
@@ -574,12 +574,12 @@ const FILES = {
  "hero-wide.jpg": "14979665a5bac347",
  "hero.jpg": "747b92ee89d5ec86",
  "icon.png": "ed3491eb9d0fac0a",
- "./": "0c690a8a59a7841a",
+ "./": "fa2002b1f939b413",
  "manifest.webmanifest": "980ade8d6c0e943b",
- "me/": "eec93b5eebcf89d9",
+ "me/": "209b2460fa9e99c6",
  "offline.js": "567890975fa553f1",
  "track.js": "8b64126fa1d4c842",
- "build.json": "plane-games-v29461829b7"
+ "build.json": "plane-games-v6179ee15a3"
 };
 const sha = async b => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 16);
 const url = f => new URL(f, self.registration.scope).href;

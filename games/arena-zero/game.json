@@ -1,12 +1,12 @@
 {
  "title": "Arena Zero",
  "tagline": "First person shooter: gunfights, killstreaks, waves",
- "players": "1-2",
+ "players": "1-10",
  "length": "3-20 min",
  "color": "#1f56e0",
  "order": 6,
  "ready": true,
  "cover": "cover.jpg",
  "title_ru": "Arena Zero",
- "tagline_ru": "Шутер от первого лица: шесть карт, миссии и игра вдвоём"
+ "tagline_ru": "Шутер от первого лица: шесть карт, миссии и игра с друзьями"
 }
