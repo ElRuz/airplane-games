@@ -37,7 +37,7 @@ class Host {
   }
   reset() { this.was = {}; this.cards = new Map(); this.keys = {}; this.mine = {}; this.q = []; this.ack = 0; this.light = []; this.heavy = []; this.acc = this.sAcc = 1; }
   watch(id) { this.eye = this.G.actors.find(b => b.id === id) || null; }
-  init() { const G = this.G; return { m: 'init', v: VERSION, map: G.map.id, mode: G.mode, diff: G.diffId, t: r4(G.t), night: G.night, duo: !!G.duo, me: this.slot, players: G.players.map(a => Object.assign(this.card(a), pack({ id: a.id, x: a.x, y: a.y, z: a.z, yaw: a.yaw }))) }; }
+  init() { const G = this.G; return { m: 'init', v: VERSION, map: G.map.id, mode: G.mode, limit: G.M.limit, diff: G.diffId, t: r4(G.t), night: G.night, duo: !!G.duo, me: this.slot, players: G.players.map(a => Object.assign(this.card(a), pack({ id: a.id, x: a.x, y: a.y, z: a.z, yaw: a.yaw }))) }; }
   card(a) { const o = {}; for (const k of CARD) if (a[k] !== undefined) o[k] = a[k]; return o; }
   /* bytes from the guest: its last steps, some of them for the second time */
   input(buf) { let L; try { L = JSON.parse(typeof buf === 'string' ? buf : td.decode(buf)); } catch (e) { return; } let last = this.q.length ? this.q[this.q.length - 1][0] : this.ack; for (const r of L) if (r[0] > last) { r[1] = clamp(+r[1] || 0, 0, .05); this.q.push(r); last = r[0]; } if (this.q.length > 240) this.q.splice(0, this.q.length - 240); }
@@ -94,7 +94,7 @@ class Host {
 /* ---------- guest ---------- */
 /* a match that looks like Game to the picture and the screen display, but follows the host */
 function mirror(d, world, send) {
-  const G = Object.create(P), M = MODES[d.mode], night = d.mode === 'night'; Object.assign(G, { world, map: world.map, mode: d.mode, M, diffId: d.diff, D: DIFF[d.diff], t: d.t, clock: M.time, actors: [], nades: [], ev: [], score: [0, 0], over: false, shells: [], drops: [], loot: [], zones: [], wait: 1, night, ffa: !M.teams, duo: d.duo, rank: {}, left: 0, sides: 0 });
+  const G = Object.create(P), M0 = MODES[d.mode], M = d.limit && d.limit !== M0.limit ? SIM.big(M0, d.limit) : M0, night = d.mode === 'night'; Object.assign(G, { world, map: world.map, mode: d.mode, M, diffId: d.diff, D: DIFF[d.diff], t: d.t, clock: M.time, actors: [], nades: [], ev: [], score: [0, 0], over: false, shells: [], drops: [], loot: [], zones: [], wait: 1, night, ffa: !M.teams, duo: d.duo, rank: {}, left: 0, sides: 0 });
   const byId = new Map(), S = []; let mute = false, vt = null, off = null, now = 0, jit = .01, seq = 0, pend = [], sentN = 0, sT = 0, ep = 0, last = -1, late = [], had = false;
   const mk = c => { const a = P.add.call(G, Object.assign({ kind: 'op', da: 0 }, c)); G.actors.pop(); byId.set(a.id, a); return a; };
   G.players = d.players.map(mk); G.actors = G.players.slice(); const me = G.me = G.players[d.me]; for (const p of G.players) { p.np = {}; p.cash = 0; p.forge = 0; }
