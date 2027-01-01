@@ -3,15 +3,18 @@
 'use strict';
 const C = root.Cards, own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 /* votes in rounds 1 to 5, by number of characters. What is left is the number of places. */
-const VOTES = { 4: [0, 0, 0, 1, 1], 5: [0, 0, 1, 1, 1], 6: [0, 0, 1, 1, 1], 7: [0, 1, 1, 1, 1], 8: [0, 1, 1, 1, 1], 9: [0, 1, 1, 1, 2], 10: [0, 1, 1, 1, 2] };
+const VOTES = { 1: [0, 0, 0, 0, 0], 2: [0, 0, 0, 0, 0], 3: [0, 0, 0, 0, 1], 4: [0, 0, 0, 1, 1], 5: [0, 0, 1, 1, 1], 6: [0, 0, 1, 1, 1], 7: [0, 1, 1, 1, 1], 8: [0, 1, 1, 1, 1], 9: [0, 1, 1, 1, 2], 10: [0, 1, 1, 1, 2] };
 const seats = n => n - VOTES[n].reduce((a, b) => a + b, 0);
 function rand(S) { S.rng = (S.rng + 0x6D2B79F5) >>> 0; let t = S.rng; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
 function mix(S, a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rand(S) * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 const kinds = S => C.KINDS.concat(S.opts.more ? C.MORE : []);
+const sum = l => l.reduce((a, b) => a + b, 0);
+/* left: this person went away for good, so the place no longer exists. out: voted out (1, 2, ...), or -1 for a place at the door that disappeared */
+const outsiders = S => S.chars.map((c, i) => i).filter(i => S.chars[i].out && !S.chars[i].left);
 const live = S => S.chars.map((c, i) => i).filter(i => !S.chars[i].out);
 
 function create(names, opts, seed, now) {
-  const S = { v: 1, rng: seed >>> 0, opts: { story: opts.story !== false, more: !!opts.more, timer: opts.timer !== false }, players: names.map(n => ({ name: String(n).slice(0, 14) })), chars: [], decks: {}, bunker: [], round: 0, starter: -1, phase: 'intro', since: now || 0, ready: {}, fx: { double: {}, mute: {}, shield: {} }, silent: {}, votes: {}, peeks: [], log: [], outs: 0 };
+  const S = { v: 2, here: names.map(() => true), rng: seed >>> 0, opts: { story: opts.story !== false, more: !!opts.more, timer: opts.timer !== false }, players: names.map(n => ({ name: String(n).slice(0, 14) })), chars: [], decks: {}, bunker: [], round: 0, starter: -1, phase: 'intro', since: now || 0, ready: {}, fx: { double: {}, mute: {}, shield: {} }, silent: {}, votes: {}, peeks: [], log: [], outs: 0 };
   const each = names.length < 4 ? 2 : 1;
   for (const k of C.KINDS.concat(C.MORE, ['bunker', 'threat', 'cat'])) S.decks[k] = mix(S, C.DECKS[k].map((_, i) => i));
   S.decks.spec = mix(S, C.SPEC.map((_, i) => i));
@@ -27,18 +30,20 @@ const log = (S, k, o) => { S.log.push(Object.assign({ k, r: S.round, n: S.logN =
 const next = (S, i) => { for (let j = 1; j <= S.chars.length; j++) { const t = (i + j) % S.chars.length; if (!S.chars[t].out) return t; } };
 function round(S, now) {
   if (S.round === 5) return enter(S, now);
-  S.round++; S.starter = S.starter < 0 ? Math.floor(rand(S) * S.chars.length) : next(S, S.starter);
-  S.left = VOTES[S.chars.length][S.round - 1]; log(S, 'round', {}); go(S, 'explore', now);
+  S.round++; S.starter = S.starter < 0 ? live(S)[Math.floor(rand(S) * live(S).length)] : next(S, S.starter);
+  S.left = (S.plan || VOTES[S.chars.length])[S.round - 1]; log(S, 'round', {}); go(S, 'explore', now);
 }
 const closed = (S, i) => kinds(S).filter(k => !S.chars[i].open[k]);
 function turnTo(S, now) { go(S, 'reveal', now); S.talk = false; if (S.round > 1 || S.chars[S.queue[S.turn]].open.prof) if (!closed(S, S.queue[S.turn]).length) S.talk = true; }
 /* expelled people keep voting to the end */
-const voters = S => S.chars.map((c, i) => i).filter(i => !S.fx.mute[i] && !S.silent[i] && targets(S, i).length);
+/* whom the table waits for: everybody who has not left and whose phone is connected */
+const waits = S => S.players.map((_, p) => p).filter(p => !S.players[p].left && S.here[p]);
+const voters = S => S.chars.map((c, i) => i).filter(i => !S.chars[i].left && !S.fx.mute[i] && !S.silent[i] && targets(S, i).length);
 const cands = S => (S.tied || live(S)).filter(i => !S.fx.shield[i]);
 const targets = (S, i) => cands(S).filter(t => t !== i);
 function startVote(S, now) { S.votes = {}; S.tally = null; go(S, 'vote', now); if (S.tied && cands(S).length === 1) return expel(S, cands(S)[0], 'last', now); if (!voters(S).length) count(S, now); }
 function tidyVotes(S, now) { for (const v of Object.keys(S.votes)) if (!voters(S).includes(+v) || !targets(S, +v).includes(S.votes[v])) delete S.votes[v]; if (S.phase === 'vote') maybeCount(S, now); }
-function maybeCount(S, now) { if (voters(S).every(v => own(S.votes, v))) count(S, now); }
+function maybeCount(S, now) { const l = voters(S), h = l.filter(v => S.here[S.chars[v].p]); if ((h.length || !l.length) && h.every(v => own(S.votes, v))) count(S, now); }
 function count(S, now) {
   const sum = {}; for (const v in S.votes) { const t = S.votes[v]; if (t >= 0) sum[t] = (sum[t] || 0) + (S.fx.double[v] ? 2 : 1); }
   const top = Math.max(0, ...Object.values(sum)), list = cands(S).filter(i => (sum[i] || 0) === top);
@@ -54,8 +59,8 @@ const pair = (S, l) => { const f = s => l.some(i => { const b = C.DECKS.bio[S.ch
 
 /* ---------- the finale */
 function finale(S, now) {
-  const ins = live(S), outs = S.chars.map((c, i) => i).filter(i => S.chars[i].out), th = () => ({ k: 'threat', id: S.decks.threat.pop() }), cat = () => ({ k: 'cat', id: S.cat });
-  S.fin = { g: 0, d: 0, groups: [{ in: true, chars: ins, dangers: [cat(), th()] }, { in: false, chars: outs, dangers: [cat(), th(), th()] }] };
+  const ins = live(S), outs = outsiders(S), th = () => ({ k: 'threat', id: S.decks.threat.pop() }), cat = () => ({ k: 'cat', id: S.cat });
+  S.fin = { g: 0, d: 0, groups: [{ in: true, chars: ins, dangers: [cat(), th()] }, { in: false, chars: outs, dangers: [cat(), th(), th()] }] }; if (!outs.length) S.fin.groups.length = 1;
   for (const g of S.fin.groups) Object.assign(g, { useful: {}, ballots: {}, safe: [], kept: [], beaten: [], lost: [], steps: [] });
   go(S, 'judge', now);
 }
@@ -79,6 +84,7 @@ function flip(S, now) {
 }
 const doom = (g, step) => { g.lost = g.deck.filter(x => x[0] === 'c').map(x => +x.slice(1)); step.r = 'doom'; step.lost = g.lost; g.deck = []; };
 function settle(S, now) { const g = group(S); g.over = !g.deck.some(x => x[0] === 'c'); go(S, g.over ? 'groupEnd' : 'story', now); }
+function nextGroup(S, now) { const g = S.fin.groups[1]; if (S.fin.g === 0 && g && g.chars.length) { S.fin.g = 1; S.fin.d = 0; return go(S, 'judge', now); } return finish(S, now); }
 function finish(S, now) {
   const win = []; if (S.fin) S.fin.groups.forEach(g => { const l = g.chars.filter(i => !g.lost.includes(i)); g.pair = pair(S, l); if (S.goal === 'rescue' || g.pair) win.push(...l); });
   else { const l = live(S); S.pair = pair(S, l); if (S.goal === 'rescue' || S.pair) win.push(...l); }
@@ -91,7 +97,7 @@ function advance(S, now) {
     case 'tally': { const t = S.tally; if (t.top.length === 1) return expel(S, t.top[0], 'votes', now); if (!t.again) { S.tied = t.top; S.queue = t.top.slice(); S.turn = 0; S.talk = true; log(S, 'tie', { l: t.top }); return go(S, 'defence', now); } return expel(S, t.top[Math.floor(rand(S) * t.top.length)], 'lot', now); }
     case 'gone': return S.left > 0 ? startVote(S, now) : round(S, now);
     case 'enter': return S.opts.story ? finale(S, now) : finish(S, now);
-    case 'groupEnd': if (S.fin.g === 0) { S.fin.g = 1; S.fin.d = 0; return go(S, 'judge', now); } return finish(S, now);
+    case 'groupEnd': return nextGroup(S, now);
   }
 }
 const READY = ['intro', 'discuss', 'tally', 'gone', 'enter', 'groupEnd'];
@@ -110,8 +116,8 @@ function blocked(S, i) {
 function options(S, i) {
   const s = C.SPEC[S.chars[i].spec], all = S.chars.map((_, j) => j);
   if (s.t === 'b') return S.bunker.map((b, j) => b.open ? j : -1).filter(j => j >= 0);
-  if (s.t === 'x') return all.filter(j => S.chars[j].out && j !== i && !S.chars[j].robbed);
-  if (s.t === 'a') return all.filter(j => j !== i && !S.silent[j] && !S.fx.mute[j]);
+  if (s.t === 'x') return all.filter(j => S.chars[j].out && !S.chars[j].left && j !== i && !S.chars[j].robbed);
+  if (s.t === 'a') return all.filter(j => !S.chars[j].left && j !== i && !S.silent[j] && !S.fx.mute[j]);
   return live(S).filter(j => j !== i && (s.k === 'expose' || s.k === 'peek' ? aims(S, s, j).length : s.k === 'guard' ? !S.fx.shield[j] && cands(S).length > 2 : true));
 }
 const aims = (S, s, j) => s.c === '?' ? closed(S, j) : S.chars[j].open[s.c] ? [] : [s.c];
@@ -140,17 +146,61 @@ function play(S, i, a, now) {
   if (S.phase === 'reveal' && !S.talk && !closed(S, S.queue[S.turn]).length) S.talk = true;
   return '';
 }
+/* ---------- somebody leaves for good. The place disappears, and the number of places and votes follows the people who are left */
+function step(S, now) { S.turn++; S.shown = null; if (S.turn < S.queue.length) { if (S.phase === 'reveal') turnTo(S, now); else S.since = now; return; } turnsOver(S, now); }
+function turnsOver(S, now) { if (S.phase === 'defence') startVote(S, now); else if (S.left) go(S, 'discuss', now); else round(S, now); }
+function adapt(S) {
+  const row = VOTES[Math.max(1, S.chars.length - S.doorLeft)], n = live(S).length, need = Math.max(0, Math.min(sum(row) - S.outs, n - 1)), r = S.round; S.seats = n - need; S.goal = S.chars.length - S.doorLeft >= 8 ? 'rebirth' : 'rescue'; if (!r) { S.plan = row.slice(); return; }
+  const plan = (S.plan || VOTES[S.chars.length]).slice(0, r), tail = row.slice(r), cut = Math.max(0, S.left - need); S.left -= cut; plan[r - 1] -= cut; let d = need - S.left - sum(tail);
+  for (let j = tail.length - 1; j >= 0 && d < 0; j--) { const x = Math.min(tail[j], -d); tail[j] -= x; d += x; } if (d > 0) { if (tail.length) tail[tail.length - 1] += d; else { S.left += d; plan[r - 1] += d; } } S.plan = plan.concat(tail);
+}
+/* too few people to go on */
+function stop(S, now) { S.chars.forEach(c => { for (const k of kinds(S)) c.open[k] = true; }); S.fin = null; S.over = true; S.win = S.chars.map((_, i) => i).filter(i => !S.chars[i].left); go(S, 'end', now); }
+function depart(S, p, now) {
+  if (S.phase === 'end' || !S.players[p] || S.players[p].left) return 'late'; const ph = S.phase, l = S.chars.map((_, i) => i).filter(i => S.chars[i].p === p), is = i => l.includes(i), door = l.filter(i => !S.chars[i].out), early = !S.fin;
+  S.players[p].left = true; S.here[p] = false; delete S.ready[p]; log(S, 'left', { p, d: early ? door.length : 0 }); if (early) S.doorLeft = (S.doorLeft || 0) + door.length;
+  for (const i of l) { S.chars[i].left = true; if (!S.chars[i].out) S.chars[i].out = -1; if (S.votes) delete S.votes[i]; }
+  S.chars.forEach((b, j) => { if (b.left || b.used || !is(b.bond)) return; delete b.bond; for (let k = 1; k < S.chars.length; k++) { const t = (j + k) % S.chars.length; if (!S.chars[t].out && S.chars[t].p !== b.p) { b.bond = t; break; } } });
+  if (S.players.filter(q => !q.left).length < 2) { stop(S, now); return ''; }
+  if (S.fin) { afterwards(S, l, now); return ''; }
+  const n = live(S).length; if (!n) { stop(S, now); return ''; } if (ph === 'enter') return ''; if (n === 1) { enter(S, now); return ''; }
+  adapt(S); if (ph === 'explore' && is(S.starter)) S.starter = next(S, S.starter);
+  const tied = S.tied && S.tied.some(is); if (tied) S.tied = null;
+  if (['discuss', 'vote', 'tally', 'defence'].includes(ph)) { if (!S.left) { S.tied = null; round(S, now); return ''; } if (tied && ph !== 'tally') { startVote(S, now); return ''; } }
+  if (ph === 'tally' && (tied || S.tally.top.some(is))) { startVote(S, now); return ''; } if (ph === 'vote') tidyVotes(S, now);
+  if (ph === 'reveal' || ph === 'defence') { const was = S.queue[S.turn], k = S.queue.slice(0, S.turn).filter(is).length; S.queue = S.queue.filter(i => !is(i)); S.turn -= k; if (is(was)) { S.shown = null; if (S.turn >= S.queue.length) turnsOver(S, now); else if (ph === 'reveal') turnTo(S, now); else S.since = now; } }
+  return '';
+}
+/* the same after the door has closed */
+function afterwards(S, l, now) {
+  const is = i => l.includes(i), ph = S.phase; for (const g of S.fin.groups) { for (const k of ['chars', 'safe', 'lost']) g[k] = g[k].filter(i => !is(i)); if (g.deck) g.deck = g.deck.filter(x => x[0] !== 'c' || !is(+x.slice(1))); for (const i of l) { delete g.useful['c' + i]; delete g.ballots['p' + S.chars[i].p]; } for (const k in g.ballots) g.ballots[k] = g.ballots[k].filter(h => h[0] !== 'c' || !is(+h.slice(1))); }
+  const g = group(S); if (!g.chars.length) { g.ask = null; nextGroup(S, now); return; } if (ph === 'hero') { const q = g.ask; q.heroes = q.heroes.filter(i => !is(i)); q.no = q.no.filter(i => !is(i)); refused(S, now); } else if (ph === 'story') settle(S, now);
+}
+/* everybody who could help has refused, or is not here */
+function refused(S, now) { const g = group(S), q = g.ask; if (q.heroes.some(i => !q.no.includes(i) && S.here[S.chars[i].p])) return; g.ask = null; doom(g, g.steps[g.steps.length - 1]); settle(S, now); }
+/* nobody waits for a phone that has lost its connection: its turn is passed over, and the others are enough */
+function nudge(S, now) {
+  const off = i => !S.here[S.chars[i].p], w = waits(S); if (S.phase === 'end' || !w.length) return;
+  for (let k = 0; k < 99 && live(S).some(i => !off(i)); k++) { if (S.phase === 'explore' && off(S.starter)) move(S, S.chars[S.starter].p, { m: 'explore' }, now); else if (['reveal', 'defence'].includes(S.phase) && off(S.queue[S.turn])) step(S, now); else break; }
+  if (S.phase === 'vote') maybeCount(S, now); const n = w.filter(q => S.ready[q]).length; if (n && READY.includes(S.phase) && n >= w.length) return advance(S, now);
+  if (S.phase === 'judge') { const b = group(S).ballots; if (Object.keys(b).length && w.every(q => own(b, 'p' + q))) judged(S, now); } else if (S.phase === 'hero') refused(S, now);
+}
+function act(S, p, a, now, host) { if (!S.here) S.here = S.players.map(() => true); const e = move(S, p, a, now, host); if (!e) nudge(S, now); return e; }
+
 /* p: who acts (-1: the shared phone, may do anything open to somebody). host may push on when somebody is away. '' or the reason for a refusal */
-function act(S, p, a, now, host) {
+function move(S, p, a, now, host) {
   if (!a || typeof a !== 'object') return 'bad'; const mine = i => Number.isInteger(i) && i >= 0 && i < S.chars.length && (p === -1 || S.chars[i].p === p);
   switch (a.m) {
-    case 'ready': { if (!READY.includes(S.phase)) return 'late'; if (a.at !== undefined && a.at !== S.phase) return 'late'; if (p === -1) { advance(S, now); return ''; } S.ready[p] = 1; if (S.players.every((_, q) => S.ready[q])) advance(S, now); return ''; }
+    case 'ready': { if (!READY.includes(S.phase)) return 'late'; if (a.at !== undefined && a.at !== S.phase) return 'late'; if (p === -1) { advance(S, now); return ''; } S.ready[p] = 1; return ''; }
+    case 'leave': return depart(S, host && Number.isInteger(a.p) ? a.p : p, now);
+    /* from the phone that holds the game: who is connected */
+    case 'here': { if (!host || !Array.isArray(a.l)) return 'turn'; S.here = S.players.map((x, q) => !!a.l[q] && !x.left); return ''; }
     case 'explore': { if (S.phase !== 'explore') return 'late'; if (!mine(S.starter) && !host) return 'turn'; S.bunker[S.round - 1].open = true; log(S, 'bunker', { b: S.round - 1, id: S.bunker[S.round - 1].id }); S.queue = []; let i = S.starter; do { S.queue.push(i); i = next(S, i); } while (i !== S.starter); S.turn = 0; turnTo(S, now); return ''; }
     case 'reveal': { if (S.phase !== 'reveal' || S.talk) return 'late'; const i = S.queue[S.turn]; if (!mine(i)) return 'turn'; const c = S.chars[i], first = S.round === 1 && !c.open.prof; if (!closed(S, i).includes(a.k)) return 'bad'; if (first && a.k !== 'prof') return 'prof'; c.open[a.k] = true; S.talk = true; S.shown = a.k; S.since = now; log(S, 'open', { i, c: a.k, id: c.cards[a.k] }); return ''; }
-    case 'done': { if (!['reveal', 'defence'].includes(S.phase) || !S.talk) return 'late'; if (!mine(S.queue[S.turn]) && !host) return 'turn'; S.turn++; S.shown = null; if (S.turn < S.queue.length) { if (S.phase === 'reveal') turnTo(S, now); else S.since = now; return ''; } if (S.phase === 'defence') { startVote(S, now); return ''; } if (S.left) go(S, 'discuss', now); else round(S, now); return ''; }
+    case 'done': { if (!['reveal', 'defence'].includes(S.phase) || !S.talk) return 'late'; if (!mine(S.queue[S.turn]) && !host) return 'turn'; step(S, now); return ''; }
     case 'vote': { if (S.phase !== 'vote') return 'late'; if (!mine(a.i) || !voters(S).includes(a.i)) return 'turn'; if (own(S.votes, a.i)) return 'used'; if (!targets(S, a.i).includes(a.t)) return 'target'; S.votes[a.i] = a.t; maybeCount(S, now); return ''; }
     case 'play': return mine(a.i) ? play(S, a.i, a, now) : 'turn';
-    case 'judge': { if (S.phase !== 'judge' || a.d !== S.fin.d || a.g !== S.fin.g) return 'late'; const g = group(S), ok = helpers(S, g); if (!Array.isArray(a.yes) || a.yes.length > 20 || a.yes.some(h => !ok.includes(h))) return 'bad'; g.ballots['p' + p] = a.yes.slice(); if (p === -1 || Object.keys(g.ballots).length >= S.players.length) judged(S, now); return ''; }
+    case 'judge': { if (S.phase !== 'judge' || a.d !== S.fin.d || a.g !== S.fin.g) return 'late'; const g = group(S), ok = helpers(S, g); if (!Array.isArray(a.yes) || a.yes.length > 20 || a.yes.some(h => !ok.includes(h))) return 'bad'; g.ballots['p' + p] = a.yes.slice(); if (p === -1) judged(S, now); return ''; }
     case 'flip': { if (S.phase !== 'story' || a.n !== group(S).steps.length) return 'late'; flip(S, now); return ''; }
     case 'hero': { if (S.phase !== 'hero') return 'late'; const g = group(S), q = g.ask, step = g.steps[g.steps.length - 1]; if (!mine(a.i) || !q.heroes.includes(a.i) || q.no.includes(a.i)) return 'turn'; if (a.yes) { step.r = 'hero'; step.by = a.i; g.beaten.push(q.d); g.safe.splice(g.safe.indexOf(a.i), 1); g.deck.push('c' + a.i); mix(S, g.deck); g.ask = null; settle(S, now); } else { q.no.push(a.i); if (q.no.length === q.heroes.length) { g.ask = null; doom(g, step); settle(S, now); } } return ''; }
     case 'force': { if (!host) return 'turn'; if (READY.includes(S.phase)) { advance(S, now); return ''; }
@@ -164,7 +214,7 @@ function act(S, p, a, now, host) {
 /* what player p may know. p = -1: only what lies open on the table */
 function view(S, p, now) {
   const V = JSON.parse(JSON.stringify(S)), end = S.phase === 'end', all = ['enter', 'judge', 'story', 'hero', 'groupEnd', 'end'].includes(S.phase); delete V.rng; delete V.decks; V.me = p; V.ago = Math.max(0, (now || 0) - S.since); delete V.since;
-  V.kinds = kinds(S); V.table = VOTES[S.chars.length]; V.inside = live(S).length;
+  V.kinds = kinds(S); V.table = S.plan || VOTES[S.chars.length]; V.count = S.chars.length - (S.doorLeft || 0); V.wait = S.here ? waits(S) : S.players.map((_, q) => q); delete V.here; V.inside = live(S).length;
   V.chars.forEach((c, i) => { const me = c.p === p; if (me && !c.used) { c.why = blocked(S, i); c.opts = C.SPEC[c.spec].t ? options(S, i) : null; if (c.opts && C.SPEC[c.spec].c === '?') c.aims = Object.fromEntries(c.opts.map(j => [j, aims(S, C.SPEC[c.spec], j)])); } if (!me) { for (const k of V.kinds) if (!c.open[k]) c.cards[k] = null; if (!c.used && !end) { c.spec = null; } if (!c.used) delete c.bond; } });
   V.bunker.forEach(b => { if (!b.open) b.id = null; }); V.peeks = V.peeks.filter(k => k.p === p && !all);
   if (S.phase === 'vote') { V.voters = voters(S); V.voted = Object.keys(S.votes).map(Number); V.targets = {}; for (const i of V.voters) if (S.chars[i].p === p || p === -1) V.targets[i] = targets(S, i); for (const v in V.votes) if (p === -1 || S.chars[v].p !== p) delete V.votes[v]; } else delete V.votes;
